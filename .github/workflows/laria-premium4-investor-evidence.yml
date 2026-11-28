@@ -22,7 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         engine: [chromium, webkit]
-        viewport: [820x1180, 1180x820, 390x844, 1440x900]
+        viewport: [820x1180, 1180x820, 390x844, 844x390, 1440x900]
     env:
       QA_URL: http://127.0.0.1:8765/laer-litt-mer/?app=laria
       LARIA_DEMO_ENGINE: ${{ matrix.engine }}

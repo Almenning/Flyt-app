@@ -50,6 +50,14 @@ async function verify(browser,kind,width,height,touch){
   await page.screenshot({path:path.join(out,file),animations:'disabled',type:'jpeg',quality:88});
   evidence.push({tag,file,geometry});
  }
+ async function firstFold(selector,label){
+  const where=await loc(selector).evaluateAll(nodes=>nodes.map(node=>{
+   const r=node.getBoundingClientRect(),scroller=node.closest('.session');
+   return {id:node.id||node.className,top:r.top,bottom:r.bottom,left:r.left,right:r.right,scroll:scroller?.scrollTop||scrollY};
+  }));
+  assert.ok(where.length&&where.every(r=>!r.scroll&&r.top>=-1&&r.left>=-1&&r.bottom<=height+1&&r.right<=width+1),
+   label+' must stay above the fold: '+JSON.stringify(where));
+ }
  async function openHome(){await page.goto(base,{waitUntil:'domcontentloaded'});await loc(readyHome).waitFor({state:'visible',timeout:28000});}
  async function open(id){lastStep='entry-'+id;await openSubject(page,id);}
  async function showExercise(subject,module,tag){
@@ -107,6 +115,22 @@ async function verify(browser,kind,width,height,touch){
   const reading=loc('#eggenipa-world :is(.eg-scene-reading,.eg-portal[data-eg="reading"]):visible').first();
   await reading.click();
   await showExercise('norwegian','reading','07-lesekroken');
+  if(touch&&width>=341&&width<=480&&height>width){
+   const readingCard=loc('#session-screen.active .task-norsk-storybook.has-passage:not(:has(.task-visual-companion-stage))');
+   if(await readingCard.count()){
+    const disjoint=await readingCard.evaluate(card=>{
+     const host=card.querySelector(':scope > .task-troll-companion');
+     window.LARIA_TROLL_ACTOR.mood(host,'support',{say:'Hei! Jeg blir med.',duration:4000});
+     const speech=host.querySelector('.laria-troll-speech');
+     const question=card.querySelector(':scope > .question').getBoundingClientRect();
+     if(!speech?.textContent.trim())return false;
+     const r=speech.getBoundingClientRect();
+     return r.left>=0&&(r.top>=question.bottom||r.right<=question.left||r.left>=question.right);
+    });
+    assert.equal(disjoint,true,'The Lesekroken troll bubble must not overlap the prompt');
+    await shot('07b-lesekroken-hilsen','#session-screen.active .task-norsk-storybook .question');
+   }
+  }
   const readQuestion=await page.evaluate(()=>sessionQuestions[qIndex].answer);
   await chooseName(readQuestion);
   await loc('#session-screen.active #next-question').waitFor({state:'visible'});
@@ -121,6 +145,8 @@ async function verify(browser,kind,width,height,touch){
   await navMath('multiply').click();
   const gm=loc('#multiplication-lab-screen.active .gm-shell');
   await shot('10-gangemagi','#multiplication-lab-screen.active .gm-shell');
+  if(touch&&width>=700&&width<=899&&height<=450)
+   await firstFold('#multiplication-lab-screen.active :is(.gm-math,.gm-market [data-gm-action="source"],[data-gm-action="basket"],.gm-actions button,.gm-secondary-nav button):visible','Gangemagi playable market');
   const sum=Number(await gm.getAttribute('data-gm-sum'));
   await gm.locator('[data-gm-action="source"]').click();
   await gm.locator('[data-gm-action="basket"][data-gm-basket="0"]').click();
@@ -173,6 +199,8 @@ async function verify(browser,kind,width,height,touch){
   await shot('14-engelsk','#kinnaklova-world');
   await english.locator(':is(.ki-painted-words,.ki-card[data-ki="words"]):visible').first().click();
   await showExercise('english','words','15-engelskoppgave');
+  if(touch&&height<=450&&width>=620)
+   await firstFold('#session-screen.active :is(.question,.answer):visible','English prompt and answers');
   const englishAnswer=await page.evaluate(()=>({
    correct:sessionQuestions[qIndex].answer,
    wrong:sessionQuestions[qIndex].options.find(option=>option!==sessionQuestions[qIndex].answer)
@@ -188,6 +216,8 @@ async function verify(browser,kind,width,height,touch){
   assert.equal(retried.result?.selected,englishAnswer.correct);
   assert.equal(retried.result?.correct,false,'A retry should not inflate the first-attempt score');
   assert.equal(retried.logged,beforeWrong+1,'A retry must not log the same question twice');
+  if(touch&&height<=450&&width>=620)
+   await firstFold('#session-screen.active :is(#next-question):visible','English next action after a correct retry');
   await closeTask();
   await openHome();
 

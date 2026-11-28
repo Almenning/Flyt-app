@@ -377,3 +377,18 @@
    min-height:46px!important;padding-block:6px!important;
  }
 }
+
+/* A1: the greeting belongs beside the troll, not over the story question. */
+@media (orientation:portrait) and (min-width:341px) and (max-width:480px){
+ #session-screen.task-scene[data-task-subject="norwegian"]
+ .task-norsk-storybook.has-passage:not(:has(.task-visual-companion-stage,.feedback.success-pop))
+ > .task-troll-companion .laria-troll-speech{
+   top:50%;bottom:auto;left:auto;right:calc(100% - 2px);
+   max-width:min(118px,calc(50vw - 96px));transform:translateY(-50%);
+ }
+ #session-screen.task-scene[data-task-subject="norwegian"]
+ .task-norsk-storybook.has-passage:not(:has(.task-visual-companion-stage,.feedback.success-pop))
+ > .task-troll-companion .laria-troll-speech::after{
+   right:-5px;left:auto;bottom:calc(50% - 4px);transform:rotate(-45deg);
+ }
+}

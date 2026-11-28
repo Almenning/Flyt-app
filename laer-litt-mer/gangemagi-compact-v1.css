@@ -77,3 +77,52 @@
  }
  #multiplication-lab-screen.active .pick-mode .mp-pick-wood-sign .mp-pick-big-total{font-size:35px}
 }
+
+/* B2: remove the legacy tablet-height floor on a short landscape phone.
+   Keep full 44px controls and the original market, baskets and artwork. */
+@media (orientation:landscape) and (min-width:700px) and (max-width:899px) and (max-height:450px){
+ #multiplication-lab-screen.active .gm-shell[data-gm-mode="mission"] .gm-layout{
+  padding-block:max(4px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-bottom));
+ }
+ #multiplication-lab-screen.active .gm-shell[data-gm-mode="mission"] .gm-world{
+  min-height:0;align-items:start;grid-template-rows:auto auto;
+ }
+ #multiplication-lab-screen.active .gm-shell[data-gm-mode="mission"] .gm-story.gm-quest{
+  align-self:stretch;padding-block:8px 6px;
+ }
+ #multiplication-lab-screen.active .gm-shell[data-gm-mode="mission"] .gm-scene{
+  grid-row:1;align-self:start;
+ }
+ #multiplication-lab-screen.active .gm-shell[data-gm-mode="mission"] .gm-market{
+  margin-top:51px;
+ }
+ #multiplication-lab-screen.active .gm-shell[data-gm-mode="mission"] .gm-fox-art{
+  width:56px;height:66px;
+ }
+ #multiplication-lab-screen.active .gm-shell[data-gm-mode="mission"]:not([data-gm-complete="true"]) .gm-layout{
+  position:relative;
+ }
+ #multiplication-lab-screen.active .gm-shell[data-gm-mode="mission"]:not([data-gm-complete="true"]) .gm-quest-step{
+  min-height:34px;
+ }
+ #multiplication-lab-screen.active .gm-shell[data-gm-mode="mission"]:not([data-gm-complete="true"]) .gm-quest-icon{
+  height:29px;
+ }
+ #multiplication-lab-screen.active .gm-shell[data-gm-mode="mission"]:not([data-gm-complete="true"]) .gm-actions{
+  position:absolute;left:15px;top:clamp(250px,calc(66dvh + 12px),290px);
+  width:calc(35% - 24px);margin:0;gap:5px;
+ }
+ #multiplication-lab-screen.active .gm-shell[data-gm-mode="mission"]:not([data-gm-complete="true"]) .gm-secondary-nav{
+  position:absolute;left:15px;top:clamp(298px,calc(66dvh + 60px),338px);
+  width:calc(35% - 24px);margin:0;gap:3px;
+ }
+ #multiplication-lab-screen.active .gm-shell[data-gm-mode="mission"]:not([data-gm-complete="true"]) .gm-secondary-nav button{
+  min-height:44px;padding:3px;font-size:11px;display:grid;grid-template-columns:1fr;place-items:center;text-align:center;
+ }
+ #multiplication-lab-screen.active .gm-shell[data-gm-mode="mission"]:not([data-gm-complete="true"]) .gm-secondary-nav button > span{
+  display:none;
+ }
+ #multiplication-lab-screen.active .gm-shell[data-gm-mode="mission"] .gm-secondary-nav{
+  margin-top:4px;
+ }
+}
