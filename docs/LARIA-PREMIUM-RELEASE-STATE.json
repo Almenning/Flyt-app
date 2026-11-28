@@ -58,57 +58,62 @@
   },
   "devices": {
     "ipadLandscape": {
-      "prHead": "7931fceba259315b6a9ffec7a8a9e4668f5eba48",
-      "actionsRun": 43752084754,
+      "prHead": "8c7c853151ae7e9f87260b2827ff93e74dbdd61c",
+      "actionsRun": 46173944634,
       "chromiumAndWebkit": true,
       "ownerApproved": true,
-      "screenshotArtifactId": 14177240552
+      "screenshotArtifactId": 15275720264
     },
     "ipadPortrait": {
-      "prHead": "7931fceba259315b6a9ffec7a8a9e4668f5eba48",
-      "actionsRun": 43752084754,
+      "prHead": "8c7c853151ae7e9f87260b2827ff93e74dbdd61c",
+      "actionsRun": 46173944634,
       "chromiumAndWebkit": true,
       "ownerApproved": true,
-      "screenshotArtifactId": 14177240552
+      "screenshotArtifactId": 15275720264
     },
     "iphonePortrait": {
-      "prHead": "7931fceba259315b6a9ffec7a8a9e4668f5eba48",
-      "actionsRun": 43752084784,
+      "prHead": "8c7c853151ae7e9f87260b2827ff93e74dbdd61c",
+      "actionsRun": 46173944601,
       "chromiumAndWebkit": true,
       "ownerApproved": false,
-      "screenshotArtifactId": 14176319565
+      "screenshotArtifactId": 15274213638
     },
     "iphoneLandscape": {
-      "prHead": "7931fceba259315b6a9ffec7a8a9e4668f5eba48",
-      "actionsRun": 43752084784,
+      "prHead": "8c7c853151ae7e9f87260b2827ff93e74dbdd61c",
+      "actionsRun": 46173944601,
       "chromiumAndWebkit": true,
       "ownerApproved": false,
-      "screenshotArtifactId": 14176319565
+      "screenshotArtifactId": 15274213638
     },
     "desktop": {
-      "prHead": "7931fceba259315b6a9ffec7a8a9e4668f5eba48",
-      "actionsRun": 43752084729,
+      "prHead": "8c7c853151ae7e9f87260b2827ff93e74dbdd61c",
+      "actionsRun": 46173944601,
       "chromiumAndWebkit": true,
       "ownerApproved": false,
-      "screenshotArtifactId": 14176562549
+      "screenshotArtifactId": 15274213638
     }
   },
   "regression": {
-    "greenOnPrHead": "b46b386c3c2831544a9c27d2df847f29908c82ad",
-    "ipadGreenOnPrHead": "7931fceba259315b6a9ffec7a8a9e4668f5eba48",
-    "ipadGreenRun": 43752084754
+    "greenOnPrHead": "8c7c853151ae7e9f87260b2827ff93e74dbdd61c",
+    "fullWorkflowRun": 46173944727,
+    "fullWorkflowMergeRef": "0c6c0f33803b0329cb7ddf5925db5bfbd5cc1a6d",
+    "fullWorkflowTree": "d98067f484aebff8f2524a17b093a1339abdfeac",
+    "ipadGreenOnPrHead": "8c7c853151ae7e9f87260b2827ff93e74dbdd61c",
+    "ipadGreenRun": 46173944634,
+    "demoGreenRun": 46173944649,
+    "continuousSmokeGreenRun": 46173944677
   },
   "childUsabilityTest": false,
   "permission": {
     "merge": true,
     "publish": true
   },
-  "evidenceNote": "Siste teknisk verifiserte iPad-, iPhone- og desktop-skjermer kommer fra samme produktkildetre som PR: faktisk Chromium/WebKit-app ved 7931fce (Actions 43752084754, 43752084784 og 43752084729). Kun tests/ ble endret i 5b7a671 og 3888a88, mens laer-litt-mer/ forble byte-identisk. Alle enhetsgodkjenninger er fortsatt false; de kan bare gis etter visuell vurdering. Full regressjonsgrønnhet avventes på siste testkildetre. Uferdig kunst, barnebeta og publisering er IKKE godkjent. EIERGODKJENNING 2026-11-15: iPad stående/liggende akseptert på eksisterende screenshots; ordinær implementering/merge/publisering er uttrykkelig autorisert. Full Premium-readiness står fortsatt BLOCKED på tekniske bildekontroller, andre enheter og barnebrukertest.",
+  "evidenceNote": "2026-11-28, draft PR #292: both iPad jobs, the all-device reference run, the eight-case investor demo and continuous smoke passed. Full Laria QA passed on its temporary GitHub merge ref; its complete Git tree is identical to the recorded PR head. The artifacts are automated Chromium/WebKit evidence, not a physical-device or child test. Prior owner acceptances are retained with their original scope. In particular, approval of Hjem in both iPhone orientations does not cover every activity or the separate Kinnaklova clean candidate. This update does not grant any additional visual acceptance.",
   "openBlocks": [
     "Kinnaklova: ren kandidat må bestå pikselintegritet utenfor UI-masken og godkjennes visuelt; bevare fjell og kirke",
-    "Full kritisk regresjonskontroll på siste testsuite-HEAD og faktisk barnetest mangler",
-    "PR #243 forblir draft; ingen merge/produksjonspublisering før godkjenningsporter er oppfylt",
-    "iPhone og desktop er ikke visuelt godkjent; iPad stående/liggende er godkjent av produkteier 2026-11-15"
+    "Faktisk barnetest på iPad er ikke dokumentert",
+    "Eiergodkjenning av gjenstående relevante iPhone- og desktop-aktiviteter skal dokumenteres med konkret omfang, uten å be om ny godkjenning av Hjem",
+    "PR #292 forblir draft; ingen merge eller publisering før de gjenstående portene er oppfylt"
   ],
   "betaApproval": {
     "date": "2026-11-15",
