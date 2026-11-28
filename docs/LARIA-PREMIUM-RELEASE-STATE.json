@@ -75,22 +75,25 @@
       "prHead": "8c7c853151ae7e9f87260b2827ff93e74dbdd61c",
       "actionsRun": 46173944601,
       "chromiumAndWebkit": true,
-      "ownerApproved": false,
-      "screenshotArtifactId": 15274213638
+      "ownerApproved": true,
+      "screenshotArtifactId": 15274213638,
+      "ownerReviewScope": "2026-11-28: Sheet A: A2–A6 in original review; replacement A1 in second review. Hjem approved separately earlier. See LARIA-VISUAL-APPROVAL-2026-11-28.md. Not approval of Kinnaklova artwork, Trollvekten or child test."
     },
     "iphoneLandscape": {
       "prHead": "8c7c853151ae7e9f87260b2827ff93e74dbdd61c",
       "actionsRun": 46173944601,
       "chromiumAndWebkit": true,
-      "ownerApproved": false,
-      "screenshotArtifactId": 15274213638
+      "ownerApproved": true,
+      "screenshotArtifactId": 15274213638,
+      "ownerReviewScope": "2026-11-28: Sheet B: B1/B3/B4/B6 in original review; replacements B2/B5 in second review. Hjem approved separately earlier. See LARIA-VISUAL-APPROVAL-2026-11-28.md. Not approval of Kinnaklova artwork, Trollvekten or child test."
     },
     "desktop": {
       "prHead": "8c7c853151ae7e9f87260b2827ff93e74dbdd61c",
       "actionsRun": 46173944601,
       "chromiumAndWebkit": true,
-      "ownerApproved": false,
-      "screenshotArtifactId": 15274213638
+      "ownerApproved": true,
+      "screenshotArtifactId": 15274213638,
+      "ownerReviewScope": "2026-11-28: Sheet C: C1–C6 in original review. Hjem approved separately earlier. See LARIA-VISUAL-APPROVAL-2026-11-28.md. Not approval of Kinnaklova artwork, Trollvekten or child test."
     }
   },
   "regression": {
@@ -108,11 +111,11 @@
     "merge": true,
     "publish": true
   },
-  "evidenceNote": "2026-11-28, draft PR #292: both iPad jobs, the all-device reference run, the eight-case investor demo and continuous smoke passed. Full Laria QA passed on its temporary GitHub merge ref; its complete Git tree is identical to the recorded PR head. The artifacts are automated Chromium/WebKit evidence, not a physical-device or child test. Prior owner acceptances are retained with their original scope. In particular, approval of Hjem in both iPhone orientations does not cover every activity or the separate Kinnaklova clean candidate. This update does not grant any additional visual acceptance.",
+  "evidenceNote": "2026-11-28, draft PR #292: both iPad jobs, the all-device reference run, the eight-case investor demo and continuous smoke passed. Full Laria QA passed on its temporary GitHub merge ref; its complete Git tree is identical to the recorded PR head. The artifacts are automated Chromium/WebKit evidence, not a physical-device or child test. Prior owner acceptances are retained with their original scope. In particular, approval of Hjem in both iPhone orientations does not cover every activity or the separate Kinnaklova clean candidate. This update does not grant any additional visual acceptance. The owner subsequently approved the 15 shown initial activity views and then explicitly also approved the three corrected iPhone activity shots. Device visual approval scope is detailed in LARIA-VISUAL-APPROVAL-2026-11-28.md. The dated technical evidence in this state is not automatically moved to a different app or test tree.",
   "openBlocks": [
     "Kinnaklova: ren kandidat må bestå pikselintegritet utenfor UI-masken og godkjennes visuelt; bevare fjell og kirke",
     "Faktisk barnetest på iPad er ikke dokumentert",
-    "Eiergodkjenning av gjenstående relevante iPhone- og desktop-aktiviteter skal dokumenteres med konkret omfang, uten å be om ny godkjenning av Hjem",
+    "Eksakte, oppdaterte enhets- og regresjonskjøringer må være grønne for sluttkandidaten",
     "PR #292 forblir draft; ingen merge eller publisering før de gjenstående portene er oppfylt"
   ],
   "betaApproval": {

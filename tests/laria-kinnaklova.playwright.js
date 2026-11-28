@@ -84,6 +84,13 @@ async function run(browserType,name,viewport){
   await context.addInitScript(initial=>{
     if(!localStorage.getItem('laerlittmer-v2'))
       localStorage.setItem('laerlittmer-v2',JSON.stringify(initial));
+    window.kinnIntegrityReads=0;
+    const actualFetch=window.fetch;
+    window.fetch=function(input,options){
+      if(String(input).endsWith('/kinnaklova-ui-free-approved.webp')&&options?.cache==='no-store')
+        window.kinnIntegrityReads++;
+      return actualFetch.apply(this,arguments);
+    };
   },seed);
   const page=await context.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
@@ -249,6 +256,8 @@ async function run(browserType,name,viewport){
     const host=document.querySelector('#subject-screen.active #kinnaklova-world');
     return ['ready','missing','unapproved'].includes(host?.dataset.kiArt);
   },null,{timeout:20000});
+  if(configuredArt)assert.equal(await page.evaluate(()=>window.kinnIntegrityReads),1,
+    name+' re-entering English must reuse the exact SHA-verified asset in this document');
   const utility=world.locator('.ki-utility [data-ki="home"]');
   if(await utility.isVisible())await utility.click();
   else await world.locator('.ki-painted-home').click();

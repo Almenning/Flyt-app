@@ -10,3 +10,19 @@ The owner replied «Jeg godkjenner» after the sheets and their exclusions.
   (Gangemagi lower controls), B5 (English landscape answer choices).
 - Hjem is covered by its prior approvals. The Kinnaklova background,
   Trollvekten and observed child test are outside this review.
+
+## Corrected activity screens
+
+The owner replied «Jeg godkjenner» after receiving the three replacement
+screens. These were captured from the app content in
+`2ca189628bf196990cd29807819ce2085db2a993`.
+
+- A1: Lesekroken, 390 × 844 Chromium. The speech bubble is beside the
+  troll and does not overlap the question.
+- B2: Gangemagi, 844 × 390 Chromium. Basket, equation, berry supply, hint
+  and the secondary controls appear in the first fold.
+- B5: English vocabulary, 844 × 390 Chromium. Answer choices appear in the
+  first fold; the same candidate was tested through the next action.
+
+Approval concerns these app screenshots. It does not approve a separate
+replacement Kinnaklova landscape or record a completed child test.

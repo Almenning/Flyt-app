@@ -45,12 +45,26 @@
   const escapeText=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let root=null;
   let renderKey='';
-  let verifiedArtUrl=null;
-  function revokeArt(){
-    if(verifiedArtUrl){
-      URL.revokeObjectURL(verifiedArtUrl);
-      verifiedArtUrl=null;
+  // Verify the immutable release asset once per document, not each time
+  // a child returns from an exercise. On fast back/forward navigation WebKit
+  // can cancel a redundant request as the next activity/document takes over.
+  let artIntegrity=null;
+  function verifyArt(){
+    if(!artIntegrity){
+      artIntegrity=(async()=>{
+        const response=await fetch(ART,{cache:'no-store'});
+        if(!response.ok||!globalThis.crypto?.subtle)throw Error('Art integrity unavailable');
+        const digest=await globalThis.crypto.subtle.digest('SHA-256',await response.arrayBuffer());
+        const actual=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+        return actual===APPROVED_ART_SHA256;
+      })().catch(error=>{
+        // A temporary connection loss may be retried on a later visit.
+        // A genuine SHA mismatch resolves to false and remains fail-closed.
+        artIntegrity=null;
+        throw error;
+      });
     }
+    return artIntegrity;
   }
   function ensureRoot(){
     if(root&&root.isConnected)return root;
@@ -80,14 +94,8 @@
       setStatus('unapproved','missing-approved-sha');return;
     }
     try{
-      const response=await fetch(ART,{cache:'no-store'});
-      if(!response.ok||!globalThis.crypto?.subtle)throw Error('Art integrity unavailable');
-      const bytes=await response.arrayBuffer();
-      const digest=await globalThis.crypto.subtle.digest('SHA-256',bytes);
-      const actual=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
-      if(actual!==APPROVED_ART_SHA256){setStatus('unapproved','sha-mismatch');return;}
-      // ART carries a cache-busted script path and the fetch above uses
-      // no-store. Keep the already decoded static source in place: assigning
+      if(!await verifyArt()){setStatus('unapproved','sha-mismatch');return;}
+      // Keep the already decoded static source in place: assigning
       // a second blob URL makes Safari/WebKit reject an otherwise verified
       // WebP on some iPhone/iPad configurations.
       if(!root?.contains(image))return;
@@ -137,7 +145,6 @@
     renderKey=key;
     const wordGames=PREMIUM_CLEAN_ART_APPROVED&&!!window.LARIA_ENGLISH_WORD_GAMES;
     const actions=wordGames?[...ACTIONS,WORD_GAMES]:ACTIONS;
-    revokeArt();
     host.innerHTML=
       '<header class="ki-utility"><button type="button" data-ki="home" aria-label="Tilbake til Hjem">‹ Hjem</button>'+
       '<span>ENGELSK · KINNAKLOVA</span><span class="ki-grade">'+grade+'. klasse</span>'+
@@ -207,7 +214,7 @@
     if(isActive())build();
     else{
       if(screen.classList.contains('kinnaklova-active'))screen.classList.remove('kinnaklova-active');
-      if(root){root.remove();root=null;renderKey='';revokeArt();}
+      if(root){root.remove();root=null;renderKey='';}
     }
   });
   observer.observe(screen,{attributes:true,attributeFilter:['class','data-subject']});
