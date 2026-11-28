@@ -15,7 +15,7 @@
   // The only acceptable next image is a pixel-faithful UI-clean derivative
   // of the locked source. Newly generated landscapes are prohibited.
   const UI_FREE_ART='./assets/kinnaklova/kinnaklova-ui-free-approved.webp';
-  const UI_FREE_ART_SHA256='7878237645c369fde210830ded37704bc0dfeb1f6d78b86782a47f41e80b7f8d';
+  const UI_FREE_ART_SHA256='330745cf16780b95f91db2f4f82dfa493e51a1c8384ff7d585fa871f998e4e37';
   const UI_FREE_ART_TECHNICALLY_VERIFIED=true;
   const PREMIUM_CLEAN_ART_APPROVED=UI_FREE_ART_TECHNICALLY_VERIFIED&&
     /^[a-f0-9]{64}$/.test(UI_FREE_ART_SHA256);
