@@ -21,13 +21,14 @@ const name='Demo Læria';
 const readyHome='#home-screen.active .bc12.bc15-locked-home:not(.bc15-pending)';
 async function verify(browser,kind,width,height,touch){
  const context=await browser.newContext({viewport:{width,height},hasTouch:touch,isMobile:touch&&Math.min(width,height)<=440,deviceScaleFactor:1,serviceWorkers:'block',reducedMotion:'reduce'});
- // Demo verifies the bundled data fallback and does not send traffic to third parties.
- await context.route(/^https?:\/\//,route=>new URL(route.request().url()).origin===host.origin?route.continue():route.abort());
+ // Only intercept third-party traffic. Don't reissue local asset loads through
+ // Playwright's WebKit routing layer: that changes cache and request behavior.
+ await context.route(url=>/^https?:$/.test(url.protocol)&&url.origin!==host.origin,route=>route.abort());
  const page=await context.newPage();
  page.setDefaultTimeout(19000);
  const errors=[],missing=[],evidence=[],issues=[];
  let lastStep='startup';
- page.on('pageerror',e=>errors.push(e.message));
+ page.on('pageerror',e=>errors.push({step:lastStep,message:e.message,stack:e.stack}));
  page.on('response',r=>{if(new URL(r.url()).origin===host.origin&&r.status()>=400)missing.push([r.status(),new URL(r.url()).pathname]);});
  const prefix=kind+'-'+width+'x'+height+'-'+(width>height?'landscape':'portrait')+'-'+sha.slice(0,12);
  const loc=selector=>page.locator(selector);

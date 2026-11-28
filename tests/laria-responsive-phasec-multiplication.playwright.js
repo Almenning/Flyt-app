@@ -156,7 +156,19 @@ async function run(engine,label,view,url){
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+3),
    label+' exploration has horizontal overflow');
   // Phase D1: exercise the actual factor +/- controls on all tested phones.
-  await page.locator('[data-mp-action="mode"][data-mode="groups"]').click();
+  // Short screens expose the same modes through a native select so the
+  // grid and the game's navigation both fit above the fold.
+  const modePicker=page.locator('select[data-mp-mode-select]:visible');
+  const groupsTab=page.getByRole('button',{name:'Grupper',exact:true});
+  if(await modePicker.isVisible()){
+   const picker=await modePicker.boundingBox();
+   assert(picker.width>=44&&picker.height>=44&&picker.y>=0&&picker.y+picker.height<=view.height,
+    label+' compact mode picker is outside the first fold or is too small');
+   await modePicker.selectOption('groups');
+  }else{
+   await groupsTab.click();
+  }
+  await page.locator('.mp-factor-adjust button').first().waitFor({state:'visible'});
   const factorButtons=await page.locator('.mp-factor-adjust button').evaluateAll(nodes=>nodes.map(node=>{
    const r=node.getBoundingClientRect();
    return {width:r.width,height:r.height};
