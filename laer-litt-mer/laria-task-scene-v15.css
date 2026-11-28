@@ -1927,6 +1927,16 @@ body:has(#complete-screen.active[data-land-flag]) .app{
 @media (orientation:portrait) and (min-width:360px) and (max-width:430px) and (max-height:740px){
   /* A long answered question must leave space for feedback and Next rather
      than scrolling the top bar away. Do not shrink active controls. */
+  #session-screen.task-scene[data-task-subject="geography"][data-land-flag] .session{
+    overflow-anchor:none;
+    padding-bottom:max(8px,env(safe-area-inset-bottom))!important;
+  }
+  #session-screen.task-scene[data-task-subject="geography"][data-land-flag] .session-top{
+    margin-bottom:5px!important;
+  }
+  #session-screen.task-scene[data-task-subject="geography"][data-land-flag] #question-wrap{
+    padding-bottom:4px!important;
+  }
   #session-screen.task-scene[data-task-subject="geography"][data-land-flag] .laria-task-card:has(.answer:disabled){
     padding-bottom:8px!important;
   }

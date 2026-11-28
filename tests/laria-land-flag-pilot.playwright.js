@@ -19,9 +19,12 @@ async function verify(browser,kind,w,h,touch){
     const uprightStage=async suffix=>{
       if(!uprightNoScroll)return;
       await onScreen('#session-screen.active :is(#close-session,'+suffix+')');
-      assert.deepEqual(await page.evaluate(()=>[
-        document.querySelector('#session-screen.active .session').scrollTop,scrollY
-      ]),[0,0],'upright phone must not scroll to reach '+suffix);
+      const stage=await page.evaluate(()=>({
+        scroll:[document.querySelector('#session-screen.active .session').scrollTop,scrollY],
+        question:sessionQuestions[qIndex]?.type,index:qIndex,viewport:[innerWidth,innerHeight]
+      }));
+      if(stage.scroll.some(Boolean))await photo('unexpected-scroll');
+      assert.deepEqual(stage.scroll,[0,0],'upright phone must not scroll to reach '+suffix+' '+JSON.stringify(stage));
     };
     const onScreen=async selector=>{ try { await page.waitForFunction(q=>{
       const nodes=[...document.querySelectorAll(q)];
@@ -107,7 +110,12 @@ async function verify(browser,kind,w,h,touch){
     await page.evaluate(({shortLandscape,uprightNoScroll})=>{
       if(sessionQuestions[1].type!=='map')sessionQuestions[1]=makeQuestion('no','map',NORDIC_IDS);
       if(shortLandscape)sessionQuestions[4]=makeQuestion('is','map',NORDIC_IDS);
-      if(uprightNoScroll)sessionQuestions[4]=makeQuestion('fr','map',[...NORDIC_IDS,...CORE_EUROPE_2]);
+      if(uprightNoScroll){
+        const near=[...NORDIC_IDS,...CORE_EUROPE_2];
+        sessionQuestions[2]=makeQuestion('gb','flag',near);
+        sessionQuestions[3]=makeQuestion('de','map',near);
+        sessionQuestions[4]=makeQuestion('fr','map',near);
+      }
       persistActiveSession();
     },{shortLandscape,uprightNoScroll});
     const read=await game.locator('#read-aloud').count();
