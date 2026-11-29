@@ -85,14 +85,19 @@ async function verify(type,engine,w,h){
  await actor.locator("img[data-laria-troll-posed]").waitFor({timeout:12000});
  assert.match(await actor.locator('img').getAttribute('src'),/troll-b\/gangemagi-troll/);
  const sameSize=async (label,img)=>{
-   const base=naturalBox||await page.evaluate(()=>{const p=document.createElement('div');p.style.cssText='visibility:hidden;position:fixed;width:var(--laria-front-troll-width);height:var(--laria-front-troll-height)';document.body.append(p);const {width,height}=p.getBoundingClientRect();p.remove();return {width,height};});
+   const roomyPhoneLandscape=w>=740&&h>=375&&h<=520&&w>h&&
+     await img.evaluate(el=>!!el.closest('.laria-reference-layout-v1'));
+   // The approved landscape Home composition retains its compact companion.
+   // Wider subject entrances deliberately share a larger 1:2 scale instead.
+   const expectedSubjectHeight=clamp(210,h*.54,230);
+   const base=roomyPhoneLandscape?{width:expectedSubjectHeight/2,height:expectedSubjectHeight}:naturalBox||await page.evaluate(()=>{const p=document.createElement('div');p.style.cssText='visibility:hidden;position:fixed;width:var(--laria-front-troll-width);height:var(--laria-front-troll-height)';document.body.append(p);const {width,height}=p.getBoundingClientRect();p.remove();return {width,height};});
    const box=await img.boundingBox();
    const compactEnglish=label==='english'&&w<768&&h<600&&h>w;
    if(compactEnglish){
      assert.ok(Math.abs(box.height-w*.36)<=1,'Legacy English strip uses its own safe character size');
    }else{
      assert.ok(box.height>=publishedHeight*1.23,label+' companion must be at least 23% larger than release B: '+box.height);
-     assert.ok(Math.abs(box.height-base.height)<=1&&Math.abs(box.width-base.width)<=1,label+' must match Home scale: '+JSON.stringify({box,base}));
+     assert.ok(Math.abs(box.height-base.height)<=1&&Math.abs(box.width-base.width)<=1,label+(roomyPhoneLandscape?' must match shared wide-phone subject scale: ':' must match Home scale: ')+JSON.stringify({box,base}));
    }
    assert.ok(box.x>=-1&&box.y>=-1&&box.x+box.width<=w+1&&box.y+box.height<=h+1,label+' companion must fit in the visible scene: '+JSON.stringify(box));
    const overlap=await img.evaluate(e=>{
