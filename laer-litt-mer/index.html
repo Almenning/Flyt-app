@@ -169,6 +169,8 @@
     .fact:nth-child(1){background:#FFF7D9}.fact:nth-child(2){background:#EAF3FF}.fact:nth-child(3){background:#EAF8F0}
     .fact span{display:block;font-size:11px;color:var(--muted);font-weight:900;text-transform:uppercase;letter-spacing:.07em;margin-bottom:5px}.fact strong{font-size:18px}
     .small-note{font-size:12px;color:var(--muted);margin-top:16px;text-align:center;font-weight:700}
+    .laria-storage-status{display:block;margin:5px 0 7px;padding:5px 9px;border:1px solid #af8450;border-radius:8px;background:#fff1ce;color:#492d18;font:700 12px/1.28 system-ui,sans-serif}
+    .laria-storage-status[hidden]{display:none!important}
     .toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:101px;background:#343753;color:white;padding:12px 16px;border-radius:17px;font-weight:850;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:30;white-space:nowrap;box-shadow:0 8px 20px rgba(50,51,79,.18)}
     .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
     .adult-entry{display:block;margin:28px auto 86px;border:0;background:transparent;color:#817E94;font-weight:850;font-size:12px;padding:12px 16px;min-height:44px;cursor:pointer;touch-action:none}
@@ -2917,6 +2919,7 @@
     <section class="screen" id="session-screen">
       <div class="session">
         <div class="session-top"><button class="close" id="close-session" aria-label="Avslutt">×</button><div class="session-progress"><div id="session-progress-bar" style="width:0%"></div></div><b id="session-count">1/5</b></div>
+        <p class="laria-storage-status" data-laria-storage-status role="status" hidden></p>
         <div id="question-wrap"></div>
       </div>
     </section>
@@ -2927,6 +2930,7 @@
         <div class="eyebrow">Økt fullført</div>
         <h1>Oppdrag fullført!</h1>
         <p id="complete-copy">Bra jobbet.</p>
+        <p class="laria-storage-status" data-laria-storage-status role="status" hidden></p>
         <div class="young-reward" id="young-reward">
           <div class="young-reward-row">
             <div class="young-reward-icon" id="young-reward-icon">⭐</div>
@@ -3345,7 +3349,7 @@ let holdTimer=null;
 function cloneDefault(){return JSON.parse(JSON.stringify(defaultState))}
 const volatileStorage={};
 function safeStorageGet(key){try{return localStorage.getItem(key)}catch(e){return Object.prototype.hasOwnProperty.call(volatileStorage,key)?volatileStorage[key]:null}}
-function safeStorageSet(key,value){volatileStorage[key]=value;try{localStorage.setItem(key,value)}catch(e){/* Preview/file sandboxes may block localStorage. Keep the app functional in memory. */}}
+function safeStorageSet(key,value){volatileStorage[key]=value;try{localStorage.setItem(key,value);return true}catch(e){return false}}
 function safeStorageRemove(key){delete volatileStorage[key];try{localStorage.removeItem(key)}catch(e){}}
 function loadState(){
   try{
@@ -3374,7 +3378,14 @@ function loadState(){
     return next;
   }catch(e){return cloneDefault()}
 }
-function saveState(){safeStorageSet(STORAGE_KEY,JSON.stringify(state))}
+function saveState(){
+  const saved=safeStorageSet(STORAGE_KEY,JSON.stringify(state));
+  document.querySelectorAll('[data-laria-storage-status]').forEach(status=>{
+    if(status.hidden===saved)return;
+    status.hidden=saved;
+    status.textContent=saved?'':'Læria kunne ikke lagre. Du kan øve videre, men fremgangen kan gå tapt hvis du lukker appen.';
+  });
+}
 // Data-only bridge. Never show a wearable item until matching layered art exists.
 window.LARIA_COLLECTION_STORE=Object.freeze({
   snapshot:()=>window.LARIA_COLLECTION_CORE.normalize(state.collectibles),
