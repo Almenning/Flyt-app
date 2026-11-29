@@ -91,7 +91,7 @@ async function run(engine,browserType,view,viewport){
     // Children should see and reach all three labeled worlds in the first
     // fold, even though the untouched master painting extends below it.
     const firstFold=await page.locator('#eggenipa-world .eg-scene-hit').evaluateAll(list=>list.map(button=>{
-      const text=button.querySelector('span'),r=text.getBoundingClientRect();
+      const r=button.getBoundingClientRect();
       const x=(r.left+r.right)/2,y=(r.top+r.bottom)/2;
       const target=document.elementFromPoint(x,y);
       return {name:button.dataset.eg,top:r.top,bottom:r.bottom,width:r.width,height:r.height,

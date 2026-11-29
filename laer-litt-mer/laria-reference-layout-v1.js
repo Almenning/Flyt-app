@@ -245,7 +245,7 @@
  function eligible(){
   return root.matchMedia('(min-width:768px) and (min-height:650px)').matches||
    root.matchMedia('(max-width:767px) and (min-width:320px) and (min-height:600px) and (orientation:portrait)').matches||
-   root.matchMedia('(min-width:740px) and (max-width:1050px) and (min-height:320px) and (max-height:600px) and (orientation:landscape)').matches;
+   root.matchMedia(`(min-width:740px) and (max-width:1050px) and (min-height:320px) and (max-height:${previewMode==='1'?600:530}px) and (orientation:landscape)`).matches;
  }
  function unmount(scene){
   if(!scene?.classList.contains('laria-reference-layout-v1'))return;

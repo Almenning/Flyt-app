@@ -278,4 +278,10 @@
  #tallvika-world .tv-scene.laria-reference-layout-v1{--phone-rail-foot:97%;--phone-rail-x:5%}
  #laria-geography-world .gv-scene.laria-reference-layout-v1{--phone-rail-foot:80%}
  #kinnaklova-world .ki-stage.laria-reference-layout-v1{--phone-rail-foot:97%}
+ :is(#eggenipa-world .eg-hero.laria-reference-layout-v1,
+     #tallvika-world .tv-scene.laria-reference-layout-v1,
+     #laria-geography-world .gv-scene.laria-reference-layout-v1,
+     #kinnaklova-world[data-ki-premium-art="approved"] .ki-stage.laria-reference-layout-v1)[data-laria-reference-mode="activities"]
+ > nav.laria-scene-navigation.laria-premium-sign-rail[data-laria-premium-sign-art]{gap:5px!important}
+
 }

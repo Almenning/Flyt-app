@@ -28,7 +28,7 @@ async function check(browser,engine,width,height,touch,action){
     await ctx.addInitScript(s=>localStorage.setItem('laerlittmer-v2',JSON.stringify(s)),seed);
     const page=await ctx.newPage(), errors=[];
     page.on('pageerror',e=>errors.push(e.message));
-    await page.goto(url,{waitUntil:'domcontentloaded'});
+    await page.goto(url+'&lariaReferenceLayout=0',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>/^((phone|tablet)-ready|(ipad|desktop|phone)-v16-(portrait|landscape))$/.test(
       document.querySelector('#home-screen.active .bc12.bc15-locked-home:not(.bc15-pending)')?.dataset.bc15Asset||''
     ));
@@ -36,7 +36,7 @@ async function check(browser,engine,width,height,touch,action){
     const world=page.locator('#kinnaklova-world[data-ki-art="ready"][data-ki-premium-art="approved"]');
     await world.waitFor();
     const stage=world.locator('.ki-stage[data-laria-artwork-ui="separate"]');
-    assert.equal(await stage.evaluate(el=>el.classList.contains('laria-reference-layout-v1')),false,'must exercise the shipped compact fallback');
+    assert.equal(await stage.evaluate(el=>el.classList.contains('laria-reference-layout-v1')),false,'must exercise the explicitly selected compact fallback');
     const frame=await stage.boundingBox();
     assert.ok(frame&&Math.abs(frame.x)<.5&&Math.abs(frame.y)<.5&&
       Math.abs(frame.width-width)<.5&&Math.abs(frame.height-height)<.5,JSON.stringify(frame));

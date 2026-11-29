@@ -181,17 +181,12 @@ async function run(browserType,engine,name,viewport){
        engine+' '+name+' English needs the shared live heading');
      assert.equal(await stage.locator('nav.laria-scene-navigation .ki-painted-hit:visible').count(),4,
        engine+' '+name+' all English wooden activities must remain available');
-     // A phone can rotate mid-journey: clear the portrait-only menu in
-     // landscape, then restore the one live left rail on returning.
+     // A phone keeps exactly one visible activity rail through rotation.
      const learningBefore=await page.evaluate(()=>localStorage.getItem('laerlittmer-v2'));
      await page.setViewportSize({width:844,height:390});
-     await page.waitForFunction(()=>{
-       const scene=document.querySelector('#subject-screen.active #kinnaklova-world .ki-stage');
-       return scene&&!scene.classList.contains('laria-reference-layout-v1')&&
-         !scene.querySelector(':scope > nav.laria-reference-subject-nav');
-     },null,{timeout:16000});
-     assert.equal(await root.locator('button.laria-reference-heading').count(),0,
-       engine+' English left its portrait controls mounted in landscape');
+     await stage.locator('nav.laria-scene-navigation:visible').waitFor({timeout:16000});
+     assert.equal(await stage.locator('nav.laria-scene-navigation .ki-painted-hit:visible').count(),4);
+     assert.equal(await stage.locator('nav.laria-reference-subject-nav').count(),1);
      await page.setViewportSize(viewport);
      await stage.waitFor({state:'visible',timeout:16000});
      assert.equal(await stage.locator('nav.laria-scene-navigation .ki-painted-hit:visible').count(),4,
@@ -211,20 +206,18 @@ async function run(browserType,engine,name,viewport){
      assert.equal(await scene.locator('nav.laria-scene-navigation .ki-painted-hit:visible').count(),4,
        engine+' landscape-first English failed to mount portrait navigation');
      await page.setViewportSize(viewport);
-     await page.waitForFunction(()=>{
-       const stage=document.querySelector('#subject-screen.active #kinnaklova-world .ki-stage');
-       return stage&&!stage.classList.contains('laria-reference-layout-v1')&&
-         !stage.querySelector(':scope > nav.laria-reference-subject-nav');
-     },null,{timeout:16000});
+     await scene.locator('nav.laria-scene-navigation:visible').waitFor({timeout:16000});
+     assert.equal(await scene.locator('nav.laria-reference-subject-nav').count(),1);
+     assert.equal(await scene.locator('nav.laria-scene-navigation .ki-painted-hit:visible').count(),4);
      assert.equal(await page.evaluate(()=>localStorage.getItem('laerlittmer-v2')),learningBefore,
        engine+' landscape-first English rotation rewrote saved progress');
    }
    const sign=root.locator(spec.sign);
    const nativeTablet=viewport.width>=768&&viewport.width<=1366&&viewport.height>=650;
-   // English portrait is also approved for the source-derived Home plank,
-   // not the legacy SVG. Short landscape uses the visible shared SVG fallback.
    const compactEnglish=spec.id==='english'&&portrait&&viewport.width<=767&&viewport.height>=600;
-   const sourceDerived=nativeTablet||compactEnglish;
+   const mobilePortrait=portrait&&viewport.width>=320&&viewport.width<=767&&viewport.height>=600;
+   const mobileLandscape=!portrait&&viewport.width>=740&&viewport.width<=1050&&viewport.height>=320&&viewport.height<=530;
+   const sourceDerived=nativeTablet||mobilePortrait||mobileLandscape;
    if(sourceDerived){
     await root.locator('nav.laria-scene-navigation[data-laria-premium-sign-art="ready"]').waitFor({timeout:25000});
    }
