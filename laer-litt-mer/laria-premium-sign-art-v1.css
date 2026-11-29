@@ -258,6 +258,13 @@
  #tallvika-world .tv-scene.laria-reference-layout-v1{--phone-rail-foot:84.4%}
  #laria-geography-world .gv-scene.laria-reference-layout-v1{--phone-rail-foot:80.5%}
  #kinnaklova-world .ki-stage.laria-reference-layout-v1{--phone-rail-foot:85%}
+ /* The phone activity rail can extend into the old left anchor at
+    startup. Ground the live actor on the opposite side, including while
+    the oak images are verifying and the SVG rail is still visible. */
+ #kinnaklova-world[data-ki-premium-art="approved"] .ki-stage.laria-reference-layout-v1
+  .ki-companion-actor[data-ki="troll"]{
+  left:auto!important;right:max(8%,calc(env(safe-area-inset-right,0px) + 12px))!important;
+ }
  :is(#eggenipa-world .eg-hero.laria-reference-layout-v1,
      #tallvika-world .tv-scene.laria-reference-layout-v1,
      #laria-geography-world .gv-scene.laria-reference-layout-v1,
