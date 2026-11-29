@@ -28,6 +28,9 @@ function serve(){return new Promise((resolve,reject)=>{
 async function shot(page,name){fs.mkdirSync(out,{recursive:true});await page.screenshot({path:path.join(out,name+'.png'),animations:'disabled'});}
 async function open(page,url){
  await page.goto(url,{waitUntil:'domcontentloaded'});
+ await enterFromHome(page);
+}
+async function enterFromHome(page){
  await page.waitForFunction(()=>typeof window.openWordHunt==='function'&&document.querySelector('.bc12-nav [data-camp="explore"]'),{},{timeout:30000});
  await page.locator('.bc12-nav [data-camp="explore"]').click();
  await page.locator('.bc13-panel:not([hidden]) .bc13-card[data-bc13-action="words"]').click();
@@ -391,7 +394,11 @@ async function verify(engine,launcher,label,viewport,url){
    await checkLayout(page,label+'-world-hard',viewport);
    await shot(page,label+'-world-hard');
    await page.reload({waitUntil:'domcontentloaded'});
-   await open(page,url);
+   assert.equal(await page.evaluate(()=>performance.getEntriesByType('navigation')[0]?.type),'reload',
+     'Restoring a saved topic must exercise a real browser reload');
+   // Do not cancel the reloaded Home document with another navigation: its
+   // portrait image may still be downloading after DOMContentLoaded in WebKit.
+   await enterFromHome(page);
    assert.equal(await page.locator('.word-hunt-theme-picker .wh-theme-card.selected').getAttribute('data-word-theme'),'world');
    await page.locator('.word-hunt-theme-picker [data-word-theme="world"]').click();
    await page.locator('.word-hunt-cell:visible').first().waitFor();
