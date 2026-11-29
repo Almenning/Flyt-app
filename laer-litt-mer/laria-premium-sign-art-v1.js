@@ -9,23 +9,24 @@
  let cached;
  // Painted enamel badges: clear silhouettes at iPad size, not emoji or
  // abstract toolbar icons. All vectors are decorative; existing action names stay live.
- const enamel=(shapes)=>'<svg class="laria-enamel" viewBox="0 0 32 32" focusable="false" aria-hidden="true"><g stroke="#fff1cc" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">'+shapes+'</g></svg>';
- const sparkle='<path fill="#ffd47d" d="m26 2 1.1 3.9L31 7l-3.9 1.1L26 12l-1.1-3.9L21 7l3.9-1.1z"/>';
+ const enamel=(shapes)=>'<svg class="laria-enamel" viewBox="0 0 32 32" focusable="false" aria-hidden="true"><g stroke="#482717" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round">'+shapes+'</g></svg>';
+ const twinkle='<path d="m26 1 1.6 4.4L32 7l-4.4 1.6L26 13l-1.6-4.4L20 7l4.4-1.6z" fill="#ffe49a" stroke="none"/>';
+ const book=(cover)=>'<path d="M2.5 10q7-3 13.5 1.5Q22.5 7 29.5 10v16q-7-2.8-13.5.5Q9 23.2 2.5 26z" fill="'+cover+'"/><path d="M5 10q5-1.5 11 2 6-3.5 11-2v12.5q-6.5-1-11 2.2Q11.5 21.5 5 22.5z" fill="#fff2d4"/><path d="M16 12v12m-7-10 4 1m-4 3 4 1m6-4 4-1m-4 5 4-1" fill="none" stroke="#aa6945"/>';
  const icons={
-  'eg:words':enamel('<path d="M5 25c0-10 6-17 17-18 2 10-3 17-13 19l-4 3z" fill="#6ead79"/><path d="m10 22 5-11 5 11m-8-3h6" fill="none" stroke-width="2.1"/>'+sparkle),
-  'eg:find':enamel('<path d="m20 20 7 7-3 3-8-8" fill="#e58b5d"/><circle cx="13" cy="13" r="9" fill="#77b5bf"/><path d="m9 14 4-5 4 5m-7-1h6" fill="none"/><path d="M6 12c0-2 1-4 3-5" fill="none"/>'),
-  'eg:reading':enamel('<path d="M3 10q8-3 13 2 5-5 13-2v15q-8-2-13 2-5-4-13-2z" fill="#c7828f"/><path d="M16 13v13M7 15l5 1m-5 3 5 1m8-4 5-1m-5 5 5-1" fill="none"/>'+sparkle),
-  'tv:multiply':enamel('<path d="M9 23 22 10l3 3-13 13-5 2z" fill="#df9663"/><path d="m23 4 1.5 4.5L29 10l-4.5 1.5L23 16l-1.5-4.5L17 10l4.5-1.5z" fill="#f8cb70"/><path d="M7 8v8m-4-4h8m13 10v4m-2-2h4" fill="none"/>'),
-  'tv:fraction':enamel('<path d="M17 6a11 11 0 1 0 11 11H17z" fill="#eaa262"/><path d="M20 3a11 11 0 0 1 9 10h-9z" fill="#e27d77"/><g fill="#a34c44" stroke="none"><circle cx="12" cy="13" r="2"/><circle cx="10" cy="21" r="2"/><circle cx="19" cy="23" r="2"/></g>'),
-  'tv:table':enamel('<rect x="4" y="4" width="24" height="24" rx="4" fill="#679991"/><path d="M5 8a3 3 0 0 1 3-3h16a3 3 0 0 1 3 3v4H5z" fill="#e6a362" stroke="none"/><path d="M12 6v20m8-20v20M6 12h20M6 20h20" fill="none"/><path d="M8 8h1m7 7h1m7 8h1" stroke-width="2.2"/>'),
-  'tv:shop':enamel('<path d="M4 13h24l-3 14H7z" fill="#bc754d"/><path d="m9 13 4-8m10 8-4-8M11 18v5m5-5v5m5-5v5" fill="none"/>'+sparkle),
-  'ki:words':enamel('<rect x="4" y="5" width="14" height="14" rx="3" transform="rotate(-8 11 12)" fill="#8fac7a"/><rect x="14" y="14" width="14" height="14" rx="3" transform="rotate(8 21 21)" fill="#d78070"/><path d="m7 15 3-7 3 7m-5-2h4m6 11v-7h3q4 1 1 3 4 2 0 4z" fill="none"/>'),
-  'ki:sentences':enamel('<path d="M13 14h12q4 0 4 4v6l-4-2H13q-3 0-3-3v-2q0-3 3-3z" fill="#e9a464"/><path d="M6 5h15q4 0 4 4v4q0 4-4 4H11l-7 5v-5q-2-1-2-4V9q0-4 4-4z" fill="#82afbd"/><path d="M8 11h1m4 0h1m4 0h1" fill="none" stroke-width="2.2"/>'),
-  'ki:word-games':enamel('<rect x="11" y="9" width="17" height="17" rx="4" fill="#d9a86c"/><path d="M16 10v15m6-15v15M12 15h15m-15 6h15" fill="none"/><circle cx="9" cy="9" r="5" fill="#add5a1"/><path d="m5 13-3 3" fill="none" stroke-width="2.5"/>'),
-  'ki:reading':enamel('<path d="M3 9q8-2 13 3 5-5 13-3v16q-8-2-13 2-5-4-13-2z" fill="#e3a769"/><path d="M16 12v14M7 15l5 1m-5 3 5 1m9-11v12l3-2 3 1V9" fill="none"/><path d="m22 4 1 3 3 1-3 1-1 3-1-3-3-1 3-1z" fill="#ffc963"/>'),
-  'gv:journey':enamel('<path d="M3 26 16 8l13 18z" fill="#e49564"/><path d="m13 26 4-10 4 10" fill="#724110"/><path d="M2 26h28" fill="none"/>'+sparkle),
-  'gv:globe':enamel('<circle cx="16" cy="16" r="12" fill="#70a8bc"/><path d="m6 10 7-4 5 3-3 3 3 4-4 3-2 5-4-4v-5zm17 5 4 1-2 6-4-1z" fill="#7bae78" stroke-width="1.2"/>'),
-  'gv:country':enamel('<path d="M6 29V5m1 1q5-4 11 0v12q-6-4-11 0m10-7q6-3 11 0v11q-5-3-10 0" fill="#91b6c8"/><path d="M7 6q5-4 11 0v12q-6-4-11 0z" fill="#d18172"/><path d="M10 10h5m-2.5-2.5v5" fill="none"/>')
+  'eg:words':enamel('<rect x="5" y="6" width="20" height="18" rx="3" fill="#f5ca74" transform="rotate(-8 15 15)"/><path d="m9 21 5-10 5 10m-8-3h6" fill="none" stroke="#542e21" stroke-width="2.1"/><path d="M24 17q-3.5 4-3.5 6.5a3.5 3.5 0 0 0 7 0Q27.5 21 24 17z" fill="#76c9e3"/>'+twinkle),
+  'eg:find':enamel('<path d="m19 19 9 8-3 3-9-8z" fill="#f0a16f"/><circle cx="13" cy="13" r="9.2" fill="#8ed6e0"/><path d="m9 16 4-7 4 7m-6-2h4" fill="none" stroke="#59331f" stroke-width="1.8"/>'+twinkle),
+  'eg:reading':enamel(book('#f191a6')+twinkle),
+  'tv:multiply':enamel('<path d="m6 25 11-13 4 3-11 13z" fill="#e6a46b"/><path d="m22 3 2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ffe083"/><path d="M7 6v7m-3.5-3.5h7" fill="none" stroke="#a2e3d0" stroke-width="2"/><circle cx="25.5" cy="22.5" r="2" fill="#f4a0a9" stroke="none"/>'),
+  'tv:fraction':enamel('<path d="M16 7a11 11 0 1 0 11 11H16z" fill="#ffbc73"/><path d="M20 3a11 11 0 0 1 9 10h-9z" fill="#ff8a80"/><path d="M7 23a10 10 0 0 0 15 2" fill="none" stroke="#d1794d"/><circle cx="10.5" cy="15" r="2" fill="#e47664" stroke="none"/><circle cx="16" cy="23" r="2" fill="#e47664" stroke="none"/>'),
+  'tv:table':enamel('<rect x="4" y="4" width="24" height="24" rx="4" fill="#9dddc9"/><path d="M5 8a3 3 0 0 1 3-3h16a3 3 0 0 1 3 3v4H5z" fill="#ffb971" stroke="none"/><path d="M12 6v20m8-20v20M6 12h20M6 20h20" fill="none"/><path d="M8.5 15.5h1m7 8h1" stroke="#3d6f6a" stroke-width="2.4"/>'),
+  'tv:shop':enamel('<path d="M4 14h24l-3.5 13h-17z" fill="#ffb171"/><path d="m9 14 4-8m10 8-4-8M11 18v5m5-5v5m5-5v5" fill="none"/>'+twinkle),
+  'ki:words':enamel('<rect x="4" y="5" width="15" height="15" rx="3" transform="rotate(-8 11 12)" fill="#a9d49c"/><rect x="15" y="14" width="14" height="14" rx="3" transform="rotate(7 21 21)" fill="#f49b9f"/><path d="m7 15 3-7 3 7m-5-2h4m6 11v-7h3q4 1 1 3 4 2 0 4z" fill="none" stroke-width="1.8"/>'),
+  'ki:sentences':enamel('<path d="M13 14h12q4 0 4 4v6l-4-2H13q-3 0-3-3v-2q0-3 3-3z" fill="#f2ad81"/><path d="M6 5h15q4 0 4 4v4q0 4-4 4H11l-7 5v-5q-2-1-2-4V9q0-4 4-4z" fill="#93d4e3"/><path d="M8 11h1m4 0h1m4 0h1" fill="none" stroke-width="2.3"/>'),
+  'ki:word-games':enamel('<rect x="5" y="5" width="22" height="22" rx="4" fill="#ffcc83"/><path d="M12 7v18m8-18v18M7 12h18M7 20h18" fill="none"/><circle cx="16" cy="16" r="3.3" fill="#f492a1"/>'+twinkle),
+  'ki:reading':enamel(book('#8fd4ce')+twinkle),
+  'gv:journey':enamel('<path d="M3 26 16 8l13 18z" fill="#f1ad72"/><path d="m13 26 4-10 4 10" fill="#724110"/>'+twinkle),
+  'gv:globe':enamel('<circle cx="16" cy="16" r="12.5" fill="#82cee6"/><path d="m6 10 7-4 5 3-3 3 3 4-4 3-2 5-4-4v-5zm17 5 4 1-2 6-4-1z" fill="#9cd88c"/>'+twinkle),
+  'gv:country':enamel('<path d="M8 29V5m.5 1q6-3 11 .5t10-.5l-5 6.5 4 5q-4 2-11-.5t-9 1z" fill="#f38279"/><path d="M11 11q4-1 8 1t7-.3" fill="none" stroke="#ffdd99" stroke-width="2"/>'+twinkle)
  };
  const labels={
   eg:{words:'Ordjakt',find:'Finn ordene',reading:'Lesekroken'},
@@ -126,11 +127,9 @@
   const tablet=matchMedia('(min-width:768px) and (max-width:1366px) and (min-height:650px)').matches &&
     (navigator.maxTouchPoints>0||matchMedia('(any-pointer:coarse)').matches);
   const desktop=matchMedia('(min-width:768px) and (min-height:650px) and (hover:hover) and (pointer:fine)').matches;
-  const englishPhone=nav.closest('#kinnaklova-world[data-ki-premium-art="approved"]') &&
-    matchMedia('(min-width:320px) and (max-width:767px) and (min-height:600px) and (orientation:portrait)').matches;
-  // Reuse the verified Home faces and pair of posts in Kinnaklova on portrait
-  // phones, where the approved clean painting already uses the shared scene.
-  return tablet||desktop||!!englishPhone;
+  // The in-app iPhone browser may have a shorter usable viewport.
+  const phone=matchMedia('(min-width:320px) and (max-width:767px) and (orientation:portrait), (min-width:570px) and (max-height:530px) and (orientation:landscape)').matches;
+  return tablet||desktop||phone;
  }
  async function mount(nav){
   if(!nav||nav.dataset.lariaPremiumSignArt||!enabled(nav))return false;

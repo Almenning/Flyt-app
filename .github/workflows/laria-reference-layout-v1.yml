@@ -9,6 +9,9 @@ on:
       - 'laer-litt-mer/index.html'
       - 'tests/laria-reference-layout-v1.playwright.js'
       - 'tests/laria-reference-mobile-v1.playwright.js'
+      - 'tests/laria-phone-shared-signs.playwright.js'
+      - 'laer-litt-mer/laria-premium-sign-art-v1.css'
+      - 'laer-litt-mer/laria-premium-sign-art-v1.js'
       - '.github/workflows/laria-reference-layout-v1.yml'
 permissions:
   contents: read
@@ -55,3 +58,28 @@ jobs:
             /tmp/laria-reference-mobile
           retention-days: 14
           if-no-files-found: warn
+  shared-iphone-signs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    container: mcr.microsoft.com/playwright:v1.62.1-noble
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm}
+      - run: npm ci
+      - name: Test grounded activity signs in both iPhone orientations
+        env:
+          QA_URL: http://127.0.0.1:8765/laer-litt-mer/?app=laria
+          LARIA_PHONE_SIGN_SHOTS: /tmp/laria-short-iphone-signs
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/laria-short-iphone-http.log 2>&1 &
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8765/laer-litt-mer/ >/dev/null && break; sleep 1; done
+          node tests/laria-phone-shared-signs.playwright.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: laria-grounded-iphone-signs-${{ github.event.pull_request.head.sha || github.sha }}
+          path: /tmp/laria-short-iphone-signs
+          retention-days: 14
