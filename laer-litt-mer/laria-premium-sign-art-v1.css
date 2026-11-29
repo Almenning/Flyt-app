@@ -275,7 +275,7 @@
 @media (min-width:740px) and (max-height:530px) and (orientation:landscape){
  .laria-reference-layout-v1{--phone-tail:14px;--phone-cap:5px;--phone-sign-size:7.55cqw;--phone-sign-max:15px}
  #eggenipa-world .eg-hero.laria-reference-layout-v1{--phone-rail-foot:89%}
- #tallvika-world .tv-scene.laria-reference-layout-v1{--phone-rail-foot:97%;--phone-rail-x:5%}
+ #tallvika-world .tv-scene.laria-reference-layout-v1{--phone-rail-foot:97%;--ref-left:max(5%,env(safe-area-inset-left,0px))}
  #laria-geography-world .gv-scene.laria-reference-layout-v1{--phone-rail-foot:80%}
  #kinnaklova-world .ki-stage.laria-reference-layout-v1{--phone-rail-foot:97%}
  :is(#eggenipa-world .eg-hero.laria-reference-layout-v1,
