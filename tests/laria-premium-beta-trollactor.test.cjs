@@ -51,6 +51,9 @@ assert.ok(index.includes('function journeyTrollMarkup()'),
   'Journey markers must use an original forest troll');
 assert.ok(index.includes("['storesoster','lillesoster','lillebror'].includes(saved)"),
   'Journey marker must validate saved character on first paint');
+const journeyMarkerSource=index.match(/function journeyTrollMarkup\(\)\{([\s\S]*?)\n\}/)?.[1];
+assert.match(journeyMarkerSource,/assets\/troll-b\/gangemagi-troll\//,
+  'Journey first paint must use the approved Troll B package, not the retired art');
 for(const variant of ['v4','v5']){
   assert.ok(index.includes('journey-player-'+variant+' laria-troll-host laria-troll-actor'),
     variant+' must be a separate living TrollActor');
@@ -100,14 +103,14 @@ assert.match(kinnaklova,/const LOCKED_ART='\.\/assets\/kinnaklova\/kinnaklova-sc
  'English must retain the exact locked Kinnaklova landscape');
 assert.match(kinnaklova,/const UI_FREE_ART_TECHNICALLY_VERIFIED=true/,
  'The separately published source-faithful UI-free Kinn artwork must remain technically verified');
-assert.match(kinnaklova,/const UI_FREE_ART_SHA256='7878237645c369fde210830ded37704bc0dfeb1f6d78b86782a47f41e80b7f8d'/,
+assert.match(kinnaklova,/const UI_FREE_ART_SHA256='330745cf16780b95f91db2f4f82dfa493e51a1c8384ff7d585fa871f998e4e37'/,
  'Do not invent an approved checksum for a nonexistent cleaned source');
 assert.match(kinnaklova,/PREMIUM_CLEAN_ART_APPROVED\?UI_FREE_ART:LOCKED_ART/,
  'Unapproved English must keep its original landscape');
 assert.match(refLayout,/english:'Kinnaklova'/,
  'Engelsk must share the same reference heading as Norsk and Matte');
-assert.match(refLayout,/english:\{words:'words',sentences:'sentences',reading:'reading'\}/,
- 'Engelsk must keep all three actual learning destinations');
+assert.match(refLayout,/english:\{words:'words',sentences:'sentences',reading:'reading','word-games':'words'\}/,
+ 'Engelsk must keep original destinations and add the live Word Games route');
 assert.match(refLayout,/scene\.closest\('#kinnaklova-world'\)\?\.dataset\.kiPremiumArt!=='approved'/,
  'Kinnaklova cannot gain duplicate signs while its painting contains signs');
 assert.match(kinnStyle,/--ref-menu-width:/,

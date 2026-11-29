@@ -15,7 +15,7 @@
   // The only acceptable next image is a pixel-faithful UI-clean derivative
   // of the locked source. Newly generated landscapes are prohibited.
   const UI_FREE_ART='./assets/kinnaklova/kinnaklova-ui-free-approved.webp';
-  const UI_FREE_ART_SHA256='7878237645c369fde210830ded37704bc0dfeb1f6d78b86782a47f41e80b7f8d';
+  const UI_FREE_ART_SHA256='330745cf16780b95f91db2f4f82dfa493e51a1c8384ff7d585fa871f998e4e37';
   const UI_FREE_ART_TECHNICALLY_VERIFIED=true;
   const PREMIUM_CLEAN_ART_APPROVED=UI_FREE_ART_TECHNICALLY_VERIFIED&&
     /^[a-f0-9]{64}$/.test(UI_FREE_ART_SHA256);
@@ -39,17 +39,32 @@
     {id:'sentences',name:'Sentences',description:'Lag engelske setninger',module:'sentences',icon:'Hi!'},
     {id:'reading',name:'Reading',description:'Les og forstå små tekster',module:'reading',icon:'📖'}
   ]);
+  const WORD_GAMES=Object.freeze({id:'word-games',name:'Ordlek',description:'Find the Words og Word Hunt',icon:'ABC'});
   const bridge=()=>window.LARIA_TALLVIKA_BRIDGE;
   const isActive=()=>screen.classList.contains('active')&&screen.dataset.subject==='english';
   const escapeText=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let root=null;
   let renderKey='';
-  let verifiedArtUrl=null;
-  function revokeArt(){
-    if(verifiedArtUrl){
-      URL.revokeObjectURL(verifiedArtUrl);
-      verifiedArtUrl=null;
+  // Verify the immutable release asset once per document, not each time
+  // a child returns from an exercise. On fast back/forward navigation WebKit
+  // can cancel a redundant request as the next activity/document takes over.
+  let artIntegrity=null;
+  function verifyArt(){
+    if(!artIntegrity){
+      artIntegrity=(async()=>{
+        const response=await fetch(ART,{cache:'no-store'});
+        if(!response.ok||!globalThis.crypto?.subtle)throw Error('Art integrity unavailable');
+        const digest=await globalThis.crypto.subtle.digest('SHA-256',await response.arrayBuffer());
+        const actual=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+        return actual===APPROVED_ART_SHA256;
+      })().catch(error=>{
+        // A temporary connection loss may be retried on a later visit.
+        // A genuine SHA mismatch resolves to false and remains fail-closed.
+        artIntegrity=null;
+        throw error;
+      });
     }
+    return artIntegrity;
   }
   function ensureRoot(){
     if(root&&root.isConnected)return root;
@@ -79,14 +94,8 @@
       setStatus('unapproved','missing-approved-sha');return;
     }
     try{
-      const response=await fetch(ART,{cache:'no-store'});
-      if(!response.ok||!globalThis.crypto?.subtle)throw Error('Art integrity unavailable');
-      const bytes=await response.arrayBuffer();
-      const digest=await globalThis.crypto.subtle.digest('SHA-256',bytes);
-      const actual=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
-      if(actual!==APPROVED_ART_SHA256){setStatus('unapproved','sha-mismatch');return;}
-      // ART carries a cache-busted script path and the fetch above uses
-      // no-store. Keep the already decoded static source in place: assigning
+      if(!await verifyArt()){setStatus('unapproved','sha-mismatch');return;}
+      // Keep the already decoded static source in place: assigning
       // a second blob URL makes Safari/WebKit reject an otherwise verified
       // WebP on some iPhone/iPad configurations.
       if(!root?.contains(image))return;
@@ -134,12 +143,13 @@
       return;
     }
     renderKey=key;
-    revokeArt();
+    const wordGames=PREMIUM_CLEAN_ART_APPROVED&&!!window.LARIA_ENGLISH_WORD_GAMES;
+    const actions=wordGames?[...ACTIONS,WORD_GAMES]:ACTIONS;
     host.innerHTML=
       '<header class="ki-utility"><button type="button" data-ki="home" aria-label="Tilbake til Hjem">‹ Hjem</button>'+
       '<span>ENGELSK · KINNAKLOVA</span><span class="ki-grade">'+grade+'. klasse</span>'+
       '<button type="button" class="ki-utility-choose" data-ki="choose" aria-label="Mine troll, velg følgesvenn">Mine troll</button></header>'+
-      '<div class="ki-stage" role="group" aria-label="Kinnaklova med Words, Sentences og Reading">'+
+      '<div class="ki-stage" role="group" aria-label="Engelske aktiviteter på Kinnaklova"'+(wordGames?' data-ki-word-games-enabled':'')+'>'+
       (PREMIUM_CLEAN_ART_APPROVED?'<div class="ki-world-brand" aria-label="Læria, Engelsk ved Kinnaklova"><strong>Læria</strong><span>Kinnaklova</span></div>':'')+
       '<span class="ki-stage-grade" aria-hidden="true">'+grade+'. klasse</span>'+
       '<button type="button" class="ki-stage-choose" data-ki="choose" aria-label="Mine troll, velg følgesvenn">Mine troll</button>'+
@@ -151,7 +161,7 @@
       '<img class="ki-troll laria-premium-troll-art" data-ki-character="'+selectedId+'" src="'+escapeText(selectedSrc)+'" alt="" aria-hidden="true" draggable="false" loading="eager"></button>'+
       '</div>'+
       '<button type="button" class="ki-painted-hit ki-painted-home" data-ki="home" aria-label="Tilbake til Hjem"><span aria-hidden="true">‹ Hjem</span></button>'+
-      ACTIONS.map(a=>'<button type="button" class="ki-painted-hit ki-painted-'+a.id+' laria-wayfinder'+
+      actions.map(a=>'<button type="button" class="ki-painted-hit ki-painted-'+a.id+' laria-wayfinder'+
         '" data-ki="'+a.id+'" aria-label="Åpne '+a.name+' ved Kinnaklova"><span class="ki-plank-name" aria-hidden="true">'+a.name+'</span></button>').join('')+
       '</div>'+
       '<div class="ki-intro"><div><small>ENGELSK · VELG DET DU LIKER</small><h2>Hva vil du oppdage?</h2></div>'+
@@ -187,6 +197,8 @@
       const actor=root?.querySelector('.ki-companion-actor');
       if(actor&&root?.dataset.kiArt==='ready')
         window.LARIA_TROLL_ACTOR?.mood?.(actor,'curious',{say:'Ready to learn some English?'});
+    }else if(action==='word-games'){
+      window.LARIA_ENGLISH_WORD_GAMES?.open?.(button);
     }else if(action==='resume'){
       bridge()?.resumeSession?.('english');
     }else{
@@ -202,7 +214,7 @@
     if(isActive())build();
     else{
       if(screen.classList.contains('kinnaklova-active'))screen.classList.remove('kinnaklova-active');
-      if(root){root.remove();root=null;renderKey='';revokeArt();}
+      if(root){root.remove();root=null;renderKey='';}
     }
   });
   observer.observe(screen,{attributes:true,attributeFilter:['class','data-subject']});

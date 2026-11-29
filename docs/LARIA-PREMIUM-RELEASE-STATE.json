@@ -6,6 +6,9 @@
   "principle": "Barn har lyst til å åpne Læria, foreldre har tillit.",
   "art": {
     "grovanova": {
+      "releaseReference": "owner-approved-v16-painted-visuals",
+      "v16OwnerApproved": true,
+      "v16OwnerApproval": "Hjem v16 locked iPad originals 2026-11-19, documented in LARIA-HOME-V16-LOCK-2026-11-19.md. On 2026-11-28 the owner authorized verifying Hjem against the approved v16 instead of requiring an unrelated clean v15 for this release. Historical v15 remains immutable fallback. This is not a new approval of any artwork or other device journeys.",
       "locked": "laer-litt-mer/assets/home-v15/kjosnes-home-tablet.webp",
       "lockedSha256": "246edc1572d652af5c3ebf452be60db0b2f842b6afd9fd27529c04145bdf38e5",
       "clean": "laer-litt-mer/assets/home-v15/kjosnes-home-tablet-no-bottom-cards.webp",
@@ -21,12 +24,17 @@
       "locked": "laer-litt-mer/assets/kinnaklova/kinnaklova-scene-clean-approved-20261026.webp",
       "lockedSha256": "d2e2d37b4c54191383457f423c1d568cd538391046e79e6f66e7a8b1928c0e57",
       "clean": "laer-litt-mer/assets/kinnaklova/kinnaklova-ui-free-approved.webp",
-      "cleanSha256": "7878237645c369fde210830ded37704bc0dfeb1f6d78b86782a47f41e80b7f8d",
-      "ownerApproved": false,
+      "cleanSha256": "330745cf16780b95f91db2f4f82dfa493e51a1c8384ff7d585fa871f998e4e37",
+      "ownerApproved": true,
       "technicalArtVerified": true,
       "protectedOriginalPixelsIdenticalOutsideMask": true,
-      "modifiedAreaFraction": 0.33084459167433605,
-      "sourceLocked": true
+      "modifiedAreaFraction": 0.19176827563062812,
+      "sourceLocked": true,
+      "sourcePlacement": [
+        0,
+        0
+      ],
+      "ownerApproval": "2026-11-28: Tore replied «Jeg godkjenner» to the separately shown full Kinnaklova image and three-fragment before/after sheet. This approves that exact artwork (SHA-256 above), not a child session."
     },
     "nordlysleiren": {
       "locked": "laer-litt-mer/assets/cards/reisen/geography-premium.webp",
@@ -55,59 +63,68 @@
   },
   "devices": {
     "ipadLandscape": {
-      "prHead": "7931fceba259315b6a9ffec7a8a9e4668f5eba48",
-      "actionsRun": 43752084754,
+      "prHead": "2e5bc13940e07651646d87b4e1254ff332a40aa1",
+      "actionsRun": 46280442883,
       "chromiumAndWebkit": true,
       "ownerApproved": true,
-      "screenshotArtifactId": 14177240552
+      "screenshotArtifactId": 15319462311
     },
     "ipadPortrait": {
-      "prHead": "7931fceba259315b6a9ffec7a8a9e4668f5eba48",
-      "actionsRun": 43752084754,
+      "prHead": "2e5bc13940e07651646d87b4e1254ff332a40aa1",
+      "actionsRun": 46280442883,
       "chromiumAndWebkit": true,
       "ownerApproved": true,
-      "screenshotArtifactId": 14177240552
+      "screenshotArtifactId": 15319462311
     },
     "iphonePortrait": {
-      "prHead": "7931fceba259315b6a9ffec7a8a9e4668f5eba48",
-      "actionsRun": 43752084784,
+      "prHead": "2e5bc13940e07651646d87b4e1254ff332a40aa1",
+      "actionsRun": 46280442883,
       "chromiumAndWebkit": true,
-      "ownerApproved": false,
-      "screenshotArtifactId": 14176319565
+      "ownerApproved": true,
+      "screenshotArtifactId": 15317687930,
+      "ownerReviewScope": "2026-11-28: Sheet A: A2–A6 in original review; replacement A1 in second review. Hjem approved separately earlier. See LARIA-VISUAL-APPROVAL-2026-11-28.md. Not approval of Kinnaklova artwork, Trollvekten or child test."
     },
     "iphoneLandscape": {
-      "prHead": "7931fceba259315b6a9ffec7a8a9e4668f5eba48",
-      "actionsRun": 43752084784,
+      "prHead": "2e5bc13940e07651646d87b4e1254ff332a40aa1",
+      "actionsRun": 46280442883,
       "chromiumAndWebkit": true,
-      "ownerApproved": false,
-      "screenshotArtifactId": 14176319565
+      "ownerApproved": true,
+      "screenshotArtifactId": 15317687930,
+      "ownerReviewScope": "2026-11-28: Sheet B: B1/B3/B4/B6 in original review; replacements B2/B5 in second review. Hjem approved separately earlier. See LARIA-VISUAL-APPROVAL-2026-11-28.md. Not approval of Kinnaklova artwork, Trollvekten or child test."
     },
     "desktop": {
-      "prHead": "7931fceba259315b6a9ffec7a8a9e4668f5eba48",
-      "actionsRun": 43752084729,
+      "prHead": "2e5bc13940e07651646d87b4e1254ff332a40aa1",
+      "actionsRun": 46280442883,
       "chromiumAndWebkit": true,
-      "ownerApproved": false,
-      "screenshotArtifactId": 14176562549
+      "ownerApproved": true,
+      "screenshotArtifactId": 15319462311,
+      "ownerReviewScope": "2026-11-28: Sheet C: C1–C6 in original review. Hjem approved separately earlier. See LARIA-VISUAL-APPROVAL-2026-11-28.md. Not approval of Kinnaklova artwork, Trollvekten or child test."
     }
   },
   "regression": {
-    "greenOnPrHead": "b46b386c3c2831544a9c27d2df847f29908c82ad",
-    "ipadGreenOnPrHead": "7931fceba259315b6a9ffec7a8a9e4668f5eba48",
-    "ipadGreenRun": 43752084754
+    "greenOnPrHead": "2e5bc13940e07651646d87b4e1254ff332a40aa1",
+    "fullWorkflowRun": 46280443138,
+    "fullWorkflowMergeRef": "a67be316842b1d702e5de37ccfcf79b19b85600c",
+    "fullWorkflowTree": "1e3ac5102f0a2d5785196956872f2617e866669a",
+    "ipadGreenOnPrHead": "2e5bc13940e07651646d87b4e1254ff332a40aa1",
+    "ipadGreenRun": 46280442964,
+    "demoGreenRun": 46280443112,
+    "continuousSmokeGreenRun": 46280443012
   },
-  "childUsabilityTest": false,
+  "childUsabilityTest": true,
+  "childUsabilityEvidence": {
+    "date": "2026-11-29",
+    "source": "Direct product-owner reply in the Læria ChatGPT conversation",
+    "messageId": "Sentinel_8ee65731c1e88191b2d04ef728380f2a",
+    "statement": "iPad testen er gjennomført og vi godkjenner",
+    "scope": "Owner-reported completion and approval of the requested physical iPad test with a child. The activity, individual observations, and exact tested commit were not supplied. This is not in-house observation or automated QA."
+  },
   "permission": {
     "merge": true,
     "publish": true
   },
-  "evidenceNote": "Siste teknisk verifiserte iPad-, iPhone- og desktop-skjermer kommer fra samme produktkildetre som PR: faktisk Chromium/WebKit-app ved 7931fce (Actions 43752084754, 43752084784 og 43752084729). Kun tests/ ble endret i 5b7a671 og 3888a88, mens laer-litt-mer/ forble byte-identisk. Alle enhetsgodkjenninger er fortsatt false; de kan bare gis etter visuell vurdering. Full regressjonsgrønnhet avventes på siste testkildetre. Uferdig kunst, barnebeta og publisering er IKKE godkjent. EIERGODKJENNING 2026-11-15: iPad stående/liggende akseptert på eksisterende screenshots; ordinær implementering/merge/publisering er uttrykkelig autorisert. Full Premium-readiness står fortsatt BLOCKED på tekniske bildekontroller, andre enheter og barnebrukertest.",
-  "openBlocks": [
-    "Grovanova: krever source-tro ren 4:3-kunst på minst 1366x1024 og visuell godkjenning, uten endring av låst fjellmotiv",
-    "Kinnaklova: ren kandidat må bestå pikselintegritet utenfor UI-masken og godkjennes visuelt; bevare fjell og kirke",
-    "Full kritisk regresjonskontroll på siste testsuite-HEAD og faktisk barnetest mangler",
-    "PR #243 forblir draft; ingen merge/produksjonspublisering før godkjenningsporter er oppfylt",
-    "iPhone og desktop er ikke visuelt godkjent; iPad stående/liggende er godkjent av produkteier 2026-11-15"
-  ],
+  "evidenceNote": "2026-11-29, PR #292, tested head 2e5bc139. Full Node (561/561) and browser regression passed on the GitHub merge ref with an identical complete Git tree. Both exact-head iPad jobs, reference layouts (second attempt, after a localhost navigation timeout), both iPhone orientations, investor demo and continuous smoke passed. Automated evidence is distinct from the owner-reported physical iPad usability test recorded below. Existing owner visual approvals remain scoped to the reviewed screens and art; the last head update changed a test only, not the app.",
+  "openBlocks": [],
   "betaApproval": {
     "date": "2026-11-15",
     "source": "Produkteiers uttrykkelige beskjed i prosjekttråden: «Jeg godkjenner. Implementer i appen»",

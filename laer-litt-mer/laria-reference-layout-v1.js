@@ -1,14 +1,13 @@
 /* Læria Premium: user-approved reference layout, iPad first.
  * Clean subject scenes use the locked heading and sign rail by default on iPad.
- * Other devices remain preview-only until the iPad art review is accepted.
- * ?lariaReferenceLayout=1 forces preview; =0 restores the legacy presentation.
+ * Supported iPhones use the same shared subject rails as iPad.
+ * ?lariaReferenceLayout=0 restores the legacy presentation for QA.
  * Original artwork and child progress are unchanged. Release remains gated.
  */
 (function(root){
  'use strict';
  const previewMode=new URLSearchParams(root.location.search).get('lariaReferenceLayout');
- const enabled=previewMode==='1'||(previewMode!=='0'&&
-   root.matchMedia('(min-width:768px) and (min-height:650px)').matches);
+ const enabled=previewMode!=='0';
  const names={home:'Hjem',norwegian:'Norsk',math:'Matte',english:'Engelsk',geography:'Geografi'};
  const places={norwegian:'Eggenipa',math:'Tallvika',english:'Kinnaklova',geography:'Nordlysleiren'};
  const paths={
@@ -24,6 +23,7 @@
   multiply:'<path d="M5 5 19 19M19 5 5 19"/><circle cx="12" cy="12" r="10"/>',
   fraction:'<circle cx="12" cy="12" r="10"/><path d="M12 2v10h10M5 19l7-7"/>',
   table:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>',
+  shop:'<path d="M4 11h16l-2 10H6zm3 0 3-7m7 7-3-7M9 15v3m6-3v3"/>',
   journey:'<path d="m4 20 8-16 8 16-8-4-8 4z"/><circle cx="12" cy="12" r="2"/>',
   globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2c6 5 6 15 0 20M12 2c-6 5-6 15 0 20"/>',
   country:'<path d="M5 22V2m0 2c6-3 8 3 15 0v12c-7 3-9-3-15 0"/>'
@@ -83,13 +83,7 @@
   else root.openSubject?.(target);
  }
  function mount(scene,subject){
-  // English has independently verified clean artwork, but on portrait
-  // iPhone the unmounted reference layout leaves a 1672:941 strip at the
-  // top and the rest of the screen empty. Enable ONLY this approved English
-  // scene on supported portrait phones; preserve every other mobile world.
-  const englishPhone=subject==='english'&&previewMode!=='0'&&
-    root.matchMedia('(min-width:320px) and (max-width:767px) and (min-height:600px) and (orientation:portrait)').matches;
-  if((!enabled&&!englishPhone)||!places[subject]||!scene||scene.dataset.lariaReferenceLayout)return false;
+  if(!enabled||!places[subject]||!scene||scene.dataset.lariaReferenceLayout)return false;
   // Never overlay live signs on the original, still sign-painted artwork.
   if(subject==='english'&&(
     scene.closest('#kinnaklova-world')?.dataset.kiPremiumArt!=='approved'||
@@ -105,7 +99,8 @@
   const activitySigns=[...rail.querySelectorAll('.laria-wayfinder')];
   if(subject==='geography'
     ? activitySigns.map(sign=>sign.dataset.gv).join(',')!=='globe,country'
-    : activitySigns.length!==3)return false;
+    : subject==='math'?!root.LARIA_SCENE_UI?.validTallvikaRail?.(scene,activitySigns)
+    : subject==='english'?!root.LARIA_SCENE_UI?.validKinnaklovaRail?.(scene,activitySigns):activitySigns.length!==3)return false;
   // Preserve the real round Home action and its original click handler.
   // It is not a second wooden sign rail.
   const nav=root.document.createElement('nav');
@@ -141,8 +136,8 @@
   // icons from the SAME pictogram family used by the five Home-style signs.
   const activitiesByWorld={
    norwegian:{words:'words',find:'find',reading:'reading'},
-   math:{multiply:'multiply',fraction:'fraction',table:'table'},
-   english:{words:'words',sentences:'sentences',reading:'reading'},
+   math:{multiply:'multiply',fraction:'fraction',table:'table',shop:'shop'},
+   english:{words:'words',sentences:'sentences',reading:'reading','word-games':'words'},
    geography:{journey:'journey',globe:'globe',country:'country'}
   };
   for(const button of rail.querySelectorAll('.laria-wayfinder')){
@@ -250,7 +245,7 @@
  function eligible(){
   return root.matchMedia('(min-width:768px) and (min-height:650px)').matches||
    root.matchMedia('(max-width:767px) and (min-width:320px) and (min-height:600px) and (orientation:portrait)').matches||
-   root.matchMedia('(min-width:740px) and (max-width:1050px) and (min-height:320px) and (max-height:600px) and (orientation:landscape)').matches;
+   root.matchMedia(`(min-width:740px) and (max-width:1050px) and (min-height:320px) and (max-height:${previewMode==='1'?600:530}px) and (orientation:landscape)`).matches;
  }
  function unmount(scene){
   if(!scene?.classList.contains('laria-reference-layout-v1'))return;
@@ -289,12 +284,8 @@
    ['#laria-geography-world .gv-scene.laria-scene-shell','geography']]){
    const scene=root.document.querySelector(selector);
    if(!scene)continue;
-   // Portrait English is an approved phone exception to the iPad-only gate.
-   // A rotation must unmount that exception, and rotate-back must remount it.
-   // Do not silently activate other subjects on phone without their art QA.
-   const englishPortrait=subject==='english'&&previewMode!=='0'&&
-     root.matchMedia('(min-width:320px) and (max-width:767px) and (min-height:600px) and (orientation:portrait)').matches;
-   if(eligible()&&(enabled||englishPortrait))mount(scene,subject);
+   // Keep one rail through supported rotations.
+   if(eligible()&&enabled)mount(scene,subject);
    else unmount(scene);
   }
  }

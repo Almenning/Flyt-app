@@ -20,7 +20,8 @@ async function metrics(scene){
   const posts=getComputedStyle(rail,'::before');
   return {logo:{x:b.x,y:b.y,w:b.width,h:b.height,art:getComputedStyle(brand).backgroundImage},
    title:{y:t.y,center:t.x+t.width/2,height:t.height,size:getComputedStyle(title).fontSize,text:title.textContent},
-   stage:{x:box.x,y:box.y,w:box.width,h:box.height},railTop:r.top,
+   stage:{x:box.x,y:box.y,w:box.width,h:box.height},railTop:r.top,railBottom:r.bottom,
+   footTreatment:{clip:posts.clipPath,shadow:getComputedStyle(rail,'::after').backgroundImage},
    ground:(r.y+parseFloat(posts.top)+parseFloat(posts.height)-box.y)/box.height};
  });
 }
@@ -46,17 +47,24 @@ async function verify(browser,engine,w,h){
     if(!reference)reference=normalized;
     normalized.forEach((value,i)=>assert.ok(Math.abs(value-reference[i])<1.1,'header differs for '+subject+': '+JSON.stringify([reference,normalized])));
    }else{
-    assert.ok(m.ground>.61&&m.ground<.65,'posts must terminate in the meadow '+JSON.stringify(m));
+    // The mobile oak rail now reaches the near meadow, not the old bank by the church.
+    // Check the rendered feet, not just the announced CSS anchor. Require foreground
+    // occlusion and contact shadows so a square cutout cannot pass this layout check.
+    assert.ok(m.ground>=.84&&m.ground<=.88,'posts must terminate in the near meadow '+JSON.stringify(m));
+    assert.match(m.footTreatment.clip,/^polygon\(/,'post tips must be partially buried');
+    assert.match(m.footTreatment.shadow,/^radial-gradient\(/,'the posts need contact shadows');
+    assert.ok(m.stage.y+m.ground*m.stage.h>=m.railBottom+12,'the posts must extend below the last board');
     assert.ok(m.railTop>m.title.y+m.title.height+10,'title must finish before signs');
-    const labels=await scene.locator('.laria-premium-sign-label').allTextContents();
-    assert.equal(labels.length,3);
+    const destinations=['words','sentences','reading','word-games'];
+    assert.deepEqual(await scene.locator('.laria-premium-sign:visible').evaluateAll(nodes=>nodes.map(node=>node.dataset.ki)),
+      destinations,'English must expose exactly four distinct learning destinations');
     const hits=await scene.locator('.laria-premium-sign').evaluateAll(signs=>signs.map(el=>{
      const b=el.getBoundingClientRect(),label=el.querySelector('.laria-premium-sign-label'),r=document.createRange();
      r.selectNodeContents(label);
      return b.height>=44&&r.getBoundingClientRect().right<=label.getBoundingClientRect().right&&
       document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)?.closest('button')===el;
     }));
-    assert.deepEqual(hits,[true,true,true]);
+    assert.deepEqual(hits,destinations.map(()=>true));
    }
    await page.screenshot({path:out+'/'+engine+'-'+w+'x'+h+'-subject-header-'+subject+'.png',animations:'disabled'});
    if(phone){

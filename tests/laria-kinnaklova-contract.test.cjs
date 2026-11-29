@@ -34,12 +34,12 @@ test('The exact original Kinn image is preserved and its UI-free copy is SHA-loc
    'Browser must verify the exact checksum of a separately approved clean image');
  assert.match(js,/const UI_FREE_ART_TECHNICALLY_VERIFIED=true/,
    'The pixel-preserving edited Kinn image must be activated');
- assert.match(js,/const UI_FREE_ART_SHA256='7878237645c369fde210830ded37704bc0dfeb1f6d78b86782a47f41e80b7f8d'/,
+ assert.match(js,/const UI_FREE_ART_SHA256='330745cf16780b95f91db2f4f82dfa493e51a1c8384ff7d585fa871f998e4e37'/,
    'The app must verify the exact edited image checksum');
  const clean=app('assets/kinnaklova/kinnaklova-ui-free-approved.webp');
  assert.ok(fs.existsSync(clean),'The UI-free scene asset must be installed');
  assert.equal(crypto.createHash('sha256').update(fs.readFileSync(clean)).digest('hex'),
-   '7878237645c369fde210830ded37704bc0dfeb1f6d78b86782a47f41e80b7f8d','The restored scene must pass an exact integrity check');
+   '330745cf16780b95f91db2f4f82dfa493e51a1c8384ff7d585fa871f998e4e37','The restored scene must pass an exact integrity check');
  assert.match(js,/globalThis\.crypto\.subtle\.digest\('SHA-256'/);
  assert.match(js,/fetch\(ART,\{cache:'no-store'\}\)/);
  assert.match(css,/#kinnaklova-world:not\(\[data-ki-art="ready"\]\) \.ki-master\{visibility:hidden\}/);

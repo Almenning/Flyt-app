@@ -49,10 +49,34 @@ async function verify(type,engine,w,h){
    await page.evaluate(()=>{const a=document.querySelector('#home-screen .bc15-v16-troll');window.LARIA_TROLL_ACTOR.mood(a,'celebrate',{say:false});});
    await page.waitForTimeout(340);
    await page.screenshot({path:out+'/'+engine+'-'+w+'x'+h+'-celebrate.png'});
- }else if(h>w){
-   await page.locator('#home-screen .bc12.bc15-locked-home').waitFor();
-   assert.equal(await page.locator('#home-screen .laria-troll-actor:visible').count(),0,
-     'Do not add a second companion on top of the locked phone illustration');
+ }else{
+   const home=page.locator('#home-screen.active .bc12.bc15-locked-home');
+   await home.waitFor();
+   const approved=h>w?w<=600:w>=540&&w<=1050&&h<=580;
+   if(approved){
+     const expected='phone-v16-'+(h>w?'portrait':'landscape');
+     await page.waitForFunction(expected=>document.querySelector('#home-screen.active .bc12')?.dataset.bc15Asset===expected,
+       expected,{timeout:30000});
+     const active=home.locator('button.bc15-v16-troll:visible');
+     assert.equal(await active.count(),1,'approved phone scene needs one independent live companion');
+     assert.equal(await home.locator('.laria-troll-actor:visible').count(),1,'remove any duplicate phone companion');
+     assert.equal(await active.getAttribute('data-troll'),seed.profile.tallvikaTroll);
+     const image=active.locator('img[data-laria-troll-posed]');
+     await image.waitFor({state:'attached',timeout:25000});
+     assert.match(await image.getAttribute('src'),/troll-b\/gangemagi-troll\/storesoster\.webp$/);
+     const hit=await active.evaluate(el=>{
+       const r=el.getBoundingClientRect();
+       return {x:r.x,y:r.y,w:r.width,h:r.height,
+         target:el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};
+     });
+     assert.ok(hit.target&&hit.x>=-1&&hit.y>=-1&&hit.w>=44&&hit.h>=44&&hit.x+hit.w<=w+1&&hit.y+hit.h<=h+1,
+       'approved live phone companion must be in view and tappable: '+JSON.stringify(hit));
+     await page.touchscreen.tap(hit.x+hit.w/2,hit.y+hit.h/2);
+     assert.equal(await active.getAttribute('data-laria-troll-mood'),'wave');
+   }else{
+     assert.equal(await home.locator('.laria-troll-actor:visible').count(),0,
+       'Do not overlay a live companion on the legacy baked-art fallback');
+   }
    await page.screenshot({path:out+'/'+engine+'-'+w+'x'+h+'-home-locked-art.jpg',type:'jpeg',quality:90});
  }
  await openSubject(page,'math');
@@ -61,14 +85,19 @@ async function verify(type,engine,w,h){
  await actor.locator("img[data-laria-troll-posed]").waitFor({timeout:12000});
  assert.match(await actor.locator('img').getAttribute('src'),/troll-b\/gangemagi-troll/);
  const sameSize=async (label,img)=>{
-   const base=naturalBox||await page.evaluate(()=>{const p=document.createElement('div');p.style.cssText='visibility:hidden;position:fixed;width:var(--laria-front-troll-width);height:var(--laria-front-troll-height)';document.body.append(p);const {width,height}=p.getBoundingClientRect();p.remove();return {width,height};});
+   const roomyPhoneLandscape=w>=740&&h>=375&&h<=520&&w>h&&
+     await img.evaluate(el=>!!el.closest('.laria-reference-layout-v1'));
+   // The approved landscape Home composition retains its compact companion.
+   // Wider subject entrances deliberately share a larger 1:2 scale instead.
+   const expectedSubjectHeight=clamp(210,h*.54,230);
+   const base=roomyPhoneLandscape?{width:expectedSubjectHeight/2,height:expectedSubjectHeight}:naturalBox||await page.evaluate(()=>{const p=document.createElement('div');p.style.cssText='visibility:hidden;position:fixed;width:var(--laria-front-troll-width);height:var(--laria-front-troll-height)';document.body.append(p);const {width,height}=p.getBoundingClientRect();p.remove();return {width,height};});
    const box=await img.boundingBox();
    const compactEnglish=label==='english'&&w<768&&h<600&&h>w;
    if(compactEnglish){
      assert.ok(Math.abs(box.height-w*.36)<=1,'Legacy English strip uses its own safe character size');
    }else{
      assert.ok(box.height>=publishedHeight*1.23,label+' companion must be at least 23% larger than release B: '+box.height);
-     assert.ok(Math.abs(box.height-base.height)<=1&&Math.abs(box.width-base.width)<=1,label+' must match Home scale: '+JSON.stringify({box,base}));
+     assert.ok(Math.abs(box.height-base.height)<=1&&Math.abs(box.width-base.width)<=1,label+(roomyPhoneLandscape?' must match shared wide-phone subject scale: ':' must match Home scale: ')+JSON.stringify({box,base}));
    }
    assert.ok(box.x>=-1&&box.y>=-1&&box.x+box.width<=w+1&&box.y+box.height<=h+1,label+' companion must fit in the visible scene: '+JSON.stringify(box));
    const overlap=await img.evaluate(e=>{

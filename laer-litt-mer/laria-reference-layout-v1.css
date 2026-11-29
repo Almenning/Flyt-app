@@ -535,14 +535,14 @@
    > nav.laria-scene-navigation{top:var(--ref-natural-rail-top,26%)!important}
 }
 
-/* Phone portrait (review-only): reuse the same REAL sign components, not a
+/* Phone portrait: reuse the same REAL sign components, not a
  * second mobile tab bar. Paintings are immutable; crop scenic edges only.
  * Home and English with baked-in UI remain explicitly blocked. */
 @media(max-width:767px) and (orientation:portrait){
  :is(#eggenipa-world .eg-hero.laria-reference-layout-v1,
      #tallvika-world .tv-scene.laria-reference-layout-v1,
      #laria-geography-world .gv-scene.laria-reference-layout-v1){
-  --ref-left:2.2%;--ref-right:2.2%;--ref-menu-width:clamp(108px,29%,138px);
+  --ref-left:2.2%;--ref-right:2.2%;--ref-menu-width:clamp(137px,40vw,176px);
   width:100%!important;height:100dvh!important;min-height:600px!important;
   max-height:none!important;aspect-ratio:auto!important;
   padding:0!important;margin:0!important;border:0!important;
@@ -708,7 +708,7 @@
  }
 }
 
-/* Preview-only iPhone landscape: SAME selected TrollActor, two-post oak signs,
+/* iPhone landscape: SAME selected TrollActor, two-post oak signs,
  * single left rail and one right plaque. Never fall back to inconsistent
  * old menus on common 844x390 / 932x430 phone rotations. Unsupported very
  * short devices still use the untouched original scene via JS eligibility. */
@@ -736,7 +736,7 @@
      #laria-geography-world .gv-scene.laria-reference-layout-v1) > nav.laria-reference-subject-nav{
  box-sizing:border-box!important;top:18%!important;left:var(--ref-left)!important;
  right:auto!important;bottom:auto!important;width:var(--ref-menu-width)!important;
- max-height:none!important;gap:4px!important;padding:0!important;
+ max-height:none!important;gap:5px!important;padding:0!important;
 }
 :is(#eggenipa-world .eg-hero.laria-reference-layout-v1,
      #tallvika-world .tv-scene.laria-reference-layout-v1,
@@ -806,7 +806,7 @@
  box-sizing:border-box!important;position:absolute!important;
  top:18%!important;left:var(--ref-left)!important;right:auto!important;bottom:auto!important;
  width:var(--ref-menu-width)!important;max-height:none!important;
- padding:0!important;margin:0!important;gap:4px!important;
+ padding:0!important;margin:0!important;gap:5px!important;
  display:flex!important;flex-direction:column!important;align-items:stretch!important;
 }
 :is(#eggenipa-world .eg-hero.laria-reference-layout-v1,
@@ -873,6 +873,13 @@
  max-width:170px!important;padding:7px 9px!important;
  font:850 12px/1.18 var(--laria-ui-font,system-ui)!important;
  border-radius:17px!important;
+}
+#tallvika-world .tv-scene.laria-reference-layout-v1 .tv-actor-speech{
+ left:auto!important;right:calc(100% - 4px)!important;bottom:54%!important;
+}
+#tallvika-world .tv-scene.laria-reference-layout-v1 .tv-actor-speech::after{
+ left:auto!important;right:-8px!important;top:42%!important;bottom:auto!important;
+ transform:rotate(-45deg)!important;
 }
 :is(#eggenipa-world .eg-hero.laria-reference-layout-v1,
      #tallvika-world .tv-scene.laria-reference-layout-v1,
