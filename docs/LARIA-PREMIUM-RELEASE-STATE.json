@@ -63,53 +63,53 @@
   },
   "devices": {
     "ipadLandscape": {
-      "prHead": "aadacba8ca119d32b85fe2c93ad2e02b37dbbf71",
-      "actionsRun": 46239832712,
+      "prHead": "2e5bc13940e07651646d87b4e1254ff332a40aa1",
+      "actionsRun": 46280442883,
       "chromiumAndWebkit": true,
       "ownerApproved": true,
-      "screenshotArtifactId": 15301094437
+      "screenshotArtifactId": 15319462311
     },
     "ipadPortrait": {
-      "prHead": "aadacba8ca119d32b85fe2c93ad2e02b37dbbf71",
-      "actionsRun": 46239832712,
+      "prHead": "2e5bc13940e07651646d87b4e1254ff332a40aa1",
+      "actionsRun": 46280442883,
       "chromiumAndWebkit": true,
       "ownerApproved": true,
-      "screenshotArtifactId": 15301094437
+      "screenshotArtifactId": 15319462311
     },
     "iphonePortrait": {
-      "prHead": "aadacba8ca119d32b85fe2c93ad2e02b37dbbf71",
-      "actionsRun": 46239832712,
+      "prHead": "2e5bc13940e07651646d87b4e1254ff332a40aa1",
+      "actionsRun": 46280442883,
       "chromiumAndWebkit": true,
       "ownerApproved": true,
-      "screenshotArtifactId": 15301094437,
+      "screenshotArtifactId": 15317687930,
       "ownerReviewScope": "2026-11-28: Sheet A: A2–A6 in original review; replacement A1 in second review. Hjem approved separately earlier. See LARIA-VISUAL-APPROVAL-2026-11-28.md. Not approval of Kinnaklova artwork, Trollvekten or child test."
     },
     "iphoneLandscape": {
-      "prHead": "aadacba8ca119d32b85fe2c93ad2e02b37dbbf71",
-      "actionsRun": 46239832712,
+      "prHead": "2e5bc13940e07651646d87b4e1254ff332a40aa1",
+      "actionsRun": 46280442883,
       "chromiumAndWebkit": true,
       "ownerApproved": true,
-      "screenshotArtifactId": 15301094437,
+      "screenshotArtifactId": 15317687930,
       "ownerReviewScope": "2026-11-28: Sheet B: B1/B3/B4/B6 in original review; replacements B2/B5 in second review. Hjem approved separately earlier. See LARIA-VISUAL-APPROVAL-2026-11-28.md. Not approval of Kinnaklova artwork, Trollvekten or child test."
     },
     "desktop": {
-      "prHead": "aadacba8ca119d32b85fe2c93ad2e02b37dbbf71",
-      "actionsRun": 46239832712,
+      "prHead": "2e5bc13940e07651646d87b4e1254ff332a40aa1",
+      "actionsRun": 46280442883,
       "chromiumAndWebkit": true,
       "ownerApproved": true,
-      "screenshotArtifactId": 15301094437,
+      "screenshotArtifactId": 15319462311,
       "ownerReviewScope": "2026-11-28: Sheet C: C1–C6 in original review. Hjem approved separately earlier. See LARIA-VISUAL-APPROVAL-2026-11-28.md. Not approval of Kinnaklova artwork, Trollvekten or child test."
     }
   },
   "regression": {
-    "greenOnPrHead": "9ce0d4d776302f853ef9833997bdffb883587edd",
-    "fullWorkflowRun": 46181035361,
-    "fullWorkflowMergeRef": "392c9cb4d92e75ab39c57a47cbf95f16f2d4c157",
-    "fullWorkflowTree": "6d6a6b495435c0edcc63ff5fb1a726d9053d6d7a",
-    "ipadGreenOnPrHead": "9ce0d4d776302f853ef9833997bdffb883587edd",
-    "ipadGreenRun": 46181035309,
-    "demoGreenRun": 46181035341,
-    "continuousSmokeGreenRun": 46181035159
+    "greenOnPrHead": "2e5bc13940e07651646d87b4e1254ff332a40aa1",
+    "fullWorkflowRun": 46280443138,
+    "fullWorkflowMergeRef": "a67be316842b1d702e5de37ccfcf79b19b85600c",
+    "fullWorkflowTree": "1e3ac5102f0a2d5785196956872f2617e866669a",
+    "ipadGreenOnPrHead": "2e5bc13940e07651646d87b4e1254ff332a40aa1",
+    "ipadGreenRun": 46280442964,
+    "demoGreenRun": 46280443112,
+    "continuousSmokeGreenRun": 46280443012
   },
   "childUsabilityTest": true,
   "childUsabilityEvidence": {
@@ -123,11 +123,8 @@
     "merge": true,
     "publish": true
   },
-  "evidenceNote": "2026-11-28, draft PR #292, product head 9ce0d4d: both exact-head iPad jobs, the all-device reference suite including both iPhone orientations, all ten investor demo cases, isolated Kinnaklova runtime QA, iOS build and continuous smoke passed. Full Laria QA including progression recovery passed on attempt two using a temporary GitHub merge ref with the same complete Git tree as the PR head. Use the passing second-attempt reference artifact 15278642647, not the earlier partially collected archive. These are automated Chromium/WebKit checks, not physical device testing. Hjem approvals and all 18 shown activity screen approvals (15 original and A1/B2/B5 replacements) are retained only for their actual scope in LARIA-VISUAL-APPROVAL-2026-11-28.md. Neither separate Kinnaklova landscape acceptance nor a real child test is recorded. Refresh technical evidence after a product tree change. Kinnaklova approval is for the exact revised lossless image. The previous 9ce0d4d automated evidence above remains a baseline; record new product-tree evidence for the revised asset and integrity tests. 2026-11-29: The reference-layout run 46239832712 on aadacba8c passed Chromium/WebKit device checks; updated device references link to this exact product tree. Existing visual owner-approval scopes still apply as written. A fresh full regression run is needed for the revised test tree.",
-  "openBlocks": [
-    "Full Læria-regresjon må bestå og knyttes til identiske app- og testtrær etter Ordjakt-testrettelsen.",
-    "PR #292 forblir draft til gjenstående tekniske porter er oppfylt. Eier har bekreftet den fysiske iPad-testen."
-  ],
+  "evidenceNote": "2026-11-29, PR #292, tested head 2e5bc139. Full Node (561/561) and browser regression passed on the GitHub merge ref with an identical complete Git tree. Both exact-head iPad jobs, reference layouts (second attempt, after a localhost navigation timeout), both iPhone orientations, investor demo and continuous smoke passed. Automated evidence is distinct from the owner-reported physical iPad usability test recorded below. Existing owner visual approvals remain scoped to the reviewed screens and art; the last head update changed a test only, not the app.",
+  "openBlocks": [],
   "betaApproval": {
     "date": "2026-11-15",
     "source": "Produkteiers uttrykkelige beskjed i prosjekttråden: «Jeg godkjenner. Implementer i appen»",
