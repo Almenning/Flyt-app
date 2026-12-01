@@ -31,7 +31,7 @@ function serve(){return new Promise((resolve,reject)=>{
   });
  });
  server.once('error',reject);
- server.listen(0,'127.0.0.1',()=>resolve({server,url:'http://127.0.0.1:'+server.address().port+'/laer-litt-mer/?app=laria'}));
+ server.listen(0,'127.0.0.1',()=>resolve({server,url:'http://127.0.0.1:'+server.address().port+'/laer-litt-mer/?app=laria&bildejakt=classic'}));
 })}
 async function shot(page,name){fs.mkdirSync(dir,{recursive:true});await page.screenshot({path:path.join(dir,name+'.png'),animations:'disabled',fullPage:false});}
 async function open(page,url,label){

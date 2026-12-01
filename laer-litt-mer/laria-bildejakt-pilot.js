@@ -1,11 +1,10 @@
-/* Isolated preview, off by default. Norway's Finn ordene and English's Picture
- * Hunt are the only entry points. Prior pilot saves remain compatible.
- * Neither the legacy activity keys nor the learner profile change. */
+/* Finn ordene and Find the Words use the direct picture hunt. Keep an explicit
+ * classic route for rollback testing without touching either save key. */
 ((root)=>{
 'use strict';
 const doc=root.document;
 const KEY='laria-bildejakt-pilot-v1';
-const enabled=()=>new URLSearchParams(root.location.search).get('bildejakt')==='prototype';
+const enabled=()=>new URLSearchParams(root.location.search).get('bildejakt')!=='classic';
 const art='./assets/bildejakt-pilot/';
 const O=(id,x,y,nb,en,hint,w=10,h=12)=>({id,x,y,nb,en,hint,w,h});
 const scenes=[
@@ -18,7 +17,7 @@ const scenes=[
    O('popcorn',84.5,74.5,'popkorn','popcorn','Se til høyre for boka, oppi den blå skåla.',14,15),
    O('striped',58.5,36,'pute','cushion','Se innerst i hytta. Den største er blå og hvit.',13,13),
    O('window',83,15,'vindu','window','Se øverst til høyre, der dagslyset kommer inn.',14,20),
-   O('lamp',23.8,12,'lampe','lamp','Se høyt oppe til venstre, over stjernestoffet.',10,10),
+   O('lamp',23.8,5,'lampe','lamp','Se høyt oppe til venstre, over stjernestoffet.',10,10),
    O('rug',57,85,'gulvteppe','rug','Se rett nedenfor boka, der teppet møter gulvet.',23,10)],
   alternates:[{...O('star',19.5,46,'pute','cushion','Se inne ved teltduken.',8,9),for:'striped'}],
   legacyOrder:{nb:[[0,1,2],[3,4,5],[7,8,6]],en:[[1,2,4],[0,5,3],[6,7,8]]},
@@ -99,6 +98,22 @@ function feedback(text,mood='idle',word){
  const actor=el('.bjp-actor');
  if(actor&&mood!=='idle')root.LARIA_TROLL_ACTOR?.mood?.(actor,mood,{say:false});
 }
+function speakLocal(text,speechLang,onError){
+ try{
+  const s=root.speechSynthesis;
+  if(!s||typeof root.SpeechSynthesisUtterance!=='function')throw 0;
+  const tag=speechLang==='en'?'en-GB':'nb-NO';
+  const list=s.getVoices?.()||[];
+  const langOK=v=>(speechLang==='en'?/^en(?:-|_|$)/i:/^(?:nb|no|nn)(?:-|_|$)/i).test(v.lang);
+  const voices=list.filter(v=>v.localService&&langOK(v));
+  if(list.length&&!voices.length)throw 0;
+  const u=new root.SpeechSynthesisUtterance(text);u.lang=tag;u.rate=safeGrade()<=2?.86:.94;
+  const voice=voices.find(v=>v.lang.toLowerCase()===tag.toLowerCase())||voices[0];if(voice)u.voice=voice;
+  const revision=speechRevision;
+  u.onerror=()=>{if(dlg.open&&speechRevision===revision)onError?.()};
+  s.speak(u);
+ }catch(_){onError?.()}
+}
 function readWord(id){
  const word=words().find(w=>w.id===id);if(!word)return;
  if(!run.found.includes(id)){
@@ -106,32 +121,35 @@ function readWord(id){
   feedback('Finn den i bildet.','idle',word);
  }
  stop();
- try{
-  const s=root.speechSynthesis;
-  if(!s||typeof root.SpeechSynthesisUtterance!=='function')throw 0;
-  const tag=lang==='en'?'en-GB':'nb-NO';
-  const list=s.getVoices?.()||[];
-  const langOK=(v)=> (lang==='en'?/^en(?:-|_|$)/i:/^(?:nb|no|nn)(?:-|_|$)/i).test(v.lang);
-  const voices=list.filter(v=>v.localService&&langOK(v));
-  if(list.length&&!voices.length)throw 0;
-  const u=new root.SpeechSynthesisUtterance(word[lang]);u.lang=tag;u.rate=safeGrade()<=2?.86:.94;
-  const voice=voices.find(v=>v.lang.toLowerCase()===tag.toLowerCase())||voices[0];if(voice)u.voice=voice;
-  const revision=speechRevision;
-  u.onerror=()=>{if(dlg.open&&speechRevision===revision)feedback('Opplesing er ikke tilgjengelig akkurat nå. Du kan lese ordet på skjermen.')};
-  s.speak(u);
- }catch(_){feedback('Opplesing på dette språket er ikke tilgjengelig her. Du kan lese ordet på skjermen.')}
+ speakLocal(word[lang],lang,()=>feedback('Opplesing på dette språket er ikke tilgjengelig her. Du kan lese ordet på skjermen.'));
 }
 function help(){
  const w=pending().find(x=>x.id===selected);
  if(!w){if(!roundComplete())feedback(invitation);return}
  hinted=true;feedback(w.hint,'hint',w);
 }
-function actorMarkup(){
+function actorMarkup(celebration=false){
  const actor=root.LARIA_TROLL_ACTOR;
  const id=actor?.choice?.()||'storesoster';
  const src=actor?.source?.(id)||'./assets/troll-b/gangemagi-troll/storesoster.webp';
  const label=actor?.label?.(id)||'Storesøster';
- return '<div class="bjp-companion"><div class="bjp-actor laria-troll-host laria-troll-actor" data-troll="'+id+'" data-laria-troll-mood="idle" aria-hidden="true"><img class="laria-premium-troll-art" alt="" src="'+src+'"></div><div class="bjp-dialogue"><span class="bjp-speaker">'+label+'</span><p class="bjp-say" role="status" aria-live="polite"></p></div></div>';
+ const figure='<div class="bjp-actor laria-troll-host laria-troll-actor" data-troll="'+id+'" data-laria-troll-mood="idle" aria-hidden="true"><img class="laria-premium-troll-art" alt="" src="'+src+'"></div>';
+ return celebration?figure:'<div class="bjp-companion">'+figure+'<div class="bjp-dialogue"><span class="bjp-speaker">'+label+'</span><p class="bjp-say" role="status" aria-live="polite"></p></div></div>';
+}
+const winLine=()=>lang==='en'?'You did it! You found all six words.':'Du klarte det! Du fant alle seks ordene.';
+const lastRound=()=>run.r===scene.order[lang].length-1;
+const nextLabel=()=>lang==='en'?(lastRound()?'Next picture':'Next round'):(lastRound()?'Neste bilde':'Neste runde');
+function finishMarkup(){
+ return '<div class="bjp-finale" hidden lang="'+lang+'">'+actorMarkup(true)+
+  '<div class="bjp-winCard"><p id="bjp-win-line" class="bjp-win-line" role="status"></p>'+
+  '<button type="button" class="bjp-primary bjp-next" aria-describedby="bjp-win-line" data-act="next"></button></div></div>';
+}
+function celebrate(){
+ const host=el('.bjp-finale .bjp-actor');
+ root.LARIA_TROLL_ACTOR?.mood?.(host,'celebrate',{say:false});
+ // The picture and written line still celebrate when sound is turned off or
+ // the device has no suitable local voice.
+ if(root.LARIA_TALLVIKA_BRIDGE?.state?.()?.preferences?.sound!==false)speakLocal(winLine(),lang);
 }
 function top(trail){
  return '<header class="bjp-top"><button type="button" class="bjp-back" data-act="back" aria-label="Tilbake til spillet">‹ <span>Tilbake</span></button>'+
@@ -166,10 +184,10 @@ function mount(){
  '<div class="bjp-meter" role="progressbar" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" aria-label="Funnet"><b aria-hidden="true">★</b><span><i></i></span></div><span class="bjp-round"></span><button type="button" data-act="scenes" class="bjp-switch">Bytt bilde</button></div>'+
  '<section class="bjp-sheet"><header class="bjp-plate"><p class="bjp-kicker">'+(lang==='nb'?'Norsk':'Engelsk')+' · '+scene.name+'</p><h2 id="bjp-title">'+title()+'</h2></header>'+
  '<div class="bjp-game"><figure class="bjp-art" aria-label="Motiv: '+scene.name+'">'+
- '<img class="bjp-photo" src="'+scene.image+'" alt="'+scene.alt+'" width="1448" height="1086" draggable="false">'+targets()+'</figure>'+
+ '<img class="bjp-photo" src="'+scene.image+'" alt="'+scene.alt+'" width="1448" height="1086" draggable="false">'+targets()+finishMarkup()+'</figure>'+
  '<div class="bjp-panel"><section class="bjp-checklist"><div class="bjp-wordhead"><strong>Finn disse</strong><span class="bjp-count" aria-live="polite"></span></div><div class="bjp-words"></div></section>'+
  '<div class="bjp-help">'+actorMarkup()+'<button type="button" class="bjp-hint" data-act="hint"><b aria-hidden="true">✦</b>Hint</button></div>'+
- '<div class="bjp-complete" hidden><button type="button" class="bjp-primary" data-act="next"></button></div></div></div></section></div>';
+ '</div></div></section></div>';
  mountWords();refresh();
  feedback(roundComplete()?'Så fint! Du fant alle ordene.':invitation);
  el('.bjp-back')?.focus({preventScroll:true});
@@ -189,9 +207,11 @@ function refresh(){
  el('.bjp-wordhead strong').textContent=done?'Alle ordene funnet!':'Finn disse';
  const m=el('.bjp-meter');m.setAttribute('aria-valuemax',countWords());m.setAttribute('aria-valuenow',count);dlg.dataset.wordCount=countWords();m.querySelector('i').style.width=count/countWords()*100+'%';
  el('[data-act="hint"]').hidden=done;
- el('.bjp-complete').hidden=!done;
+ el('.bjp-help').hidden=done;
+ el('.bjp-finale').hidden=!done;
+ el('.bjp-win-line').textContent=done?winLine()+(storageFailed?' '+(lang==='en'?'Progress could not be saved.':'Fremgangen kunne ikke lagres.'):''):'';
  dlg.classList.toggle('bjp-round-done',done);
- el('[data-act="next"]').textContent=run.r<scene.order[lang].length-1?'Neste runde':'Spill igjen';
+ const nextButton=el('[data-act="next"]');nextButton.textContent=nextLabel();nextButton.setAttribute('aria-label',nextLabel());
  for(const b of dlg.querySelectorAll('.bjp-spot')){
   b.disabled=done||!selected;b.classList.toggle('bjp-found',b.dataset.obj===last);
  }
@@ -212,7 +232,8 @@ function choose(id,advance=true){
 }
 function next(){
  if(!roundComplete())return;
- stop();run.r=(run.r+1)%scene.order[lang].length;run.found=[];errors=0;hinted=false;last=null;selected=null;
+ if(lastRound()){choose(scenes[(scenes.indexOf(scene)+1)%scenes.length].id);el('.bjp-word')?.focus({preventScroll:true});return}
+ stop();run.r++;run.found=[];errors=0;hinted=false;last=null;selected=null;
  save();mountWords();mountTargets();refresh();feedback(invitation);el('.bjp-word').focus({preventScroll:true});
 }
 function miss(){
@@ -230,7 +251,9 @@ function pick(b){
  stop();last=b.dataset.obj;run.found.push(w.id);errors=0;hinted=false;selected=null;
  const done=roundComplete();
  if(done)run.done[run.r]=true;
- save();refresh();feedback(done?'Så fint! Du fant alle ordene.':'Riktig! Velg et nytt ord.',done?'celebrate':'idle');
+ save();refresh();
+ if(done)celebrate();
+ else feedback('Riktig! Velg et nytt ord.');
  if(hadFocus)el(done?'[data-act="next"]':'.bjp-word:not(.is-found)')?.focus({preventScroll:true});
 }
 function close(){if(dlg?.open)dlg.close()}

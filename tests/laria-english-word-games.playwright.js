@@ -5,7 +5,9 @@ const path=require('node:path');
 const {chromium,webkit}=require('playwright');
 const {KEY,PICTURE,GRIDS,locate}=require('../laer-litt-mer/english-word-games-v1.js');
 const openSubject=require('./helpers/laria-home-open-subject.cjs');
-const url=process.env.QA_URL||'http://127.0.0.1:8765/laer-litt-mer/?app=laria';
+// Explicitly exercise the legacy route; the new default entry has its own browser matrix.
+const url=new URL(process.env.QA_URL||'http://127.0.0.1:8765/laer-litt-mer/?app=laria');
+url.searchParams.set('bildejakt','classic');
 const shots=process.env.QA_SCREENSHOTS;
 const pwaOffline=process.env.QA_PWA_OFFLINE==='1';
 const seed={
@@ -45,7 +47,7 @@ async function run(browser,engine,width,height,touch){
   },{seed,oldKeys});
   const page=await cn.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(url,{waitUntil:'domcontentloaded'});
+  await page.goto(url.toString(),{waitUntil:'domcontentloaded'});
   if(pwaOffline){
    await page.waitForFunction(()=>navigator.serviceWorker?.controller?.state==='activated',null,{timeout:30000});
    // First boot can precede worker control; warm the installed app once.

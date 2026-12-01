@@ -25,12 +25,15 @@
 .bjp-art{position:relative;width:min(100%,710px);aspect-ratio:4/3;border-radius:13px;box-shadow:0 0 0 1px #c7a37b,0 3px 0 #965924,0 6px 16px #0003;isolation:isolate}
 .bjp-photo{width:100%;height:100%;object-fit:contain;display:block;border-radius:inherit}
 .bjp .bjp-spot{position:absolute;left:var(--x);top:var(--y);width:clamp(44px,var(--w),104px);height:clamp(44px,var(--h),94px);transform:translate(-50%,-50%);background:transparent;border:0;border-radius:50%;padding:0;box-shadow:none}
+/* The woven lamp touches the top edge in Putehytta. Keep the hit box
+   within the painting without moving its usable area below the lamp. */
+.bjp .bjp-art .bjp-spot[data-obj="lamp"]{top:max(22px,var(--y));height:44px}
 .bjp .bjp-spot.bjp-found{box-shadow:inset 0 0 0 2px #fff0be,0 0 15px #ffc85c90;background:#fff5ba25;animation:bjp-notice 1.25s ease-out both}
 @keyframes bjp-notice{0%,60%{opacity:1}100%{opacity:0}}
 .bjp-panel{display:grid;gap:7px;width:min(100%,710px);min-width:0}
 .bjp-checklist{border:1px solid #bdae86;border-radius:14px;background:#f3ead4;display:grid;gap:7px;padding:7px}
 .bjp-wordhead{display:flex;justify-content:space-between;gap:4px;align-items:center;font:850 17px/1 system-ui;color:#442e1d}.bjp-count{font-size:12px;white-space:nowrap}
-.bjp-words,.bjp-complete{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.bjp-words{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
 .bjp .bjp-word{font:900 clamp(13px,2vw,22px)/1.07 ui-rounded,system-ui;color:#173b58;background:linear-gradient(#fffdf2,#f9efda);display:flex;align-items:center;justify-content:center;gap:4px;box-shadow:0 2px 0 #b98e50;padding:4px 5px;overflow-wrap:anywhere}
 .bjp-word i{width:14px;height:14px;flex:none}.bjp-word svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .bjp .bjp-word.is-selected{color:#382313;background:linear-gradient(#ffedbd,#f6d79a);border-color:#8c5528;box-shadow:0 2px 0 #8c5528,inset 0 0 0 1px #8c5528}
@@ -43,7 +46,6 @@
 .bjp-dialogue span{display:block;font-size:9px;font-weight:800;color:#79552e}.bjp .bjp-say{color:var(--ink);font:700 12px/1.17 system-ui}
 .bjp button.bjp-hint{background:radial-gradient(ellipse at 31% 24%,#fff5d3,#dfbd78 84%);box-shadow:0 2px 0 #a07d4d;display:grid;place-content:center;gap:1px;font-size:11px}
 .bjp-hint b{font-size:21px;line-height:.9;color:#4d6c51}
-.bjp-complete{grid-template-columns:1fr}
 @media (orientation:landscape) and (min-width:540px){
  .bjp-game{grid-template-columns:minmax(0,1.95fr) minmax(190px,1fr);gap:14px}
  .bjp-art{width:min(100%,calc((100dvh - 172px) * 4 / 3));max-width:920px}
@@ -68,17 +70,16 @@
  .bjp .bjp-word{font-size:13px;justify-content:space-between;padding:3px 7px}
  .bjp .bjp-actor{width:24px;flex-basis:24px;height:34px}.bjp .bjp-say{font-size:10px}.bjp-dialogue span{display:none}
  .bjp-chooser{align-content:start}.bjp-chooser .bjp-card img{max-height:calc(100dvh - 178px)}
- .bjp-complete button{font-size:12px}
 }
 @media(orientation:landscape) and (max-height:349px){
  .bjp-frame,.bjp-sheet{gap:4px}
  .bjp-art{width:min(100%,calc((100dvh - 83px) * 4 / 3))}
  .bjp-plate{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;border:0}
 }
-@media(prefers-reduced-motion:reduce){.bjp .bjp-spot.bjp-found{animation:none}}
-@media(max-width:359px),(orientation:landscape) and (max-height:420px){
- .bjp-panel:has(.bjp-complete:not([hidden])) .bjp-help{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-}
+@media(prefers-reduced-motion:reduce){/* The woven lamp touches the top edge in Putehytta. Keep the hit box
+   within the painting without moving its usable area below the lamp. */
+.bjp .bjp-art .bjp-spot[data-obj="lamp"]{top:max(22px,var(--y));height:44px}
+.bjp .bjp-spot.bjp-found{animation:none}}
 @media(orientation:landscape) and (max-height:420px){
  .bjp-chooser{gap:6px}
  .bjp-intro{font-size:18px;padding:4px 8px}
@@ -123,7 +124,8 @@
 }
 @media(orientation:landscape) and (max-height:349px){
  .bjp[data-word-count="6"] .bjp-sheet{gap:3px 8px;padding:4px;grid-template-columns:minmax(0,1.3fr) minmax(212px,1fr)}
- .bjp[data-word-count="6"] .bjp-art{width:min(100%,calc((100dvh - 71px) * 4 / 3))}
+ /* Reserve space for the real toolbar, sheet border and responsive safe areas. */
+ .bjp[data-word-count="6"] .bjp-art{width:min(100%,calc((100dvh - 65px - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom))) * 4 / 3))}
  .bjp[data-word-count="6"] .bjp-plate{padding:3px 7px}
  .bjp[data-word-count="6"] .bjp-panel{gap:3px}
  .bjp[data-word-count="6"] .bjp-checklist{gap:3px;padding:3px}
@@ -141,3 +143,18 @@
  .bjp[data-word-count="6"] .bjp-checklist{gap:5px;padding:5px}
  .bjp[data-word-count="6"] .bjp-words{gap:4px}
 }
+
+/* The child sees the celebration inside the painting, never below the fold. */
+.bjp-finale{position:absolute;z-index:2;inset:auto 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:clamp(6px,1.1vw,14px);width:min(100%,520px);margin-inline:auto;padding:clamp(8px,1.7vw,22px);pointer-events:none}
+.bjp-finale::before{content:"";position:absolute;inset:-12% 0 0;z-index:-1;border-radius:0 0 13px 13px;background:radial-gradient(ellipse at 48% 100%,#2e1c16b5,transparent 74%);pointer-events:none}
+.bjp .bjp-finale .bjp-actor{width:clamp(66px,11vw,140px);height:clamp(94px,15vw,188px);filter:drop-shadow(0 5px 5px #332111a0);animation:bjp-finale-enter 520ms cubic-bezier(.18,.76,.33,1) both}
+.bjp-winCard{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:5px;padding:clamp(7px,1.4vw,14px);border:1px solid #a9753e;border-radius:14px 14px 14px 5px;background:linear-gradient(153deg,#fffbec,#f3dda5);box-shadow:0 3px 0 #82552c,0 6px 18px #22160c66;pointer-events:auto}
+.bjp .bjp-win-line{font:800 clamp(13px,2vw,22px)/1.13 Georgia,serif;color:#412817}
+.bjp .bjp-next{font-size:clamp(12px,1.5vw,15px);display:inline-flex;align-items:center;gap:8px;color:#fff9e7;border-color:#553a28;background:linear-gradient(#6b4d33,#473224);box-shadow:0 2px 0 #3a271c}
+.bjp .bjp-next::after{content:"›";font-size:1.25em;line-height:.75}
+@keyframes bjp-finale-enter{from{opacity:0;transform:translate(-15% ,10%)}to{opacity:1;transform:translate(0,0)}}
+@media(orientation:landscape) and (max-height:349px){
+ .bjp .bjp-finale .bjp-actor{width:62px;height:88px}
+ .bjp-finale{padding:7px}
+}
+@media(prefers-reduced-motion:reduce){.bjp .bjp-finale .bjp-actor{animation:none}}
