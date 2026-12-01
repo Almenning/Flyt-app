@@ -63,53 +63,55 @@
   },
   "devices": {
     "ipadLandscape": {
-      "prHead": "2e5bc13940e07651646d87b4e1254ff332a40aa1",
-      "actionsRun": 46280442883,
+      "prHead": "2d7e6dde25bd3fc5ae61a1406336fdaabcedd87c",
+      "actionsRun": 46757201132,
       "chromiumAndWebkit": true,
       "ownerApproved": true,
-      "screenshotArtifactId": 15319462311
+      "screenshotArtifactId": 15548370537,
+      "ownerReviewScope": "2026-12-01, #296: exact-tree browser screenshots refreshed for the approved Trollbutikken delta. Earlier owner visual acceptance of unchanged screens is retained. New owner approval applies to the shown Trollbutikken update; the Actions run is browser emulation and not a new physical-device or child test."
     },
     "ipadPortrait": {
-      "prHead": "2e5bc13940e07651646d87b4e1254ff332a40aa1",
-      "actionsRun": 46280442883,
+      "prHead": "2d7e6dde25bd3fc5ae61a1406336fdaabcedd87c",
+      "actionsRun": 46757201132,
       "chromiumAndWebkit": true,
       "ownerApproved": true,
-      "screenshotArtifactId": 15319462311
+      "screenshotArtifactId": 15548370537,
+      "ownerReviewScope": "2026-12-01, #296: exact-tree browser screenshots refreshed for the approved Trollbutikken delta. Earlier owner visual acceptance of unchanged screens is retained. New owner approval applies to the shown Trollbutikken update; the Actions run is browser emulation and not a new physical-device or child test."
     },
     "iphonePortrait": {
-      "prHead": "2e5bc13940e07651646d87b4e1254ff332a40aa1",
-      "actionsRun": 46280442883,
+      "prHead": "2d7e6dde25bd3fc5ae61a1406336fdaabcedd87c",
+      "actionsRun": 46757201549,
       "chromiumAndWebkit": true,
       "ownerApproved": true,
-      "screenshotArtifactId": 15317687930,
-      "ownerReviewScope": "2026-11-28: Sheet A: A2–A6 in original review; replacement A1 in second review. Hjem approved separately earlier. See LARIA-VISUAL-APPROVAL-2026-11-28.md. Not approval of Kinnaklova artwork, Trollvekten or child test."
+      "screenshotArtifactId": 15546290615,
+      "ownerReviewScope": "2026-11-28: Sheet A: A2–A6 in original review; replacement A1 in second review. Hjem approved separately earlier. See LARIA-VISUAL-APPROVAL-2026-11-28.md. Not approval of Kinnaklova artwork, Trollvekten or child test. 2026-12-01, #296: exact-tree browser screenshots refreshed for the approved Trollbutikken delta. Earlier owner visual acceptance of unchanged screens is retained. New owner approval applies to the shown Trollbutikken update; the Actions run is browser emulation and not a new physical-device or child test."
     },
     "iphoneLandscape": {
-      "prHead": "2e5bc13940e07651646d87b4e1254ff332a40aa1",
-      "actionsRun": 46280442883,
+      "prHead": "2d7e6dde25bd3fc5ae61a1406336fdaabcedd87c",
+      "actionsRun": 46757201549,
       "chromiumAndWebkit": true,
       "ownerApproved": true,
-      "screenshotArtifactId": 15317687930,
-      "ownerReviewScope": "2026-11-28: Sheet B: B1/B3/B4/B6 in original review; replacements B2/B5 in second review. Hjem approved separately earlier. See LARIA-VISUAL-APPROVAL-2026-11-28.md. Not approval of Kinnaklova artwork, Trollvekten or child test."
+      "screenshotArtifactId": 15546007467,
+      "ownerReviewScope": "2026-11-28: Sheet B: B1/B3/B4/B6 in original review; replacements B2/B5 in second review. Hjem approved separately earlier. See LARIA-VISUAL-APPROVAL-2026-11-28.md. Not approval of Kinnaklova artwork, Trollvekten or child test. 2026-12-01, #296: exact-tree browser screenshots refreshed for the approved Trollbutikken delta. Earlier owner visual acceptance of unchanged screens is retained. New owner approval applies to the shown Trollbutikken update; the Actions run is browser emulation and not a new physical-device or child test."
     },
     "desktop": {
-      "prHead": "2e5bc13940e07651646d87b4e1254ff332a40aa1",
-      "actionsRun": 46280442883,
+      "prHead": "2d7e6dde25bd3fc5ae61a1406336fdaabcedd87c",
+      "actionsRun": 46757201549,
       "chromiumAndWebkit": true,
       "ownerApproved": true,
-      "screenshotArtifactId": 15319462311,
-      "ownerReviewScope": "2026-11-28: Sheet C: C1–C6 in original review. Hjem approved separately earlier. See LARIA-VISUAL-APPROVAL-2026-11-28.md. Not approval of Kinnaklova artwork, Trollvekten or child test."
+      "screenshotArtifactId": 15547300236,
+      "ownerReviewScope": "2026-11-28: Sheet C: C1–C6 in original review. Hjem approved separately earlier. See LARIA-VISUAL-APPROVAL-2026-11-28.md. Not approval of Kinnaklova artwork, Trollvekten or child test. 2026-12-01, #296: exact-tree browser screenshots refreshed for the approved Trollbutikken delta. Earlier owner visual acceptance of unchanged screens is retained. New owner approval applies to the shown Trollbutikken update; the Actions run is browser emulation and not a new physical-device or child test."
     }
   },
   "regression": {
-    "greenOnPrHead": "2e5bc13940e07651646d87b4e1254ff332a40aa1",
-    "fullWorkflowRun": 46280443138,
-    "fullWorkflowMergeRef": "a67be316842b1d702e5de37ccfcf79b19b85600c",
-    "fullWorkflowTree": "1e3ac5102f0a2d5785196956872f2617e866669a",
-    "ipadGreenOnPrHead": "2e5bc13940e07651646d87b4e1254ff332a40aa1",
-    "ipadGreenRun": 46280442964,
-    "demoGreenRun": 46280443112,
-    "continuousSmokeGreenRun": 46280443012
+    "greenOnPrHead": "2d7e6dde25bd3fc5ae61a1406336fdaabcedd87c",
+    "fullWorkflowRun": 46757200752,
+    "fullWorkflowMergeRef": "b4b09db98688d3f78ef4d43d1681aee1a619edf5",
+    "fullWorkflowTree": "58ffe7c02bfd100abd79e82a2b06dbfc091f229e",
+    "ipadGreenOnPrHead": "2d7e6dde25bd3fc5ae61a1406336fdaabcedd87c",
+    "ipadGreenRun": 46757201132,
+    "demoGreenRun": 46757201549,
+    "continuousSmokeGreenRun": 46757200693
   },
   "childUsabilityTest": true,
   "childUsabilityEvidence": {
@@ -123,7 +125,7 @@
     "merge": true,
     "publish": true
   },
-  "evidenceNote": "2026-11-29, PR #292, tested head 2e5bc139. Full Node (561/561) and browser regression passed on the GitHub merge ref with an identical complete Git tree. Both exact-head iPad jobs, reference layouts (second attempt, after a localhost navigation timeout), both iPhone orientations, investor demo and continuous smoke passed. Automated evidence is distinct from the owner-reported physical iPad usability test recorded below. Existing owner visual approvals remain scoped to the reviewed screens and art; the last head update changed a test only, not the app.",
+  "evidenceNote": "2026-12-01, PR #296. Exact head Trollbutikken, iPad and device/visual checks, demo, smoke, and iOS build passed. Full Læria QA used the pull-request merge ref b4b09db98688, whose entire Git tree matches this head (58ffe7c02bfd); 561/561 Node plus browser suite. Owner approved the shown Trollbutikken update and explicitly requested publication on 1 December. Previously approved unchanged screens and the older owner-reported child test retain their documented scope. Automated browser and build evidence does not establish a physical-device or child test on this revision.",
   "openBlocks": [],
   "betaApproval": {
     "date": "2026-11-15",
