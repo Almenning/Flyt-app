@@ -10,8 +10,9 @@ if(!screen||!wrap)return;
 const RAD=Math.PI/180, MAX_ZOOM=32, MIN_ZOOM=1;
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 const limitLon=n=>((n+540)%360)-180;
+const expedition=window.LARIA_KLODEN_PREVIEW===true;
 const REGIONS=[
- {id:'world',label:'Hele verden',lon:12,lat:10,zoom:1.10},
+ {id:'world',label:'Hele verden',lon:expedition?0:12,lat:expedition?0:10,zoom:expedition?1:1.10},
  {id:'norden',label:'Norden',lon:15,lat:63,zoom:6.2},
  {id:'europe',label:'Europa',lon:15,lat:52,zoom:4.0},
  {id:'africa',label:'Afrika',lon:19,lat:1,zoom:3.0},
@@ -24,7 +25,10 @@ const CONTINENT_TINT={
  'Europa':'#5A8FD2','Asia':'#E4B652','Afrika':'#E77F61',
  'Nord-Amerika':'#68AD7D','Sør-Amerika':'#52A976','Oseania':'#A88CC5'
 };
-const map={lon:18,lat:15,zoom:3.5,region:'africa',mode:'explore'};
+const STORY_ATLAS_TINT={
+ 'Europa':'#A5B48B','Asia':'#C9AF76','Afrika':'#D3AA79','Nord-Amerika':'#9DB19A','Sør-Amerika':'#91AF83','Oseania':'#C3A17C'
+};
+const map=expedition?{lon:0,lat:0,zoom:1,region:'world',mode:'explore'}:{lon:18,lat:15,zoom:3.5,region:'africa',mode:'explore'};
 let canvas,ctx,nav,caption,installed=false,renderPending=false,layoutPending=false;
 let dragDistance=0,hadMulti=false,pinch=null,silentSelection=false,modeSwitching=false,gesture=false;
 const pointers=new Map();
@@ -39,7 +43,7 @@ function refreshGeoLayout(){
  screen.dataset.geoLayout=next;
  return next;
 }
-function size(){const w=canvas?.clientWidth||360,h=canvas?.clientHeight||320;return {w,h,scale:Math.min(w/350,h/185)*map.zoom}}
+function size(){const w=canvas?.clientWidth||360,h=canvas?.clientHeight||320;return {w,h,scale:Math.min(w/(expedition?374:350),h/(expedition?200:185))*map.zoom}}
 function screenPoint(lon,lat,g=size()){
  const d=limitLon(lon-map.lon);
  return {x:g.w/2+d*g.scale,y:g.h/2+(map.lat-lat)*g.scale};
@@ -108,14 +112,28 @@ function paintAtlasPigment(g,list){
  ctx.restore();
 }
 function paintMapLabels(g,list,selected){
- if(map.zoom<3.3)return;
+ if((map.zoom<3.3&&!(expedition&&selected))||(expedition&&gesture))return;
  const font=g.w>650?13:11;
  ctx.save();ctx.font='750 '+font+'px system-ui,-apple-system,sans-serif';
  ctx.textBaseline='middle';ctx.textAlign='center';
  const used=[];
+ const selectedC=expedition&&selected?list.find(c=>c.id===selected):null;
+ if(selectedC){
+  const at=screenPoint(selectedC.lon,selectedC.lat,g);
+  used.push({x:at.x,y:at.y,w:24});
+  const title=selectedC.name,titleW=ctx.measureText(title).width+16;
+  if(at.x>titleW/2+6&&at.x<g.w-titleW/2-6&&at.y>106&&at.y<g.h-18){
+   const y=at.y-23;
+   ctx.beginPath();ctx.roundRect(at.x-titleW/2,y-10,titleW,20,6);
+   ctx.fillStyle='#FFF1C8';ctx.fill();ctx.lineWidth=1;ctx.strokeStyle='#5C3F2D';ctx.stroke();
+   ctx.fillStyle='#35291F';ctx.fillText(title,at.x,y);
+   used.push({x:at.x,y,w:titleW});
+  }
+ }
  const sorted=list.filter(c=>c.geometry&&Number.isFinite(c.lon)&&Number.isFinite(c.lat)&&c.id!==selected)
   .sort((a,b)=>(typeof geometrySpan==='function'?geometrySpan(b)-geometrySpan(a):0));
  for(const c of sorted){
+  if(map.zoom<3.3)break;
   if(typeof geometrySpan==='function'&&geometrySpan(c)<7.5)continue;
   const p=screenPoint(c.lon,c.lat,g);
   if(p.x<24||p.x>g.w-63||p.y<78||p.y>g.h-31)continue;
@@ -125,13 +143,13 @@ function paintMapLabels(g,list,selected){
   used.push({x:p.x,y:p.y,w:width});
   ctx.strokeStyle='rgba(255,251,231,.87)';ctx.lineWidth=3.5;ctx.lineJoin='round';
   ctx.strokeText(text,p.x,p.y);ctx.fillStyle='rgba(47,68,75,.91)';ctx.fillText(text,p.x,p.y);
-  if(used.length>=17)break;
+  if(used.length>=(expedition?(g.w<475?7:12):17))break;
  }
  ctx.restore();
 }
 function colorFor(c){
- let fill=CONTINENT_TINT[c.continent]||'#ADC6A0';
- if(map.mode==='mine'&&typeof countryStatus==='function'){
+ let fill=(expedition?STORY_ATLAS_TINT:CONTINENT_TINT)[c.continent]||'#ADC6A0';
+ if((map.mode==='mine'||(expedition&&window.LARIA_GLOBE_MY_LAYER))&&typeof countryStatus==='function'){
   const st=countryStatus(c.id);
   if(st==='mastered')fill='#E9C66E';
   else if(st==='known')fill='#8CBC9A';
@@ -184,7 +202,7 @@ function draw(){
  ctx.setTransform(dpr,0,0,dpr,0,0);
  ctx.clearRect(0,0,g.w,g.h);
  const sea=ctx.createLinearGradient(0,0,0,g.h);
- sea.addColorStop(0,'#C4EDF0');sea.addColorStop(.54,'#91CDD9');sea.addColorStop(1,'#5CA7BC');
+ sea.addColorStop(0,expedition?'#77A8A3':'#C4EDF0');sea.addColorStop(.54,expedition?'#4C8390':'#91CDD9');sea.addColorStop(1,expedition?'#2A586D':'#5CA7BC');
  ctx.fillStyle=sea;ctx.fillRect(0,0,g.w,g.h);
  /* Restrained painted sea glints. Longitude positions move with the map. */
  ctx.save();ctx.lineWidth=1.9;ctx.strokeStyle='rgba(247,255,248,.29)';
@@ -197,7 +215,7 @@ function draw(){
  ctx.restore();
  ctx.save();
  ctx.beginPath();ctx.rect(0,0,g.w,g.h);ctx.clip();
- ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=1;
+ ctx.strokeStyle=expedition?'rgba(250,242,216,.11)':'rgba(255,255,255,.28)';ctx.lineWidth=1;
  for(let lat=-75;lat<=75;lat+=15){
   const y=screenPoint(map.lon,lat,g).y;
   if(y>-20&&y<g.h+20){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(g.w,y);ctx.stroke()}
@@ -208,6 +226,9 @@ function draw(){
  }
  const list=geometry();
  const selected=typeof globeSelected!=='undefined'?globeSelected:null;
+ if(expedition&&window.LARIA_ANTARCTICA_GEOMETRY){
+  ctx.beginPath();if(makePath({geometry:window.LARIA_ANTARCTICA_GEOMETRY,id:'aq'},g)){ctx.fillStyle='#D6E5E7';ctx.fill('evenodd');ctx.strokeStyle='#F4FBF9';ctx.lineWidth=.7;ctx.stroke()}
+ }
  for(const country of list){
   if(!country?.geometry)continue;
   ctx.beginPath();
@@ -218,16 +239,15 @@ function draw(){
   land.addColorStop(.52,base);
   land.addColorStop(1,atlasMix(base,'#426B68',.13));
   ctx.fillStyle=land;ctx.fill('evenodd');
-  ctx.strokeStyle='rgba(255,252,236,.72)';
+  ctx.strokeStyle=expedition?'rgba(49,71,60,.52)':'rgba(255,252,236,.72)';
   ctx.lineWidth=clamp(g.scale*.075,.52,1.6);
   ctx.stroke();
  }
  paintAtlasPigment(g,list);
- paintStoryAtlas(g,list);
- paintMapLabels(g,list,selected);
+ if(!expedition){paintStoryAtlas(g,list);paintMapLabels(g,list,selected)}
  for(const c of list){
   const hasTiny=typeof isTinyCountry==='function'?isTinyCountry(c):!c.geometry;
-  if(!hasTiny||map.zoom<2.5||!Number.isFinite(c.lon)||!Number.isFinite(c.lat))continue;
+  if(!hasTiny||map.zoom<(expedition?4.5:2.5)||!Number.isFinite(c.lon)||!Number.isFinite(c.lat))continue;
   const p=screenPoint(c.lon,c.lat,g);
   if(p.x<5||p.x>g.w-5||p.y<5||p.y>g.h-5)continue;
   ctx.beginPath();ctx.arc(p.x,p.y,Math.min(5.1,2.5+map.zoom*.18),0,2*Math.PI);
@@ -247,6 +267,7 @@ function draw(){
    }
   }
  }
+ if(expedition)paintMapLabels(g,list,selected);
  ctx.restore();
  canvas.dataset.renderSource='country-geometry';
  canvas.dataset.mapReady='true';
@@ -263,7 +284,7 @@ function layout(){
  const modeBottom=modeRect?.bottom||185;
  screen.style.setProperty('--atlas-legend-top',(modeBottom+9)+'px');
  const legend=document.getElementById('globe-legend');
- const legendRect=map.mode==='mine'&&legend?.classList.contains('show')?legend.getBoundingClientRect():null;
+ const legendRect=(map.mode==='mine'||(expedition&&window.LARIA_GLOBE_MY_LAYER))&&legend?.classList.contains('show')?legend.getBoundingClientRect():null;
  // Preserve the familiar phone-portrait geometry. Wider tablet screens
  // should not be held to the old 850px atlas cap.
  const portrait=vh>vw;
@@ -277,7 +298,7 @@ function layout(){
  const top=Math.max(wideSidePanel?(tabletLandscape?136:108):110,modeBottom+gap,(!wideSidePanel&&legendRect?.height)?legendRect.bottom+9:0);
  // Short landscape uses a left-hand map and a separate right-hand country card;
  // the card's vertical top must not artificially shorten the atlas canvas.
- const bottom=wideSidePanel?vh-(tabletLandscape?14:8):
+ const bottom=wideSidePanel?vh-(tabletLandscape?14:8):expedition&&screen.dataset.hasSelectedLand!=='true'?vh-86:
    Math.min(vh-(portrait?104:78),(cardRect?.top||vh-164)-(portrait?12:8));
  // Small portrait phones can reclaim header space without squeezing the map
  // below a usable touch surface. The card remains outside the map column.
@@ -470,7 +491,7 @@ function install(){
     // Keep the real country beneath the country card when returning to the sphere.
     globeLon=limitLon(selected.lon);
     globeLat=clamp(selected.lat,-74,74);
-    if(typeof setGlobeZoom==='function')setGlobeZoom(1);
+    if(typeof setGlobeZoom==='function')setGlobeZoom(expedition?globeZoom:1);
     requestAnimationFrame(()=>window.drawGlobe?.());
   }else if(selected&&mode!=='classic'&&!wasAtlas){
     // The same selected country should remain visible on returning to the atlas.
@@ -524,7 +545,10 @@ function install(){
  const zin=document.getElementById('globe-zoom-in'),zout=document.getElementById('globe-zoom-out'),reset=document.getElementById('reset-globe');
  if(zin){const old=zin.onclick;zin.onclick=function(){if(isAtlas())zoomTo(map.zoom*1.34);else old?.apply(this,arguments)}}
  if(zout){const old=zout.onclick;zout.onclick=function(){if(isAtlas())zoomTo(map.zoom/1.34);else old?.apply(this,arguments)}}
- if(reset){const old=reset.onclick;reset.onclick=function(){if(isAtlas()){goRegion('africa');return}return old?.apply(this,arguments)}}
+ if(reset){const old=reset.onclick;reset.onclick=function(){if(isAtlas()){
+   if(expedition){globeSelected=null;screen.dataset.hasSelectedLand='false';}
+   goRegion(expedition?'world':'africa');return
+  }return old?.apply(this,arguments)}}
  window.addEventListener('resize',()=>{refreshGeoLayout();queueLayout()});
  window.addEventListener('orientationchange',()=>{refreshGeoLayout();queueLayout()});
  if(typeof ResizeObserver!=='undefined'){
@@ -537,7 +561,7 @@ function install(){
  window.LARIA_ATLAS_PERSPECTIVE={
   snapshot:()=>({...map,active:isAtlas(),source:canvas.dataset.renderSource||null}),
   project:(lon,lat)=>screenPoint(lon,lat),inverse:(x,y)=>geoAt(x,y),
-  region:goRegion,zoom:zoomTo
+  region:goRegion,zoom:zoomTo,redraw:queueDraw
  };
  sync(typeof globeMode==='string'?globeMode:'explore');
  queueLayout();
