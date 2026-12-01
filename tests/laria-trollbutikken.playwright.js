@@ -250,7 +250,7 @@ async function run(type,browser,[name,width,height,hasTouch,troll]){
   if(process.env.TB_LAYOUT_ONLY==='1'){
    const inspect=async()=>{
     const result=await shop.evaluate(el=>{
-     const buttons=[...el.querySelectorAll('button')].map(b=>{const r=b.getBoundingClientRect();return [r.width,r.height];});
+     const buttons=[...el.querySelectorAll('button')].filter(b=>!b.closest('dialog:not([open]),details:not([open])')).map(b=>{const r=b.getBoundingClientRect();return [r.width,r.height];});
      return {scroll:el.scrollWidth,width:el.clientWidth,buttons};
     });
     assert.ok(result.scroll<=result.width+1&&result.buttons.every(([w,h])=>w>=44&&h>=44),JSON.stringify(result));
@@ -293,8 +293,33 @@ async function run(type,browser,[name,width,height,hasTouch,troll]){
   await page.waitForFunction(()=>[...document.querySelectorAll('#trollbutikken-screen.active .tb-product img')].every(img=>img.complete&&img.naturalWidth>0));
   assert.deepEqual(await shop.locator('.tb-shelfRow').evaluateAll(rows=>rows.map(row=>row.querySelectorAll('button').length)),[3,3]);
   assert.match(await shop.locator('.tb-room').evaluate(el=>getComputedStyle(el).backgroundImage),/shop-interior-review-v1\.webp/);
+  assert.match(await shop.locator('.tb-physicalOrder').innerText(),/3 epler[\s\S]*2 brød/);
+  const shelfApple=button('add','[data-tb-id="apple"]');
+  assert.match(await shelfApple.innerText(),width>height&&height<=460?/5 kr\/stk\./:/5 kr per stykk/);
+  assert.match(await shelfApple.getAttribute('aria-label'),/5 kr per stykk/);
+  if(width>height&&height<=460){
+   const prices=await shop.locator('.tb-shelf .tb-priceTag small').evaluateAll(nodes=>nodes.map(el=>{
+    const text=document.createRange();text.selectNodeContents(el);
+    const r=text.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect();
+    return {left:r.left-p.left,right:p.right-r.right};
+   }));
+   assert.equal(prices.length,6);
+   assert.ok(prices.every(x=>x.left>=-.75&&x.right>=-.75),JSON.stringify(prices));
+  }
+  if(url.searchParams.get('trollbutikk')!=='standard'&&width>=980&&height>=650){
+   const artwork=await shop.locator('.tb-product-grid').evaluate(grid=>getComputedStyle(grid,'::before').backgroundImage);
+   assert.match(artwork,/shop-hutch-candidate/);
+   const fit=await shop.locator('.tb-shelf .tb-priceTag small').evaluateAll(nodes=>nodes.map(el=>{
+    const text=document.createRange();text.selectNodeContents(el);
+    const r=text.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect(),key=el.closest('button').getBoundingClientRect();
+    return r.left>=p.left-.75&&r.right<=p.right+.75&&r.top>=p.top-.75&&r.bottom<=p.bottom+.75&&r.bottom<=key.bottom+.75;
+   }));
+   assert.equal(fit.length,6);
+   assert.ok(fit.every(Boolean),'the shelf art leaves room for every complete visible price');
+  }
+  const roomNode=await shop.locator('.tb-room').elementHandle();
   await shot('02-order');
-  const layout=await shop.evaluate(el=>({w:el.clientWidth,scroll:el.scrollWidth,buttons:[...el.querySelectorAll('button')].map(b=>[b.getBoundingClientRect().width,b.getBoundingClientRect().height])}));
+  const layout=await shop.evaluate(el=>({w:el.clientWidth,scroll:el.scrollWidth,buttons:[...el.querySelectorAll('button')].filter(b=>!b.closest('dialog:not([open]),details:not([open])')).map(b=>[b.getBoundingClientRect().width,b.getBoundingClientRect().height])}));
   assert.ok(layout.scroll<=layout.w+1,JSON.stringify(layout));
   assert.ok(layout.buttons.every(([w,h])=>w>=44&&h>=44),JSON.stringify(layout));
   assert.equal(await shop.locator('[data-tb-actor="helper"]').getAttribute('data-troll'),troll);
@@ -304,33 +329,81 @@ async function run(type,browser,[name,width,height,hasTouch,troll]){
   await tap('hint');assert.match(await shop.locator('#tb-helper-copy').innerText(),/handlelappen/);
   assert.equal(await shop.locator('[data-tb-actor="helper"]').getAttribute('data-laria-troll-mood'),'hint');
   await shot('03-hint');
+  const returnTag=shop.locator('.tb-returnTag summary');
+  assert.equal(await shop.locator('.tb-basketItems').count(),0,'no owner-side ledger');
+  assert.equal(await button('remove','[data-tb-id="carrot"]').isVisible(),false,'correction tools stay out of the way');
+  await tapControl(returnTag,'remove');
   await tap('remove','[data-tb-id="carrot"]');
   if(name==='ipad-wide'){
    const fruit=await button('add','[data-tb-id="apple"]').boundingBox(),drop=await shop.locator('[data-tb-drop]').boundingBox();
    await page.mouse.move(fruit.x+fruit.width/2,fruit.y+fruit.height/2);
    await page.mouse.down();await page.mouse.move(drop.x+drop.width/2,drop.y+drop.height/2,{steps:12});await page.mouse.up();
-   assert.match(await shop.locator('.tb-basketLine').innerText(),/1 eple/);
+   assert.match(await shop.locator('#tb-basket-heading').innerText(),/1 eple/);
   }else await tap('add','[data-tb-id="apple"]');
   await tap('add','[data-tb-id="apple"]');
   await tap('add','[data-tb-id="apple"]');
   await tap('add','[data-tb-id="bread"]');
   await tap('add','[data-tb-id="bread"]');
   assert.equal(await shop.locator('.tb-basketContents img').count(),5);
-  assert.deepEqual(await shop.locator('.tb-basketItemName').allTextContents(),['3 epler','2 brød']);
-  assert.match(await shop.locator('.tb-basketHead').innerText(),/5 varer/);
-  assert.doesNotMatch(await shop.locator('.tb-basketWork').innerText(),/kr/);
-  assert.ok(await shop.locator('.tb-remove').evaluateAll(items=>items.every(i=>i.offsetWidth>=44&&i.offsetHeight>=44)));
+  if(url.searchParams.get('trollbutikk')!=='standard'){
+   const pieces=await shop.locator('.tb-basketContents>span').evaluateAll(items=>items.map(item=>{
+    const basket=item.closest('.tb-ownerVessel').getBoundingClientRect(),piece=item.getBoundingClientRect();
+    return {height:piece.height/basket.height,foot:(piece.bottom-basket.top)/basket.height};
+   }));
+   assert.ok(pieces.every(piece=>piece.height>=.35&&piece.foot>=.66&&piece.foot<=.81),JSON.stringify(pieces));
+  }
+  assert.match(await shop.locator('#tb-basket-heading').innerText(),/3 epler, 2 brød/);
+  assert.match(await shop.locator('.tb-basketCount').innerText(),/5 varer/);
+  if(width>height&&height<=460){
+   const vessel=shop.locator('.tb-ownerCounterBasket .tb-ownerVessel');
+   const art=await vessel.locator(':scope>img').boundingBox(),box=await vessel.boundingBox();
+   assert.ok(box.width>=90&&box.height>=60&&Math.abs(art.height-box.height)<1,
+    'compact painted basket stays readable instead of collapsing to the old 29px thumbnail: '+JSON.stringify({box,art}));
+  }
+  assert.doesNotMatch(await shop.locator('.tb-ownerCounterBasket').innerText(),/kr/);
   await shot('04-filled');
+  await returnTag.press('Enter');
+  assert.ok(await shop.locator('.tb-returnProduct').evaluateAll(items=>items.every(i=>i.offsetWidth>=44&&i.offsetHeight>=44)));
+  await shot('04b-return-goods');
+  await button('remove','[data-tb-id="bread"]').press('Enter');
+  assert.equal(await returnTag.evaluate(el=>el===document.activeElement),true,'keyboard can reopen the correction tag');
+  assert.match(await shop.locator('#tb-basket-heading').innerText(),/3 epler, 1 brød/);
+  await tap('add','[data-tb-id="bread"]');
+  if(process.env.TB_PICK_ONLY==='1'){
+   assert.deepEqual(errors,[]);
+   console.log(type,name,width+'×'+height,'owner pick, grounded basket/tag, dragging, arbitrary correction and keyboard passed');
+   return;
+  }
   await tap('basket');await phase('Tell i kassen');
   assert.equal(await shop.locator('.tb-cashMachine .tb-brassCrown').count(),1);
   assert.equal(await shop.locator('.tb-cashMachine img').count(),0);
-  assert.equal(await shop.locator('.tb-cashMachine button').count(),12);
+  assert.equal(await shop.locator('.tb-cashMachine button').count(),13);
+  const firstPlus=button('keypad','[data-tb-key=plus]');
+  assert.ok(await firstPlus.evaluate(key=>{const r=key.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.y>=0&&r.bottom<=innerHeight+1&&key.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}),'plus is already reachable on the first sale');
+  await tap('keypad','[data-tb-key=plus]');
+  assert.equal(await shop.locator('[data-tb-price-display]').innerText(),'? kr','plus alone does not reveal a sum');
   assert.ok(await shop.locator('.tb-machineKeys button').evaluateAll(keys=>keys.every(key=>{
     const r=key.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
     return r.width>=44&&r.height>=44&&key.contains(hit);
   })),'Every key is a visible 44px control and owns its center');
   assert.equal(await shop.locator('.tb-merchBackdrop button').count(),0);
-  await tap('scan','[data-tb-id="apple"]');await tap('scan','[data-tb-id="bread"]');
+  const basketSignature=()=>shop.locator('.tb-basketContents [data-tb-in-basket]').evaluateAll(items=>items.map(i=>i.dataset.tbInBasket));
+  const goodsSignature=await basketSignature();
+  assert.deepEqual(goodsSignature,['apple','bread','apple','apple','bread']);
+  assert.match(await shop.locator('.tb-checkoutBasket').innerText(),/5 kr per stykk[\s\S]*10 kr per stykk/);
+  assert.equal(await button('scan').count(),0,'no separate scan or pack action at the till');
+  assert.equal(await roomNode.evaluate(node=>node.isConnected),true,'the checkout stays in the same room');
+  assert.equal(await shop.locator('.tb-counterBubble p').innerText(),'Hva koster det?');
+  const artCandidate=url.searchParams.get('trollbutikk')!=='standard';
+  const basketArt=shop.locator('.tb-checkoutBasket .tb-ownerVessel>img');
+  assert.match(await basketArt.getAttribute('src'),artCandidate?/wicker-trade-basket-candidate/:/basket-premium/);
+  assert.ok(await basketArt.evaluate(img=>img.complete&&img.naturalWidth>0),'basket art loads at checkout');
+  if(artCandidate&&width>=760&&height>=650){
+   const background=await shop.locator('.tb-cashMachine').evaluate(form=>getComputedStyle(form,'::before').backgroundImage);
+   assert.match(background,/register-brass-depth-candidate/);
+   assert.equal((await context.request.get(background.match(/url\(["']?(.*?)["']?\)/)[1])).ok(),true,'new register asset loads');
+  }
+  await shot('04b-till-empty');
   assert.equal(await price.inputValue(),'');
   assert.doesNotMatch(await shop.locator('.tb-sceneTill').innerText(),/35 kr/);
   await tapControl(confirmPrice,'confirmPrice');assert.match(await shop.locator('#tb-helper-copy').innerText(),/hele kroner/);
@@ -338,12 +411,24 @@ async function run(type,browser,[name,width,height,hasTouch,troll]){
   assert.equal(await shop.locator('.tb-counterWorld [data-tb-actor="customer"]').count(),1);
   const firstKey=button('keypad','[data-tb-key="3"]');
   const keyBox=await firstKey.boundingBox();
+  const collar=()=>firstKey.evaluate(key=>{
+   const socket=getComputedStyle(key,'::before');
+   return {paint:socket.backgroundImage,shape:socket.borderRadius,position:socket.transform};
+  });
+  const fixedCollar=artCandidate?await collar():null;
+  if(artCandidate)assert.match(fixedCollar.paint,/radial-gradient/,'mechanical key socket is rendered');
   await page.mouse.move(keyBox.x+keyBox.width/2,keyBox.y+keyBox.height/2);
   await page.mouse.down();
   assert.equal(await firstKey.locator('.tb-keycap').evaluate(cap=>new DOMMatrix(getComputedStyle(cap).transform).m42),3,
     'holding the actual key depresses its brass cap');
+  if(artCandidate)assert.deepEqual(await collar(),fixedCollar,'collar stays fixed as enamel cap depresses');
   assert.equal(await price.inputValue(),'','a hold does not enter a digit early');
+  await shot('04c-till-key-pressed');
+  await page.mouse.move(2,2);
   await page.mouse.up();
+  assert.equal(await price.inputValue(),'','dragging away before release cancels entry');
+  await page.mouse.move(keyBox.x+keyBox.width/2,keyBox.y+keyBox.height/2);
+  await page.mouse.down();await page.mouse.up();
   assert.equal(await price.inputValue(),'3');
   if(hasTouch){
     const zero=await button('keypad','[data-tb-key="0"]').boundingBox();
@@ -353,11 +438,15 @@ async function run(type,browser,[name,width,height,hasTouch,troll]){
   await tapControl(confirmPrice,'confirmPrice');
   assert.match(await shop.locator('#tb-helper-copy').innerText(),/for lav/);
   assert.equal(await price.inputValue(),'30');
-  assert.equal(await shop.locator('.tb-scan[aria-pressed="true"]').count(),2);
+  assert.deepEqual(await basketSignature(),goodsSignature,'wrong price must keep the visible basket');
   await tap('hint');assert.equal(await price.inputValue(),'30');
   await tap('keypad','[data-tb-key="del"]');await tap('keypad','[data-tb-key="5"]');
   assert.equal(await price.inputValue(),'35');
   assert.match(await shop.locator('[data-tb-price-display]').innerText(),/35 kr/);
+  await price.fill('');
+  for(const digit of ['2','0','plus','1','5'])await tap('keypad','[data-tb-key="'+digit+'"]');
+  assert.equal(await shop.locator('[data-tb-price-expression]').innerText(),'20 + 15');
+  assert.equal(await shop.locator('[data-tb-price-display]').innerText(),'35 kr');
   await shot('05-register');
   await price.press('Enter');await phase('Gi tilbake veksel');
   assert.match(await shop.locator('.tb-banknote').innerText(),/50 kr/);
@@ -390,6 +479,7 @@ async function run(type,browser,[name,width,height,hasTouch,troll]){
   }
   await tap('coin','[data-tb-coin="500"]');await tap('settle');
   await phase('Kvittering');assert.match(await shop.locator('.tb-receipt').innerText(),/35 kr \+ 15 kr = 50 kr/);
+  assert.deepEqual(await basketSignature(),goodsSignature);
   await shot('07-receipt');
   if(recordVideo&&process.env.TB_DEMO_CUT==='1'){
    assert.deepEqual(errors,[]);
@@ -403,8 +493,18 @@ async function run(type,browser,[name,width,height,hasTouch,troll]){
   for(const [orders,coins,quote] of [[{milk:1,carrot:2,berry:2},[100,100],18],[{honey:1,bread:2,apple:1},[1000,100,100,100],37]]){
    for(const [id,n] of Object.entries(orders))for(let i=0;i<n;i++)await tap('add','[data-tb-id="'+id+'"]');
    await tap('basket');
-   for(const id of Object.keys(orders))await tap('scan','[data-tb-id="'+id+'"]');
-   await price.fill(String(quote));await tapControl(confirmPrice,'confirmPrice');for(const n of coins)await tap('coin','[data-tb-coin="'+n+'"]');
+   if(quote===18){
+    const addKey=button('keypad','[data-tb-key=plus]');
+    assert.ok(await addKey.evaluate(key=>{const r=key.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.y>=0&&r.bottom<=innerHeight+1&&key.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}));
+    for(const digit of ['3','plus','3','plus','2','plus','2','plus'])await tap('keypad','[data-tb-key="'+digit+'"]');
+    await tapControl(confirmPrice,'confirmPrice');
+    assert.match(await shop.locator('#tb-helper-copy').innerText(),/etter pluss/);
+    await tap('keypad','[data-tb-key="8"]');
+    assert.equal(await shop.locator('[data-tb-price-expression]').innerText(),'3 + 3 + 2 + 2 + 8');
+    assert.equal(await shop.locator('[data-tb-price-display]').innerText(),'18 kr');
+    assert.doesNotMatch(await shop.locator('#tb-helper-copy').innerText(),/etter pluss/);
+   }else await price.fill(String(quote));
+   await tapControl(confirmPrice,'confirmPrice');for(const n of coins)await tap('coin','[data-tb-coin="'+n+'"]');
    await tap('settle');await phase('Kvittering');await tap('next');
   }
   await phase('Butikkdagen er ferdig');await shot('08-closing');
