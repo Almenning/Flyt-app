@@ -144,17 +144,33 @@
  .bjp[data-word-count="6"] .bjp-words{gap:4px}
 }
 
-/* The child sees the celebration inside the painting, never below the fold. */
-.bjp-finale{position:absolute;z-index:2;inset:auto 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:clamp(6px,1.1vw,14px);width:min(100%,520px);margin-inline:auto;padding:clamp(8px,1.7vw,22px);pointer-events:none}
-.bjp-finale::before{content:"";position:absolute;inset:-12% 0 0;z-index:-1;border-radius:0 0 13px 13px;background:radial-gradient(ellipse at 48% 100%,#2e1c16b5,transparent 74%);pointer-events:none}
-.bjp .bjp-finale .bjp-actor{width:clamp(66px,11vw,140px);height:clamp(94px,15vw,188px);filter:drop-shadow(0 5px 5px #332111a0);animation:bjp-finale-enter 520ms cubic-bezier(.18,.76,.33,1) both}
-.bjp-winCard{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:5px;padding:clamp(7px,1.4vw,14px);border:1px solid #a9753e;border-radius:14px 14px 14px 5px;background:linear-gradient(153deg,#fffbec,#f3dda5);box-shadow:0 3px 0 #82552c,0 6px 18px #22160c66;pointer-events:auto}
-.bjp .bjp-win-line{font:800 clamp(13px,2vw,22px)/1.13 Georgia,serif;color:#412817}
-.bjp .bjp-next{font-size:clamp(12px,1.5vw,15px);display:inline-flex;align-items:center;gap:8px;color:#fff9e7;border-color:#553a28;background:linear-gradient(#6b4d33,#473224);box-shadow:0 2px 0 #3a271c}
-.bjp .bjp-next::after{content:"›";font-size:1.25em;line-height:.75}
-@keyframes bjp-finale-enter{from{opacity:0;transform:translate(-15% ,10%)}to{opacity:1;transform:translate(0,0)}}
-@media(orientation:landscape) and (max-height:349px){
- .bjp .bjp-finale .bjp-actor{width:62px;height:88px}
+/* A small storybook celebration in the painting, with room for the next tap. */
+.bjp-finale{position:absolute;z-index:2;inset:auto 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:clamp(4px,1vw,12px);width:min(100%,540px);margin-inline:auto;padding:clamp(7px,1.5vw,17px);pointer-events:none}
+.bjp-finale::before{content:"";position:absolute;inset:-6% 0 0;z-index:-1;border-radius:0 0 13px 13px;background:radial-gradient(ellipse at 48% 100%,#37201abd,transparent 71%);pointer-events:none}
+.bjp-winCompanion{position:relative;isolation:isolate}
+.bjp .bjp-finale .bjp-actor{width:clamp(100px,18vw,186px);height:clamp(140px,23vw,248px);filter:drop-shadow(0 5px 5px #332111b0);animation:bjp-finale-enter 610ms cubic-bezier(.2,.78,.32,1.12) both}
+.bjp-winSpark{position:absolute;z-index:1;width:clamp(13px,2.5vw,25px);aspect-ratio:1;background:#ffe38b;clip-path:polygon(50% 0,63% 34%,100% 50%,63% 64%,50% 100%,36% 64%,0 50%,36% 34%);animation:bjp-finale-spark .72s ease-out both}
+.bjp-winSpark.s1{left:9%;top:22%;rotate:-12deg}
+.bjp-winSpark.s2{right:6%;top:12%;rotate:14deg;animation-delay:90ms}
+.bjp-winSpark.s3{right:0;top:47%;width:clamp(9px,1.6vw,16px);animation-delay:160ms}
+.bjp-winCard{position:relative;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:clamp(5px,1vw,10px);margin-bottom:clamp(3px,1vw,12px);padding:clamp(8px,1.7vw,16px);border:2px solid #d79e56;border-radius:22px 25px 21px 17px;background:radial-gradient(ellipse at 18% 0%,#fffbee,#ffe7ae 94%);box-shadow:0 3px 0 #85542f,0 6px 18px #22160c66;pointer-events:auto}
+.bjp-winCard::before{content:"";position:absolute;left:-9px;bottom:21px;width:14px;height:14px;background:#ffeab5;border-left:2px solid #d79e56;border-bottom:2px solid #d79e56;rotate:45deg;border-radius:0 0 0 3px}
+.bjp .bjp-win-line{font:800 clamp(12px,1.65vw,17px)/1.14 ui-rounded,system-ui;color:#4b2d16}
+.bjp-win-line strong,.bjp-win-line span{display:block;position:relative}
+.bjp-win-line strong{font:900 clamp(19px,3vw,35px)/1.05 Georgia,serif;color:#5d361e;margin-bottom:3px}
+.bjp .bjp-next{font-size:clamp(12px,1.6vw,16px);display:inline-flex;align-items:center;gap:8px;color:#402411;border-color:#ba7939;border-radius:14px;background:linear-gradient(#ffe992,#f2b752);box-shadow:0 3px 0 #99602d,inset 0 1px 0 #fff7b6;padding-inline:clamp(8px,1.8vw,18px)}
+.bjp .bjp-next::after{content:"›";font-size:1.35em;line-height:.75}
+@keyframes bjp-finale-enter{from{opacity:0;transform:translate(-16%,13%) rotate(-6deg)}to{opacity:1;transform:translate(0,0) rotate(0)}}
+@keyframes bjp-finale-spark{from{opacity:0;scale:.35}50%{opacity:1;scale:1.16}to{opacity:.85;scale:1}}
+@media(orientation:landscape) and (max-height:420px){
+ .bjp .bjp-finale .bjp-actor{width:94px;height:132px}
  .bjp-finale{padding:7px}
+ .bjp-winCard{gap:5px;padding:7px;border-radius:17px}
+ .bjp-win-line strong{font-size:clamp(17px,2.8vw,23px)}
 }
-@media(prefers-reduced-motion:reduce){.bjp .bjp-finale .bjp-actor{animation:none}}
+@media(max-width:359px){
+ .bjp .bjp-finale .bjp-actor{width:91px;height:132px}
+ .bjp-winCard{padding:7px}
+ .bjp-win-line strong{font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){.bjp .bjp-finale .bjp-actor,.bjp-winSpark{animation:none}}

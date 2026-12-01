@@ -136,12 +136,14 @@ function actorMarkup(celebration=false){
  const figure='<div class="bjp-actor laria-troll-host laria-troll-actor" data-troll="'+id+'" data-laria-troll-mood="idle" aria-hidden="true"><img class="laria-premium-troll-art" alt="" src="'+src+'"></div>';
  return celebration?figure:'<div class="bjp-companion">'+figure+'<div class="bjp-dialogue"><span class="bjp-speaker">'+label+'</span><p class="bjp-say" role="status" aria-live="polite"></p></div></div>';
 }
-const winLine=()=>lang==='en'?'You did it! You found all six words.':'Du klarte det! Du fant alle seks ordene.';
+const winHeadline=()=>lang==='en'?'You did it!':'Du klarte det!';
+const winDetails=()=>lang==='en'?'You found all six words.':'Du fant alle seks ordene.';
+const winLine=()=>winHeadline()+' '+winDetails();
 const lastRound=()=>run.r===scene.order[lang].length-1;
 const nextLabel=()=>lang==='en'?(lastRound()?'Next picture':'Next round'):(lastRound()?'Neste bilde':'Neste runde');
 function finishMarkup(){
- return '<div class="bjp-finale" hidden lang="'+lang+'">'+actorMarkup(true)+
-  '<div class="bjp-winCard"><p id="bjp-win-line" class="bjp-win-line" role="status"></p>'+
+ return '<div class="bjp-finale" hidden lang="'+lang+'"><div class="bjp-winCompanion"><span class="bjp-winSpark s1" aria-hidden="true"></span><span class="bjp-winSpark s2" aria-hidden="true"></span><span class="bjp-winSpark s3" aria-hidden="true"></span>'+actorMarkup(true)+'</div>'+
+  '<div class="bjp-winCard"><p id="bjp-win-line" class="bjp-win-line" role="status"><strong></strong> <span></span></p>'+
   '<button type="button" class="bjp-primary bjp-next" aria-describedby="bjp-win-line" data-act="next"></button></div></div>';
 }
 function celebrate(){
@@ -209,7 +211,8 @@ function refresh(){
  el('[data-act="hint"]').hidden=done;
  el('.bjp-help').hidden=done;
  el('.bjp-finale').hidden=!done;
- el('.bjp-win-line').textContent=done?winLine()+(storageFailed?' '+(lang==='en'?'Progress could not be saved.':'Fremgangen kunne ikke lagres.'):''):'';
+ el('.bjp-win-line strong').textContent=done?winHeadline():'';
+ el('.bjp-win-line span').textContent=done?winDetails()+(storageFailed?' '+(lang==='en'?'Progress could not be saved.':'Fremgangen kunne ikke lagres.'):''):'';
  dlg.classList.toggle('bjp-round-done',done);
  const nextButton=el('[data-act="next"]');nextButton.textContent=nextLabel();nextButton.setAttribute('aria-label',nextLabel());
  for(const b of dlg.querySelectorAll('.bjp-spot')){

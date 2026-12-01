@@ -180,7 +180,7 @@ async function trial(browser,url,name,width,height,lang){
       assert.equal(await finale.getByRole('status').textContent(),line);
       const actor=finale.locator('.bjp-actor img');
       await actor.evaluate(img=>img.decode());
-      assert.ok((await actor.boundingBox()).height>=65,label+': completion companion not prominent');
+      assert.ok((await actor.boundingBox()).height>=130,label+': the chosen troll must be prominently sized');
       const screen=await game.evaluate(el=>({height:el.clientHeight,scroll:el.scrollHeight}));
       const hitBox=await next.boundingBox(),artBox=await game.locator('.bjp-art').boundingBox();
       assert.ok(screen.scroll<=screen.height+1,label+': completion requires vertical scrolling');
