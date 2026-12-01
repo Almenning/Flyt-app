@@ -415,6 +415,15 @@
   }
   function open(){
     if(!DOC)return;
+    const preview=root.LARIA_BILDEJAKT_PILOT;
+    if(preview?.enabled()){
+      const origin=DOC.activeElement;
+      const fromEggenipa=!!origin?.closest?.('#eggenipa-world')&&
+        !!DOC.querySelector('#subject-screen.active.eggenipa-active');
+      return preview.open({lang:'nb',origin,onReturn(){
+        if(!fromEggenipa&&typeof root.LARIA_RETURN_TO_BASECAMP==='function')root.LARIA_RETURN_TO_BASECAMP();
+      }});
+    }
     if(!overlay){
       overlay=DOC.createElement('section');overlay.id='find-the-words-overlay';
       overlay.className='fw-overlay laria-word-play';overlay.hidden=true;overlay.setAttribute('role','dialog');

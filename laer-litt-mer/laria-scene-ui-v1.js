@@ -40,8 +40,9 @@
    return signs.map(sign=>sign.dataset.tv).join(',')===expected;
  }
  function validKinnaklovaRail(scene,signs){
-   const expected=scene?.hasAttribute('data-ki-word-games-enabled')?
-     'words,sentences,reading,word-games':'words,sentences,reading';
+   const expected=scene?.hasAttribute('data-ki-split-word-games')
+     ?'words,sentences,reading,picture-hunt,word-hunt'
+     :scene?.hasAttribute('data-ki-word-games-enabled')?'words,sentences,reading,word-games':'words,sentences,reading';
    return signs.map(sign=>sign.dataset.ki).join(',')===expected;
  }
  function enhance(world,subject){
