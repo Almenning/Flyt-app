@@ -7183,7 +7183,11 @@ function loadPreviewContours(){
       if(document.getElementById('world-screen')?.classList.contains('active')){
         drawGlobe();window.LARIA_ATLAS_PERSPECTIVE?.redraw?.();
       }
-    }).catch(()=>{updateDataStatus()});
+    }).catch(()=>{
+      // Keep the fallback map usable; try again the next time Kloden opens.
+      klodenContourPromise=null;
+      updateDataStatus();
+    });
   return klodenContourPromise;
 }
 async function loadDetailedGeometry(){if(window.LARIA_KLODEN_PREVIEW)return loadPreviewContours();try{const r=await fetch(NE50_URL,{cache:'force-cache'});if(!r.ok)throw new Error('map '+r.status);const geo=await r.json();let updated=0;for(const f of geo.features||[]){const c=findCountryForFeature(f.properties);if(!c||!f.geometry)continue;c._detailGeometry=f.geometry;const px=Number(f.properties?.LABEL_X),py=Number(f.properties?.LABEL_Y);if(Number.isFinite(px)&&Number.isFinite(py)){c.lon=px;c.lat=py}updated++}qualityStatus.map=updated>150;updateDataStatus()}catch(e){updateDataStatus()}}

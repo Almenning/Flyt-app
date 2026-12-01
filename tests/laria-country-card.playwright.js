@@ -104,10 +104,27 @@ module.exports=async function run(){
      assert.equal(await page.evaluate(()=>JSON.stringify([state.journey,state.mastery,state.answerLog])),before,'preview rewrote learning data');
      assert.deepEqual(errors,[]);
      console.log('PASS country card',name,device);
+     let contourRequests=0;
+     await context.route(/world-contours-50m\.json/,r=>{
+      contourRequests++;
+      return contourRequests===1?r.fulfill({status:503,body:'Temporarily unavailable'}):r.continue();
+     });
      await page.goto(base+'&kloden=premium',{waitUntil:'domcontentloaded'});
      await openSubject(page,'geography');
-     await page.locator('#laria-geography-world [data-gv="globe"]').click();
+     const openKloden=()=>page.locator('#laria-geography-world [data-gv="globe"]').click();
+     const firstContour=page.waitForResponse(response=>/world-contours-50m\.json/.test(response.url()));
+     await openKloden();
      const premium=page.locator('#world-screen.active[data-kloden-premium="true"]');
+     await premium.locator('[data-globe-mode="classic"][aria-pressed="true"]').waitFor();
+     assert.equal((await firstContour).status(),503);
+     await page.waitForFunction(()=>klodenContourPromise===null);
+     assert.equal(await page.evaluate(()=>qualityStatus.map),false,'fallback wrongly identifies itself as the detailed map');
+     await premium.locator('#world-back').click();
+     const secondContour=page.waitForResponse(response=>/world-contours-50m\.json/.test(response.url()));
+     await openKloden();
+     assert.equal((await secondContour).status(),200);
+     await page.waitForFunction(()=>qualityStatus.map===true);
+     assert.equal(contourRequests,2,'reopening after failure must retry only once');
      await premium.locator('[data-globe-mode="classic"][aria-pressed="true"]').waitFor();
      assert.equal(await page.evaluate(()=>globeSelected),null);
      await premium.locator('.kloden-destination[data-country="no"]').click();
