@@ -89,7 +89,7 @@ async function verify(engine,label,viewport){
      // the new direct Words/Sentences/Reading experience.
      const ki=page.locator('#subject-screen.active #kinnaklova-world');
      await ki.waitFor({state:'visible',timeout:16000});
-     assert.equal(await ki.locator('.ki-card').count(),3,
+     assert.deepEqual(await ki.locator('.ki-card').evaluateAll(cards=>cards.map(card=>card.dataset.ki)),['words','sentences','reading','picture-hunt','word-hunt'],
        label+' Kinnaklova missing direct Words, Sentences and Reading');
      assert.equal(await page.locator('#subject-screen.active .locked-journey-map:visible').count(),0,
        label+' retired English map unexpectedly shown');

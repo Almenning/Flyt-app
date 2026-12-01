@@ -79,7 +79,7 @@ async function run(engine,label,viewport){
      const world=page.locator('#subject-screen.active #kinnaklova-world');
      await world.waitFor({state:'visible',timeout:16000});
      assert.deepEqual(await world.locator('.ki-card').evaluateAll(cards=>cards.map(card=>card.dataset.ki)),
-       ['words','sentences','reading'],label+' three real Kinnaklova portals');
+       ['words','sentences','reading','picture-hunt','word-hunt'],label+' five real Kinnaklova portals');
      assert.equal(await page.locator('#subject-screen.active .locked-journey-map:visible').count(),0,
        label+' retired English journey must remain hidden');
      assert.ok(await page.evaluate(()=>journeyModel('english',2).nodes.length)>0,

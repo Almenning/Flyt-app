@@ -497,8 +497,8 @@ async function testEngine(engine,name,device,viewport){
   if(cleanArtApproved){
     const stage=english.locator('.ki-stage.laria-reference-layout-v1');
     await stage.waitFor({state:'visible',timeout:18000});
-    assert.equal(await stage.locator('nav.laria-scene-navigation .ki-painted-hit.laria-wayfinder').count(),4,
-      'Clean Engelsk must have the four real left-hand signs');
+    assert.equal(await stage.locator('nav.laria-scene-navigation .ki-painted-hit.laria-wayfinder').count(),5,
+      'Clean Engelsk must have the five real left-hand signs');
     assert.equal(await stage.locator('.ki-world-brand').count(),1,
       'Clean Engelsk must use one shared Læria wordmark');
   }else{
@@ -517,7 +517,7 @@ async function testEngine(engine,name,device,viewport){
   await rail.waitFor({state:'visible',timeout:15000});
   const actions=rail.locator('.ki-painted-hit.laria-wayfinder');
   assert.deepEqual(await actions.evaluateAll(items=>items.map(x=>x.dataset.ki)),
-    ['words','sentences','reading','word-games'],'Real activity routes must survive migration');
+    ['words','sentences','reading','picture-hunt','word-hunt'],'Real activity routes must survive migration');
   const xcoords=await actions.evaluateAll(items=>items.map(el=>el.getBoundingClientRect().left));
   assert.ok(Math.max(...xcoords)-Math.min(...xcoords)<3,'All Kinn signs must align left');
   if(device.startsWith('ipad')){

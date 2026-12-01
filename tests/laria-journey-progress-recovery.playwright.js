@@ -148,7 +148,7 @@ async function returnFromJourney(page,root,label,subject){
 async function recoverEnglishDirect(page,label,before){
  const world=page.locator('#subject-screen.active #kinnaklova-world');
  await world.waitFor({state:'visible',timeout:18000});
- assert.equal(await world.locator('.ki-card').count(),3,label+' missing English learning places');
+ assert.deepEqual(await world.locator('.ki-card').evaluateAll(cards=>cards.map(card=>card.dataset.ki)),['words','sentences','reading','picture-hunt','word-hunt'],label+' missing English learning places');
  const previousNodes=await page.evaluate(()=>JSON.stringify(state.journey?.nodes||{}));
  const oak=world.locator('nav.laria-scene-navigation .ki-painted-words[data-ki="words"]');
  if(await oak.count()){

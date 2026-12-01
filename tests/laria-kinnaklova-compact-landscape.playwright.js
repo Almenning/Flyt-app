@@ -54,7 +54,7 @@ async function check(browser,engine,width,height,touch,action){
       const {x,y,width,height}=el.getBoundingClientRect();
       return {action:el.dataset.ki,x,y,width,height,hit:el.contains(document.elementFromPoint(x+width/2,y+height/2))};
     }));
-    assert.deepEqual(buttonData.map(el=>el.action),['words','sentences','reading','word-games']);
+    assert.deepEqual(buttonData.map(el=>el.action),['words','sentences','reading','picture-hunt','word-hunt']);
     assert.ok(buttonData.every((b,i)=>b.x===buttonData[0].x&&b.x<width*.25&&b.y>=0&&b.y+b.height<=height&&
       b.width>=44&&b.height>=44&&b.hit&&(i===0||b.y>=buttonData[i-1].y+buttonData[i-1].height)));
     const target=rail.locator('[data-ki="'+action+'"]');

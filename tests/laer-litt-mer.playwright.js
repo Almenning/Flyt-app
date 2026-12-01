@@ -1111,7 +1111,7 @@ async function finishSession(page){
     const englishWorld=page.locator('#subject-screen.active #kinnaklova-world');
     await englishWorld.waitFor({state:'visible',timeout:16000});
     assert.deepEqual(await englishWorld.locator('.ki-card').evaluateAll(cards=>cards.map(card=>card.dataset.ki)),
-      ['words','sentences','reading'],'English must retain its three child-facing choices');
+      ['words','sentences','reading','picture-hunt','word-hunt'],'English must retain its five distinct child-facing choices');
     // Kinnaklova hides the utility header after the clean artwork loads.
     // A one-time visibility check races that handoff. Wait for the final art
     // state, then click the child's actual visible Home control.
