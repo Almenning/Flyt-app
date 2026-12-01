@@ -8,7 +8,7 @@ const {chromium,webkit}=require('playwright');
 const URL=process.env.QA_URL||'http://127.0.0.1:8765/laer-litt-mer/?app=laria';
 const OUT=process.env.LARIA_IPAD_PREMIUM_SCREENSHOTS||'/tmp/laria-ipad-standard';
 const seed={version:7,progressSchemaVersion:3,profile:{grade:2,onboarded:true,name:'iPad QA',avatar:'girl',setupVersion:2,tallvikaTroll:'lillesoster'},mastery:{},mistakes:{},skillMastery:{},skillMistakes:{},skillLastSeen:{},masteryEvidence:{},preferences:{sound:false,autoRead:false},journey:{nodes:{},gradeWins:{},viewGrades:{}},answerLog:[],sessionLog:[],activeSession:null};
-const englishDestinations=['words','sentences','reading','word-games'];
+const englishDestinations=['words','sentences','reading','picture-hunt','word-hunt'];
 const worlds=[
  {id:'math',root:'#tallvika-world',chooser:'.tv-scene-choose',actor:'.tv-actor-touch',home:'[data-tv="back"]',signs:'.tv-sign'},
  {id:'norwegian',root:'#eggenipa-world',chooser:'.eg-scene-choose',actor:'.eg-companion-actor',home:'.eg-scene-home',signs:'.eg-scene-hit'},
@@ -71,7 +71,7 @@ async function run(engine,engineName,label,viewport){
        label+' Kinnaklova activity menu changed its learning destinations');
      assert.ok(boards.every(x=>x.background.startsWith('url("data:image/png;base64,')&&
        x.readable&&x.width>=44),
-       label+' Kinnaklova must use four readable matching oak arrows');
+       label+' Kinnaklova must use five readable matching oak arrows');
      assert.ok(Math.max(...boards.map(x=>x.x))-Math.min(...boards.map(x=>x.x))<4,
        label+' Kinnaklova arrows must stay aligned on the left');
      const sharedPosts=await rail.evaluate(el=>getComputedStyle(el,'::before').backgroundImage);

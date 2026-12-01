@@ -55,7 +55,7 @@ async function verify(browser,engine,w,h){
     assert.match(m.footTreatment.shadow,/^radial-gradient\(/,'the posts need contact shadows');
     assert.ok(m.stage.y+m.ground*m.stage.h>=m.railBottom+12,'the posts must extend below the last board');
     assert.ok(m.railTop>m.title.y+m.title.height+10,'title must finish before signs');
-    const destinations=['words','sentences','reading','word-games'];
+    const destinations=['words','sentences','reading','picture-hunt','word-hunt'];
     assert.deepEqual(await scene.locator('.laria-premium-sign:visible').evaluateAll(nodes=>nodes.map(node=>node.dataset.ki)),
       destinations,'English must expose exactly four distinct learning destinations');
     const hits=await scene.locator('.laria-premium-sign').evaluateAll(signs=>signs.map(el=>{
