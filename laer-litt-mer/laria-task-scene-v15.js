@@ -264,7 +264,8 @@
     document.body.classList.add('laria-task-scene-open');
     const subjectNameForBack={norwegian:'Norsk',math:'Matte',english:'Engelsk',geography:'Geografi'}[subject]||'faget';
     closeButton.innerHTML='<span aria-hidden="true">‹</span><span>Tilbake</span>';
-    closeButton.setAttribute('aria-label','Tilbake til '+subjectNameForBack);
+    const atlasReturn=window.LARIA_KLODEN_PREVIEW&&typeof sessionScope!=='undefined'&&sessionScope?.worldReturn;
+    closeButton.setAttribute('aria-label','Tilbake til '+(atlasReturn?'Kloden':subjectNameForBack));
   }
   function clearScene(){
     screen.removeAttribute('data-land-flag');
