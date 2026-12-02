@@ -210,8 +210,11 @@ async function existing(engine,name){
  assert.equal(await randomCountry.isVisible(),false,name+' random country must begin inside the closed menu');
  await atlasMore.locator('summary').click();await randomCountry.click();
  assert.equal(await atlasMore.evaluate(details=>details.open),false,name+' menu must close after choosing a country');
- await p.locator('.premium-country-learn').waitFor({state:'visible'});const country=(await p.locator('#globe-status strong').first().textContent()).trim();
- await p.locator('.premium-country-learn').click();await p.locator('#detail-screen.active').waitFor();await p.locator('#detail-back').click();await p.locator('#world-screen.active').waitFor();
+ const country=(await globe.locator('#globe-status .kloden-ticket strong').textContent()).trim();
+ assert.ok(country,name+' random choice must identify a country');
+ const ticket=globe.getByRole('button',{name:'Oppdag '+country,exact:true});
+ await ticket.click();await p.locator('#detail-screen.active').waitFor();await p.locator('#detail-back').click();await p.locator('#world-screen.active').waitFor();
+ await ticket.waitFor({state:'visible'});
  assert.equal(await p.locator('#world-screen').getAttribute('data-premium-globe-mode'),'classic');assert.equal((await p.locator('#globe-status strong').first().textContent()).trim(),country);
  assert.deepEqual(errs,[],name+' existing profile errors');await c.close();await b.close()
 }
