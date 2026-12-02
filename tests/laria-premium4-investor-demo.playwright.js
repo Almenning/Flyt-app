@@ -243,12 +243,12 @@ async function verify(browser,kind,width,height,touch){
   await click('#complete-screen.active #complete-home');
   await geo.locator('[data-gv="globe"]').click();
   const world=loc('#world-screen.active');
-  await world.locator('#atlas-canvas[data-map-ready="true"]').waitFor({timeout:28000});
+  await world.locator('#globe-canvas:visible').waitFor({timeout:28000});
   await shot('19-kloden','#world-screen.active');
   await world.locator('.laria-atlas-find summary').click();
   await world.locator('#world-search').fill('Norge');
   await world.getByRole('button',{name:/Norge/}).filter({has:page.locator('.name')}).first().click();
-  await world.getByRole('button',{name:'Lær mer om Norge'}).click();
+  await world.getByRole('button',{name:'Oppdag Norge',exact:true}).click();
   await shot('20-oppdag-norge','#detail-screen.active');
   await click('#detail-screen.active #detail-back');
   await world.waitFor();

@@ -1,0 +1,301 @@
+/* Candidate only. The same locked landscapes and exact map geometry remain in use. */
+#world-screen.active[data-kloden-premium] #globe-view-toggle,
+#world-screen.active[data-kloden-premium][data-has-selected-land="false"] #globe-status {display:none!important}
+#world-screen.active[data-kloden-premium] #globe-mode{min-width:0!important}
+#world-screen.active[data-kloden-premium] #reset-globe{
+ position:absolute;z-index:100;right:max(12px,env(safe-area-inset-right));top:max(85px,calc(env(safe-area-inset-top) + 65px));
+ min-height:44px;padding:5px 13px;background:#fff5d9;color:#4f3821;border:2px solid #b18a56;border-radius:14px;
+ box-shadow:0 3px 0 #987143;font:850 13px system-ui;
+}
+#world-screen.active[data-kloden-premium] #globe-legend.show{
+ position:absolute!important;z-index:90!important;top:calc(var(--atlas-legend-top,134px))!important;
+ right:max(12px,env(safe-area-inset-right))!important;left:auto!important;width:max-content!important;
+ max-width:min(90vw,440px)!important;display:flex!important;flex-wrap:wrap;transform:none!important;
+}
+#world-screen.active[data-kloden-premium]:not(.atlas-perspective-on) #globe-canvas{filter:drop-shadow(0 11px 18px #183c4a55)!important}
+#world-screen.active[data-kloden-premium]:not(.atlas-perspective-on) .globe-hint{font-size:11px!important}
+@media (orientation:landscape) and (max-height:520px){
+ #world-screen.active.globe-v30[data-kloden-premium]:not(.atlas-perspective-on) .globe-wrap{
+  --kloden-size:min(calc(100dvh - 68px),46vw);
+  width:var(--kloden-size)!important;height:var(--kloden-size)!important;
+  max-width:none!important;max-height:none!important;left:max(35vw,calc(env(safe-area-inset-left) + 162px))!important;
+  top:calc(50% + 25px)!important;
+ }
+ #world-screen.active.globe-v30[data-kloden-premium]:not(.atlas-perspective-on) .globe-zoom{right:-24px!important}
+ #world-screen.active.globe-v30[data-kloden-premium]:not(.atlas-perspective-on) .globe-hint{display:block!important}
+ #world-screen.active[data-kloden-premium] #globe-mode{left:70%!important;width:40vw!important;top:54px!important}
+ #world-screen.active[data-kloden-premium] #globe-mode button{min-width:44px!important;min-height:44px!important;padding:3px 6px!important;font-size:11px!important}
+ #world-screen.active[data-kloden-premium] #globe-mode .pg-mode-icon{display:none!important}
+ #world-screen.active[data-kloden-premium] #reset-globe{top:6px;min-height:44px}
+ #world-screen.active[data-kloden-premium] #globe-legend.show{top:calc(100dvh - 105px)!important;width:38vw!important}
+}
+@media (orientation:portrait) and (max-width:600px){
+ #world-screen.active[data-kloden-premium] #reset-globe{top:auto;bottom:calc(65px + env(safe-area-inset-bottom));font-size:11px}
+ #world-screen.active[data-kloden-premium] #globe-legend.show{top:110px!important}
+}
+.country-story.country-expedition{min-height:0}
+.country-expedition .country-discovery[hidden]{display:none!important}
+.country-expedition .country-story-board{min-height:0}
+.country-expedition.has-landscape-art .country-story-board>canvas{opacity:0!important}
+.country-expedition .country-story-title .country-story-practice{margin-top:8px;min-height:44px}
+.country-expedition .country-story-bottom{display:none}
+.country-expedition .country-discovery-heading .country-story-summary{margin-bottom:0}
+.country-expedition .country-expedition-pager{display:flex;align-items:center;gap:7px;justify-content:space-between;margin-top:7px}
+.country-expedition .country-expedition-pager button,.country-expedition .country-expedition-facts summary{
+ min-height:44px;min-width:44px;padding:7px 10px;border:1px solid #be9a62;border-radius:11px;background:#fff6dd;color:#533c24;font:800 13px system-ui;
+}
+.country-expedition .country-expedition-pager button:disabled{opacity:.48}
+.country-expedition .country-expedition-facts{margin-top:8px}
+.country-expedition .country-expedition-facts summary{display:list-item;align-content:center;cursor:pointer}
+@media(orientation:landscape) and (max-height:560px){
+ #detail-screen.active:has(.country-expedition){padding:7px 9px!important}
+ #detail-screen.active:has(.country-expedition)>.detail-back{min-height:44px;margin-bottom:5px;padding:5px 14px}
+ .country-story.country-expedition{display:grid;grid-template-columns:42% 1fr;grid-template-rows:auto}
+ .country-expedition .country-story-board{min-height:calc(100dvh - 68px)}
+ .country-expedition .country-story-main{padding:8px 12px!important;gap:5px!important}
+ .country-expedition .country-story-title{inset:auto 10px 10px!important}
+ .country-expedition .country-story-title h1{font-size:clamp(24px,6dvh,36px)!important}
+ .country-expedition .country-story-tagline,.country-expedition .country-story-summary{display:none}
+ .country-expedition .country-discovery{padding:7px 10px}
+ .country-expedition .country-discovery p{font-size:13px;line-height:1.2}
+}
+@media(orientation:portrait) and (max-width:600px){
+ .country-story.country-expedition{grid-template-rows:minmax(164px,29dvh) auto}
+ .country-expedition .country-story-board{min-height:0}
+ .country-expedition .country-story-main{padding:10px 12px!important;gap:5px!important}
+ .country-expedition .country-story-title h1{font-size:30px!important}
+ .country-expedition .country-story-title{inset:auto 10px 10px!important}
+ .country-expedition .country-story-summary{display:none}
+}
+.country-expedition .country-story-status[hidden]{display:none!important}
+#world-screen.active[data-kloden-premium] [data-kloden-layer][aria-pressed="true"]{
+ color:#174435!important;background:#e4efce!important;box-shadow:inset 0 0 0 2px #44705c!important;
+}
+.country-expedition .country-discoveries{grid-template-columns:minmax(0,1fr)!important}
+@media(orientation:landscape) and (max-height:420px){
+ .country-expedition .country-story-main{display:block;padding-block:8px!important}
+ .country-expedition .country-reading-tools{margin:5px 0}
+ .country-expedition .country-read-aloud{min-height:44px}
+ .country-expedition .country-discovery-heading h2{font-size:21px}
+ .country-expedition .country-expedition-facts{margin-top:5px}
+}
+@media(orientation:landscape) and (max-height:420px){
+ #detail-screen .country-expedition .country-discovery{padding:7px 10px}
+ #detail-screen .country-expedition .country-discovery h3{font-size:16px;margin:3px 0}
+ #detail-screen .country-expedition .country-discovery p{font-size:13px;line-height:1.28}
+}
+
+/* Illustrated discovery dock. Independent of the map and its hit testing. */
+#world-screen.active[data-kloden-premium][data-has-selected-land="false"] #globe-status:has(.kloden-dock){
+ display:block!important;position:absolute!important;z-index:21!important;inset:auto max(18px,env(safe-area-inset-right)) auto auto!important;top:50%!important;
+ width:min(29vw,385px)!important;max-width:none!important;min-height:0!important;
+ transform:translateY(-37%)!important;margin:0!important;padding:0!important;
+ background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#fff5da!important;backdrop-filter:none!important;
+}
+.kloden-dock{padding:14px;border:1px solid #b79562;border-radius:17px;background:linear-gradient(145deg,#403025f5,#251f1af5);box-shadow:0 12px 32px #21190f81,inset 0 0 0 2px #fff2c512;}
+.kloden-dock h2{margin:0 0 9px;color:#fff0cc;font:700 clamp(17px,2.4vw,29px)/1.13 Georgia,serif;letter-spacing:.005em}
+.kloden-destinations{display:grid;gap:8px}
+#world-screen.active[data-kloden-premium] button.kloden-destination{
+ display:grid;grid-template-columns:minmax(54px,34%) minmax(0,1fr);gap:9px;align-items:center;text-align:left;cursor:pointer;
+ min-width:44px;min-height:54px;overflow:hidden;padding:3px;background:#fff1d1;color:#3c2d22;
+ border:1px solid #bc9560;border-radius:9px;box-shadow:0 2px 3px #170f08a0;
+}
+.kloden-destination img{width:100%;height:48px;object-fit:cover;border-radius:6px;display:block;pointer-events:none}
+.kloden-destination span{display:grid!important;min-width:0;gap:2px;padding-right:3px}
+.kloden-destination strong{font:700 16px/1.05 Georgia,serif!important;color:#38291f!important}
+.kloden-destination small{font:650 11px/1.12 system-ui!important;color:#614932!important}
+.kloden-destination:focus-visible{outline:3px solid #ffd780;outline-offset:2px}
+.kloden-country-preview{display:none;width:100%;height:clamp(56px,9dvh,98px);object-fit:cover;border-radius:10px}
+#world-screen.active[data-kloden-premium] .globe-status.premium-country-selected .globe-country-tagline{font-weight:570!important}
+@media (min-width:1000px) and (min-height:650px) and (orientation:landscape){
+ #world-screen.active[data-kloden-premium] .globe-status.premium-country-selected .kloden-country-preview{display:block;grid-column:1/-1}
+}
+@media (orientation:portrait){
+ #world-screen.active[data-kloden-premium][data-has-selected-land="false"] #globe-status:has(.kloden-dock){
+  inset:auto max(10px,env(safe-area-inset-right)) calc(64px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))!important;
+  width:auto!important;transform:none!important;
+ }
+ .kloden-dock{padding:8px 10px}
+ .kloden-dock h2{margin-bottom:6px}
+ .kloden-destinations{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ #world-screen.active[data-kloden-premium] button.kloden-destination{grid-template-columns:minmax(0,1fr);gap:4px;padding:3px 3px 6px}
+ .kloden-destination img{height:clamp(31px,6dvh,64px)}
+ .kloden-destination span{text-align:center;padding-inline:2px}
+ .kloden-destination strong{font-size:14px!important}
+ .kloden-destination small{display:none}
+}
+@media (orientation:portrait) and (max-height:640px){
+ .kloden-dock h2{font-size:15px;margin-bottom:4px}
+ .kloden-destination img{height:25px}
+ #world-screen.active[data-kloden-premium] button.kloden-destination{min-height:44px;padding-bottom:3px;gap:2px}
+}
+@media (orientation:landscape) and (max-height:520px){
+ #world-screen.active[data-kloden-premium][data-has-selected-land="false"] #globe-status:has(.kloden-dock){
+  inset:auto max(9px,env(safe-area-inset-right)) calc(62px + env(safe-area-inset-bottom)) auto!important;
+  width:min(38vw,310px)!important;transform:none!important;
+ }
+ .kloden-dock{padding:7px}
+ .kloden-dock h2{font-size:16px;margin-bottom:4px}
+ .kloden-destinations{gap:4px}
+ #world-screen.active[data-kloden-premium] button.kloden-destination{min-height:44px;gap:6px}
+ .kloden-destination img{height:35px}
+ .kloden-destination strong{font-size:14px!important}
+ .kloden-destination small{font-size:10px!important}
+}
+#world-screen.active[data-kloden-premium].atlas-perspective-on[data-has-selected-land="false"] #globe-status:has(.kloden-dock){display:none!important}
+#world-screen.active[data-kloden-premium] #globe-status button.kloden-destination strong{font:700 clamp(13px,1.6vw,19px)/1.1 Georgia,serif!important;color:#38291f!important;letter-spacing:0!important}
+#world-screen.active[data-kloden-premium] .laria-troll-speech{display:none}
+#detail-screen.active .country-expedition.has-landscape-art .country-story-board::after{opacity:.45}
+.country-expedition.has-landscape-art .country-story-hero-art{filter:none!important;object-position:57% center}
+.country-expedition.has-landscape-art .country-story-title{background:#fff4dfea!important}
+@media(orientation:portrait) and (min-height:641px){
+ #world-screen.active[data-kloden-premium][data-has-selected-land="false"] .globe-wrap{margin-top:-28px!important}
+}
+@media(orientation:portrait) and (max-width:600px){
+ #world-screen.active[data-kloden-premium] #reset-globe{
+  top:auto!important;right:auto!important;left:max(10px,env(safe-area-inset-left))!important;
+  bottom:max(8px,calc(25px + env(safe-area-inset-bottom)))!important;
+  padding-inline:7px;min-width:62px;
+ }
+}
+
+/* A real viewport, including in Safari's compact in-app browser. Reserve
+   separate rows for the globe, selected-country card and command buttons. */
+@media(orientation:portrait) and (max-width:600px){
+ #world-screen.active.globe-v30[data-kloden-premium]:not(.atlas-perspective-on){
+  --kl-top:max(6px,env(safe-area-inset-top));
+  --kl-bottom:max(8px,env(safe-area-inset-bottom));
+  --kl-footer:calc(52px + var(--kl-bottom));
+  --kl-scene-top:calc(124px + var(--kl-top));
+  --kl-scene-bottom:calc(132px + var(--kl-footer));
+  --kl-size:min(calc(100vw - 24px),calc(100dvh - var(--kl-scene-top) - var(--kl-scene-bottom)));
+  display:block!important;overflow:hidden!important;padding:0!important;min-height:0!important;
+ }
+ #world-screen.active.globe-v30[data-kloden-premium]:not(.atlas-perspective-on) .premium-globe-header{
+  position:absolute!important;inset:var(--kl-top) 8px auto!important;transform:none!important;margin:0!important;
+  width:auto!important;min-height:62px!important;height:62px!important;max-height:62px!important;
+  padding:5px 73px 4px 66px!important;
+ }
+ #world-screen.active.globe-v30[data-kloden-premium]:not(.atlas-perspective-on) #world-back{top:calc(var(--kl-top) + 8px)!important}
+ #world-screen.active.globe-v30[data-kloden-premium]:not(.atlas-perspective-on) #globe-mode{
+  position:absolute!important;inset:calc(var(--kl-top) + 68px) 8px auto!important;transform:none!important;
+  margin:0!important;width:auto!important;height:48px!important;min-height:48px!important;
+ }
+ #world-screen.active.globe-v30[data-kloden-premium]:not(.atlas-perspective-on) .globe-wrap{
+  position:absolute!important;inset:auto!important;left:50%!important;
+  top:calc((100dvh + var(--kl-scene-top) - var(--kl-scene-bottom))/2)!important;
+  transform:translate(-50%,-50%)!important;width:var(--kl-size)!important;height:var(--kl-size)!important;
+  max-width:none!important;max-height:none!important;margin:0!important;
+ }
+ #world-screen.active.globe-v30[data-kloden-premium]:not(.atlas-perspective-on) #globe-status{
+  position:absolute!important;inset:auto 8px var(--kl-footer)!important;
+  width:auto!important;max-width:none!important;min-height:0!important;margin:0!important;transform:none!important;
+ }
+ #world-screen.active.globe-v30[data-kloden-premium]:not(.atlas-perspective-on) .globe-actions{
+  position:absolute!important;inset:auto 8px var(--kl-bottom) 91px!important;
+  display:flex!important;justify-content:flex-end!important;width:auto!important;max-width:none!important;
+  height:44px!important;min-height:44px!important;margin:0!important;transform:none!important;
+ }
+ #world-screen.active.globe-v30[data-kloden-premium]:not(.atlas-perspective-on) #reset-globe{
+  inset:auto auto var(--kl-bottom) 8px!important;
+ }
+ #world-screen.active.globe-v30[data-kloden-premium]:not(.atlas-perspective-on) .globe-zoom{right:-6px!important}
+ #world-screen.active.globe-v30[data-kloden-premium]:not(.atlas-perspective-on) .globe-hint{display:none!important}
+}
+@media(orientation:portrait) and (max-width:600px) and (max-height:640px){
+ #world-screen.active.globe-v30[data-kloden-premium]:not(.atlas-perspective-on){--kl-scene-bottom:calc(124px + var(--kl-footer))}
+ #world-screen.active.globe-v30[data-kloden-premium]:not(.atlas-perspective-on) .premium-country-selected .globe-country-tagline{display:none!important}
+ #world-screen.active.globe-v30[data-kloden-premium]:not(.atlas-perspective-on) .premium-country-selected .globe-status-badge.new{display:none!important}
+}
+@media(orientation:portrait) and (max-width:600px) and (max-height:640px){
+ #world-screen.active.globe-v30[data-kloden-premium] #globe-status.premium-country-selected .globe-country-tagline{display:none!important}
+}
+@media(orientation:portrait) and (max-width:350px) and (max-height:640px){
+ #world-screen.active.globe-v30[data-kloden-premium]:not(.atlas-perspective-on){--kl-scene-bottom:calc(142px + var(--kl-footer))}
+}
+@media(orientation:landscape) and (max-height:520px){
+ #world-screen.active.globe-v30[data-kloden-premium]:not(.atlas-perspective-on) #globe-status.premium-country-selected{
+  width:min(38vw,310px)!important;right:max(9px,env(safe-area-inset-right))!important;
+ }
+ #world-screen.active.globe-v30[data-kloden-premium]:not(.atlas-perspective-on) .globe-zoom{right:-15px!important}
+}
+
+/* One interactive passport leaf, not a button layered on a button. Layout
+   dimensions are independent of the selected country's name length. */
+#world-screen.active.globe-v30[data-kloden-premium] #globe-status.kloden-ticket-shell{
+ display:block!important;padding:0!important;border:0!important;background:none!important;
+ box-shadow:none!important;backdrop-filter:none!important;overflow:visible!important;
+}
+#world-screen.active.globe-v30[data-kloden-premium] .kloden-ticket{
+ display:grid;position:relative;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+ width:100%;min-width:0;min-height:72px;padding:0;border:1px solid #9e754b;border-radius:15px;
+ font:600 14px/1.25 system-ui,sans-serif;text-align:left;color:#332a20;
+ background:linear-gradient(146deg,#fff6dc,#f1deb4);box-shadow:0 4px 11px #3022175a;overflow:hidden;cursor:pointer;
+}
+#world-screen.active.globe-v30[data-kloden-premium] .kloden-ticket:focus-visible{outline:3px solid #fff2cb;outline-offset:3px}
+.kloden-ticket-copy{display:grid;gap:4px;padding:9px 12px;min-width:0}
+.kloden-ticket-identity{display:flex;align-items:center;gap:8px;min-width:0}
+.kloden-ticket-flag{font-size:22px;line-height:1;flex:none}
+#world-screen.active.globe-v30[data-kloden-premium] #globe-status .kloden-ticket strong{
+ display:block;font:700 clamp(17px,2.15vw,27px)/1.05 Georgia,serif!important;
+ color:#34271c!important;letter-spacing:0!important;overflow-wrap:anywhere;
+}
+.kloden-ticket-meta{color:#514433;font-size:12px;font-weight:650}
+.kloden-ticket-action{
+ display:flex;gap:7px;align-items:center;align-self:stretch;justify-content:center;padding:8px 10px;
+ color:#fbebce;background:#344b3d;border-left:1px solid #766842;font-size:12px;font-weight:790;white-space:nowrap;
+}
+.kloden-ticket-action svg{width:17px;height:17px;flex:none}
+.kloden-ticket-action b{font-size:20px;font-weight:500;line-height:1}
+.kloden-ticket:hover .kloden-ticket-action,.kloden-ticket:focus-visible .kloden-ticket-action{background:#263e33}
+.kloden-ticket:active{filter:brightness(.95)}
+.kloden-ticket-photo{display:none;width:100%;grid-column:1/-1;height:clamp(68px,13dvh,131px);object-fit:cover;object-position:center 48%}
+@media(min-width:1000px) and (min-height:650px) and (orientation:landscape){
+ .kloden-ticket-photo{display:block}
+}
+@media(orientation:landscape) and (max-height:520px){
+ #world-screen.active.globe-v30[data-kloden-premium] #globe-status .kloden-ticket{grid-template-columns:minmax(0,1fr)}
+ .kloden-ticket-action{border-left:0;border-top:1px solid #766842;justify-content:space-between;padding:7px 10px}
+ .kloden-ticket-action span{margin-right:auto}
+}
+@media(max-width:350px) and (orientation:portrait){
+ .kloden-ticket-copy{padding-inline:8px}
+ .kloden-ticket-action{padding-inline:7px;gap:4px}
+ .kloden-ticket-action svg{display:none}
+}
+#world-screen.active.globe-v30[data-kloden-premium] #world-back:empty{
+ display:grid!important;place-items:center;
+}
+#world-screen.active.globe-v30[data-kloden-premium] .premium-globe-header.laria-troll-host::after{content:none!important}
+/* Explicitly scope typography away from legacy country-card span rules. */
+#world-screen.active.globe-v30[data-kloden-premium] #globe-status .kloden-ticket .kloden-ticket-copy{display:grid!important;margin:0!important;padding:9px 12px!important;color:#332a20!important}
+#world-screen.active.globe-v30[data-kloden-premium] #globe-status .kloden-ticket .kloden-ticket-identity{display:flex!important;align-items:center;gap:8px;margin:0!important;padding:0!important}
+#world-screen.active.globe-v30[data-kloden-premium] #globe-status .kloden-ticket .kloden-ticket-flag{display:block!important;color:inherit!important;font:22px/1 system-ui!important;margin:0!important;padding:0!important}
+#world-screen.active.globe-v30[data-kloden-premium] #globe-status .kloden-ticket .kloden-ticket-meta{color:#514433!important;font:650 12px/1.3 system-ui!important;margin:0!important;padding:0!important}
+#world-screen.active.globe-v30[data-kloden-premium] #globe-status .kloden-ticket .kloden-ticket-action{
+ display:flex!important;align-items:center;justify-content:center;gap:7px;color:#fff3d7!important;
+ font:790 12px/1.2 system-ui!important;margin:0!important;padding:8px 10px!important;box-shadow:none!important;
+}
+#world-screen.active.globe-v30[data-kloden-premium] #globe-status .kloden-ticket .kloden-ticket-action>span{display:inline!important;color:inherit!important;font:inherit!important;margin:0!important;padding:0!important}
+#world-screen.active.globe-v30[data-kloden-premium] #globe-status .kloden-ticket .kloden-ticket-action>b{color:inherit!important}
+#world-screen.active.globe-v30[data-kloden-premium] #globe-canvas:focus-visible{outline:3px solid #fff1c6;outline-offset:1px;border-radius:50%}
+@media(orientation:landscape) and (max-height:520px){
+ #world-screen.active.globe-v30[data-kloden-premium] #globe-status .kloden-ticket .kloden-ticket-action{justify-content:space-between}
+}
+@media(max-width:350px) and (orientation:portrait){
+ #world-screen.active.globe-v30[data-kloden-premium] #globe-status .kloden-ticket .kloden-ticket-copy{padding-inline:8px!important}
+ #world-screen.active.globe-v30[data-kloden-premium] #globe-status .kloden-ticket .kloden-ticket-action{padding-inline:7px!important;gap:4px}
+}
+@media(orientation:portrait) and (min-width:370px) and (max-width:600px){
+ #world-screen.active.globe-v30[data-kloden-premium] #globe-status .kloden-ticket:has(.kloden-ticket-photo){
+  grid-template-columns:minmax(44px,17%) minmax(0,1fr) auto;
+ }
+ #world-screen.active.globe-v30[data-kloden-premium] #globe-status .kloden-ticket-photo{
+  display:block;height:100%;min-height:70px;grid-column:1;object-position:center;
+ }
+}
+@media(orientation:portrait) and (max-width:600px){
+ #world-screen.active.globe-v30[data-kloden-premium]:not(.atlas-perspective-on)[data-has-selected-land="true"]{
+  --kl-scene-bottom:calc(93px + var(--kl-footer));
+ }
+}

@@ -9,3 +9,10 @@ Scope approved 1 December 2026: after selecting a game the first screen must be 
 - Verified in Chromium through both ordinary in-app subject routes with the opt-in enabled: resume after a find, switch scene, back from game, both English routes. Browser viewports 320×568, 667×375, 820×1180 all had five tappable English signs (at least 44 CSS pixels high) and showed both games without vertical overflow. This is emulation, not physical iOS validation. The latest build still requires physical iPhone/iPad verification and exact release CI before production.
 
 - After six finds the selected troll appears inside the painting with localized congratulations. One action starts the next round, or the next picture after the last round. Spoken praise uses the local language and respects the sound preference; the visible message always works.
+
+## Publiseringskandidat 2. desember
+
+- Eier bekreftet den etterspurte testen i fysisk Safari på iPhone og iPad i samtalen 2. desember. Dette er eierens bekreftelse, ikke en separat enhetstest utført av utvikler.
+- Privat testversjon 5, kildecommit `4ca516935d9c470db16ff6f8360cd139c836977b`. Selve spillets JavaScript, kontrast-CSS og de tre motivene skal være byte-identiske med testversjonen. Publiseringskandidaten beholder produksjonsversjonen av Kloden og Trollbutikken.
+- Vanlig inngang bruker bildejakten uten testparameter. `bildejakt=classic` beholdes kun som eksplisitt vei tilbake; eksisterende lagringsnøkler endres ikke.
+- Motivbiblioteket med 30 motiver er en separat utvidelse og omfattes ikke av denne godkjenningen.

@@ -32,7 +32,7 @@ async function serve(){
    });
  });
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
- const base='http://127.0.0.1:'+server.address().port+'/?app=laria';
+ const base='http://127.0.0.1:'+server.address().port+'/?app=laria&kloden=classic';
  return {server,base,preview:base+'&discovery-globe-preview=1'};
 }
 async function openPage(browser,url,viewport,errors){

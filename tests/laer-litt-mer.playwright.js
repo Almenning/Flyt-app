@@ -1175,38 +1175,23 @@ async function finishSession(page){
     await page.locator('#laria-geography-world:visible').waitFor({timeout:16000});
     await page.locator('#laria-geography-world [data-gv="globe"]').click();
     await page.locator('#world-screen.active').waitFor();
-    await page.waitForFunction(()=>window.LARIA_ATLAS_PERSPECTIVE?.snapshot().active===true);
-    const box=await page.locator('#atlas-canvas').boundingBox();
+    await page.locator('[data-globe-mode="classic"][aria-pressed="true"]').waitFor();
+    const sphere=await page.locator('#globe-canvas').boundingBox();
     const worldBox=await page.locator('#world-screen.active').boundingBox();
     assert.ok(worldBox&&worldBox.width>=389&&worldBox.height>=843,'world scene should fill the mobile viewport');
-    assert.ok(box&&box.width>=340&&box.height>=180,'real interactive atlas must occupy the mobile viewport');
-    await page.locator('[data-globe-mode="classic"]').click();
-    const sphere=await page.locator('#globe-canvas').boundingBox();
     assert.ok(sphere&&sphere.width>=300&&Math.abs(sphere.width-sphere.height)<3,
-      'separate Kloden mode must preserve a large nonstretched globe');
+      'default Kloden must be large and round');
+    await page.locator('.kloden-destination[data-country="no"]').click();
+    await page.getByRole('button',{name:'Oppdag Norge',exact:true}).waitFor();
     await page.locator('[data-globe-mode="explore"]').click();
-    // The optional atlas actions are now tucked under Flere valg.
-    const atlasMore=page.locator('#world-screen.active .laria-atlas-more');
-    const randomCountry=atlasMore.locator('#random-country');
-    assert.equal(await randomCountry.isVisible(),false);
-    await atlasMore.locator('summary').click();
-    await randomCountry.click();
-    await page.locator('#globe-status .premium-country-learn').waitFor({state:'visible'});
-    assert.equal(await atlasMore.evaluate(details=>details.open),false);
-    assert.ok(await page.evaluate(()=>Boolean(countries[globeSelected])),'random country did not select a real country');
-
-    // Min verden must explain every progress symbol, and a selected country must show explicit status.
-    await page.locator('[data-globe-mode="mine"]').click();
-    assert.equal(await page.locator('#globe-legend').isVisible(),true);
-    const legendText=await page.locator('#globe-legend').innerText();
-    assert.match(legendText,/Fullført/);
-    assert.match(legendText,/Kan nå/);
-    assert.match(legendText,/Under arbeid/);
-    assert.match(legendText,/Sett/);
-    assert.match(legendText,/ikke startet/i);
-    await page.evaluate(()=>selectGlobeCountry('no'));
-    const statusText=(await page.locator('.globe-status-badge').innerText()).trim();
-    assert.ok(['★ Fullført','● Kan nå','◐ Under arbeid','• Sett','– Ikke startet'].includes(statusText),`unexpected globe status: ${statusText}`);
+    await page.waitForFunction(()=>window.LARIA_ATLAS_PERSPECTIVE?.snapshot().active===true);
+    const box=await page.locator('#atlas-canvas').boundingBox();
+    assert.ok(box&&box.width>=340&&box.height>=180,'real interactive atlas must occupy the mobile viewport');
+    await page.getByRole('button',{name:'Oppdag Norge',exact:true}).waitFor();
+    const myWorld=page.locator('[data-kloden-layer]');
+    await myWorld.click();
+    assert.equal(await myWorld.getAttribute('aria-pressed'),'true');
+    assert.ok(await page.evaluate(()=>Boolean(countries[globeSelected])),'map did not retain a real country');
 
     // Custom edge swipe back from the globe.
     await page.mouse.move(2,400);await page.mouse.down();await page.mouse.move(110,400,{steps:5});await page.mouse.up();
