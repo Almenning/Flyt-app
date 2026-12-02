@@ -69,7 +69,6 @@
     }
     if(s.phase==='register'){
       const lines=Object.entries(s.basket).map(([id,n])=>({n,price:catalog[id].price}));
-      if(s.scanned.length!==lines.length)return 'Sjekk hvor mange du har av hver vare, og hva én koster. Trykk på linja når du har sett på den.';
       if(step<2)return 'Finn prisen for én type vare om gangen. Legg så sammen det du fant.';
       if(step===2)return 'Regn '+lines.map(({n,price})=>Array(n).fill(price/100).join(' + ')).map(sum=>'('+sum+')').join(' + ')+'.';
       return 'Varegruppene koster '+lines.map(({n,price})=>money(n*price)).join(' + ')+'. Hva blir det til sammen?';
@@ -113,17 +112,16 @@
       if(action.type==='basket'){
         if(!orderMatches(customer(s).order,s.basket))
           return reply(Object.keys(s.basket).length?'Se over handlelappen en gang til. Du kan legge tilbake varer.':'Kurven er tom. Finn en vare på handlelappen og legg den i.');
-        return {...s,phase:'register',feedback:'Handlelappen stemmer!',hints:0};
+        return {...s,phase:'register',feedback:'',hints:0};
       }
     }
     if(s.phase==='register'){
-      if(action.type==='scan'&&p&&s.basket[p.id]&&!s.scanned.includes(p.id))return {...s,scanned:[...s.scanned,p.id],feedback:''};
       if(action.type==='pay'){
-        if(s.scanned.length!==Object.keys(s.basket).length)return reply('Noen varer er ikke telt i kassen ennå.');
         if(!within(action.kroner,0,999))return reply('Skriv hvor mange hele kroner kunden skal betale.');
         const entered=action.kroner*100,wanted=total(s.basket);
         if(entered!==wanted)return reply(entered<wanted?'Summen ble litt for lav. Har du tatt med alle varene?':'Summen ble litt for høy. Har du telt en vare mer enn én gang?');
-        return {...s,phase:'change',hints:0,feedback:''};
+        // Retain the recorded goods field for schema-1 saves; the child does not scan them.
+        return {...s,phase:'change',scanned:Object.keys(s.basket),hints:0,feedback:''};
       }
     }
     if(s.phase==='change'){

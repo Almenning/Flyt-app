@@ -8,7 +8,6 @@ function fill(s){
 }
 function register(s){
  s=step(s,'basket');assert.equal(s.phase,'register');
- for(const id of Object.keys(s.basket))s=step(s,'scan',{id});
  return step(s,'pay',{kroner:E.total(s.basket)/100});
 }
 function exactChange(s){
@@ -36,8 +35,8 @@ test('investor demo totals precisely 3500 øre and accepts alternative exact cha
 });
 test('the cashier must set the price independently and can correct mistakes without losing goods',()=>{
  let s=step(fill(step(E.fresh(),'start')),'basket');
- assert.match(step(s,'pay',{kroner:35}).feedback,/ikke telt/);
- for(const id of Object.keys(s.basket))s=step(s,'scan',{id});
+ assert.deepEqual(s.scanned,[]);
+ assert.equal(step(s,'scan',{id:'apple'}),s);
  for(const kroner of [undefined,'35',Infinity,3.5,'-35',1000]){
    assert.match(step(s,'pay',{kroner}).feedback,/hele kroner/);
  }
@@ -49,7 +48,14 @@ test('the cashier must set the price independently and can correct mistakes with
  }
  assert.match(E.hint(s,1),/Legg så sammen/);
  assert.doesNotMatch(E.hint(s,3),/35 kr/);
- assert.equal(step(s,'pay',{kroner:35}).phase,'change');
+ const cash=step(s,'pay',{kroner:35});
+ assert.equal(cash.phase,'change');
+ assert.deepEqual(cash.scanned,Object.keys(s.basket));
+ assert.deepEqual(E.normalize(cash).basket,s.basket);
+ // A legacy save with only some items scanned resumes the new checkout.
+ const legacy=E.normalize({...s,scanned:['apple']});
+ assert.equal(legacy.phase,'register');
+ assert.equal(step(legacy,'pay',{kroner:35}).phase,'change');
 });
 test('invalid quantity, stock, empty basket and invalid coin preserve play state',()=>{
  let s=step(E.fresh(),'start');assert.match(step(s,'basket').feedback,/tom/);

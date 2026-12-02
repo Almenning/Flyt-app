@@ -3,7 +3,9 @@
   'use strict';
   const E=window.LARIA_TROLLBUTIKKEN_ENGINE,screen=document.getElementById('trollbutikken-screen');
   if(!E||!screen)return;
-  const override=new URLSearchParams(location.search).get('lariaTrollbutikk');
+  const params=new URLSearchParams(location.search);
+  const override=params.get('lariaTrollbutikk');
+  const counterArt=params.get('trollbutikk')!=='standard';
   if(override==='0')return;
   // The first published content is authored for second grade. Use Tallvika's
   // current view grade; choosing another view never changes the child profile.
@@ -25,8 +27,11 @@
   function saveTrip(){try{localStorage.setItem(TRIP_KEY,JSON.stringify(trip));}catch(_){}}
   function loadWarehouse(){try{return E.normalizeWarehouse(JSON.parse(localStorage.getItem(WAREHOUSE_KEY)||'null'));}catch(_){return E.warehouseFresh();}}
   function saveWarehouse(){try{localStorage.setItem(WAREHOUSE_KEY,JSON.stringify(warehouse));}catch(_){}}
-  let state=load(),free=null,tripOpen=false,trip=loadTrip(),warehouseOpen=false,warehouse=loadWarehouse(),suppressClickUntil=0,drag=null,speech=null,priceDraft='';
+  let state=load(),free=null,tripOpen=false,trip=loadTrip(),warehouseOpen=false,warehouse=loadWarehouse(),suppressClickUntil=0,drag=null,speech=null,priceDraft='',awaitingTerm=false;
   const surface=document.createElement('div');
+  const room=document.createElement('div');
+  room.className='tb-room';
+  surface.append(room);
   const announcement=document.createElement('p');
   announcement.className='tb-sr';
   announcement.setAttribute('role','status');
@@ -46,49 +51,69 @@
   const phaseLabels={pick:'Plukk varer',register:'Tell i kassen',change:'Gi tilbake veksel',receipt:'Kvittering'};
   const tripLabels={pick:'På handletur',pay:'Betal for varene',done:'Handleturen er ferdig'};
   const activeBasket=()=>tripOpen?trip.basket:free||state.basket;
-  function shelf(){
+  function shelf(owner=false){
     const goods=products();
     const rows=[goods.slice(0,3),goods.slice(3)].map(row=>'<div class="tb-shelfRow">'+row.map(p=>{
       const left=(free||tripOpen?p.stock:state.inventory[p.id])-(activeBasket()[p.id]||0);
       return button('add','<span class="tb-goods"><span class="tb-merchPast">'+art(p.id)+'</span>'+art(p.id)+'</span>'+
-        '<span class="tb-priceTag"><b>'+p.label+'</b><small>'+(left?money(p.price):'Tom hylle')+'</small></span>',
+        '<span class="tb-priceTag"><b>'+p.label+'</b><small>'+(left?money(p.price)+(owner?'<span class="tb-unitFull"> per stykk</span><span class="tb-unitCompact">/stk.</span>':''):'Tom hylle')+'</small></span>',
         'data-tb-id="'+p.id+'" aria-label="'+p.label+', '+money(p.price)+' per stykk. '+(left?'Legg én i kurven.':'Tom hylle.')+'" '+(!left?'disabled':''),'tb-product');
     }).join('')+'</div>').join('');
     return '<section class="tb-wood tb-shelf" aria-label="Varehyller"><header class="tb-shelfHeader"><h2>Velg fra hylla</h2>'+
-      '<p><span class="tb-shelf-instruction-full">Trykk på en vare, eller dra den til kurven.</span><span class="tb-shelf-instruction-short">Trykk eller dra varen.</span></p></header><div class="tb-product-grid">'+rows+'</div></section>';
+      (owner?'':'<p><span class="tb-shelf-instruction-full">Trykk på en vare, eller dra den til kurven.</span><span class="tb-shelf-instruction-short">Trykk eller dra varen.</span></p>')+'</header><div class="tb-product-grid">'+rows+'</div></section>';
+  }
+  function basketVessel(current,shopBasket=true){
+    const contents=products().filter(p=>current[p.id]);
+    // Give each kind a visible spot before painting extra copies in the basket.
+    const visible=contents.map(p=>p.id).concat(contents.flatMap(p=>Array(Math.min(7,current[p.id]-1)).fill(p.id))).slice(0,8);
+    return '<div class="tb-basketVessel'+(shopBasket?' tb-ownerVessel':'')+'" aria-hidden="true"><img alt="" src="./'+
+      (shopBasket?(counterArt?'assets/trollbutikken/wicker-trade-basket-candidate.webp':'gangemagi-basket-premium.svg'):'gangemagi-basket-locked-illustration.svg')+'">'+
+      '<div class="tb-basketContents" data-tb-fill="'+visible.length+'">'+visible.map(id=>'<span data-tb-in-basket="'+id+'">'+art(id)+'</span>').join('')+'</div></div>';
+  }
+  function ownerCounterBasket(current,contents,units){
+    const quantity=units+' '+(units===1?'vare':'varer');
+    const summary=contents.map(p=>current[p.id]+' '+countLabel(p,current[p.id])).join(', ');
+    const correction=contents.map(p=>{
+      return button('remove',art(p.id)+'<span>'+p.label+'</span>',
+        'data-tb-id="'+p.id+'" aria-label="Ta ut én: '+p.label+'"','tb-returnProduct');
+    }).join('');
+    return '<section class="tb-basket tb-ownerCounterBasket" data-tb-drop="basket" aria-labelledby="tb-basket-heading">'+
+      '<h2 class="tb-sr" id="tb-basket-heading">Kurven din'+(summary?': '+summary:' er tom')+'</h2>'+
+      basketVessel(current)+'<span class="tb-basketCount" aria-hidden="true">'+quantity+'</span>'+
+      '<div class="tb-counterActions">'+
+      (contents.length?'<details class="tb-returnTag"><summary class="tb-button tb-secondary" aria-label="Ta en vare ut av kurven">'+
+      'Ta ut</summary><div class="tb-returnGoods" role="group" aria-label="Velg en vare å ta ut">'+correction+'</div></details>':'')+
+      button('basket','Gå til kassen ›','','tb-primary')+'</div></section>';
   }
   function basket(){
     const current=activeBasket(),units=E.units(current);
     const contents=products().filter(p=>current[p.id]);
+    if(!tripOpen&&!free)return ownerCounterBasket(current,contents,units);
     const items=contents.map(p=>{
       const n=current[p.id];
       return '<li class="tb-basketLine">'+art(p.id)+'<span class="tb-basketItemName">'+n+' '+countLabel(p,n)+'</span>'+
         button('remove','<span aria-hidden="true">−</span>',
           'data-tb-id="'+p.id+'" aria-label="Ta ut én: '+p.label+'"','tb-remove')+'</li>';
     }).join('');
-    // Give each kind a visible spot before painting extra copies in the basket.
-    const visibleGoods=contents.map(p=>p.id).concat(contents.flatMap(p=>Array(Math.min(7,current[p.id]-1)).fill(p.id))).slice(0,8);
-    return '<section class="tb-basket" data-tb-drop="basket" aria-labelledby="tb-basket-heading"><div class="tb-basketVessel" aria-hidden="true"><img alt="" src="./gangemagi-basket-locked-illustration.svg">'+
-      '<div class="tb-basketContents">'+visibleGoods.map(id=>'<span>'+art(id)+'</span>').join('')+'</div></div>'+
+    return '<section class="tb-basket" data-tb-drop="basket" aria-labelledby="tb-basket-heading">'+basketVessel(current,!tripOpen&&!free)+
       '<div class="tb-basketWork"><header class="tb-basketHead"><h2 id="tb-basket-heading">Kurven din</h2><span>'+units+' '+(units===1?'vare':'varer')+'</span></header>'+
       (items?'<ul class="tb-basketItems" role="list">'+items+'</ul>':'<p class="tb-basketEmpty">Ingen varer i kurven ennå.</p>')+
       '<footer class="tb-basketFooter">'+(free||tripOpen?'<p class="tb-sum">I kurven <strong>'+money(E.total(current))+'</strong></p>':'')+
       (!free?button(tripOpen?'trip-check':'basket','Gå til kassen ›','','tb-primary'):'')+'</footer></div></section>';
   }
   function order(c,id){
-    return '<section class="tb-paper tb-order"><div class="tb-orderTop">'+avatar(id,'customer')+
-      '<div class="tb-customerWords"><small>'+roles[id]+' · KUNDE '+(state.index+1)+' AV 3</small><h2>'+c.title+'</h2><p>'+c.hello+'</p></div></div>'+
-      '<div class="tb-orderSlip"><b class="tb-slipTitle">Handlelapp</b>'+
-      '<ul aria-label="Handlelapp">'+Object.entries(c.order).map(([key,n])=>{
-        const p=E.catalog[key];
-        return '<li>'+art(key)+'<span><b>'+n+'</b> '+(n===1?p.label.toLowerCase():p.plural)+'</span></li>';
-      }).join('')+'</ul></div></section>';
+    const lines=Object.entries(c.order).map(([key,n])=>'<li>'+art(key)+'<span>'+n+' '+countLabel(E.catalog[key],n)+'</span></li>').join('');
+    return '<section class="tb-paper tb-order tb-physicalOrder" aria-label="Bestilling fra '+roles[id]+'">'+avatar(id,'customer')+
+      '<div class="tb-orderSlip"><h2>'+c.title+'</h2><ul aria-label="Handlelapp">'+lines+'</ul>'+
+      (localVoice()?button('listen-order','<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>','aria-label="Hør bestillingen fra '+roles[id]+'"','tb-secondary tb-readOrder'):'')+
+      '</div></section>';
   }
   function counterHelp(id){
     return '<aside class="tb-counterHelp" aria-label="Hjelp fra '+roles[id]+'">'+avatar(id,'helper')+
       '<p id="tb-helper-copy">'+esc(state.feedback||helperCopy(id))+'</p>'+
       button('hint','Hint','aria-label="Få et hint fra '+roles[id]+'" aria-describedby="tb-helper-copy"','tb-secondary')+
-      (localVoice()?button('listen','Les opp','aria-describedby="tb-helper-copy"','tb-secondary'):'')+'</aside>';
+      (localVoice()?button('listen','Les opp','aria-describedby="tb-helper-copy"','tb-secondary'):'')+
+      '<button type="button" class="tb-button tb-secondary tb-noteTrigger" data-tb-scratch-id="'+state.day+':'+state.index+'" aria-haspopup="dialog" aria-controls="tb-scratch">Kladdelapp</button></aside>';
   }
   // Redrawn as a cabinet shell: no painted keys behind the real DOM keys.
   function brassCrown(){
@@ -104,22 +129,27 @@
       '<path d="M88 60l6-5 6 5-6 5zM212 60l-6-5-6 5 6 5z" fill="#d49a52"/>'+
       '<circle cx="26" cy="67" r="2.5" fill="#f1b966"/><circle cx="274" cy="67" r="2.5" fill="#f1b966"/></svg>';
   }
+  // Addition is the child's tool, not a lookup of the order total.
+  const validDraft=value=>/^(?:[0-9]{1,3}\+){0,9}[0-9]{0,3}$/.test(value);
+  const enteredTotal=()=>priceDraft?priceDraft.split('+').reduce((total,part)=>total+Number(part),0):undefined;
+  const priceDisplay=()=>priceDraft?enteredTotal()+' kr':'? kr';
+  const priceExpression=()=>priceDraft.includes('+')?priceDraft.replaceAll('+',' + ').trim():'';
   function cashier(c,id,chosen,isChange){
     const title=phaseLabels[state.phase];
     const changeMessage=state.feedback||'';
-    const speech=isChange?(/for mye/i.test(changeMessage)?'Oi, det ble litt for mange mynter.':/for lite/i.test(changeMessage)?'Jeg tror det mangler litt.':'Her er '+money(c.tender)+'. Har du veksel?'):'Hva blir det til sammen?';
-    const lines=Object.entries(state.basket).map(([key,n])=>{
-      const p=E.catalog[key],done=state.scanned.includes(key);
-      return button('scan','<span>'+art(key)+'<b>'+n+' '+countLabel(p,n)+'</b></span><span>'+money(p.price)+' per stk.</span><strong aria-hidden="true">'+(done?'✓':'')+'</strong>',
-        'data-tb-id="'+key+'" aria-pressed="'+done+'" aria-label="'+(done?'Sjekket: ':'Sjekk: ')+n+' '+countLabel(p,n)+' til '+money(p.price)+' stykket"','tb-scan');
-    }).join('');
-    const display=priceDraft?priceDraft+' kr':'— kr';
+    const speech=isChange?(/for mye/i.test(changeMessage)?'Oi, det ble litt for mange mynter.':/for lite/i.test(changeMessage)?'Jeg tror det mangler litt.':'Her er '+money(c.tender)+'. Har du veksel?'):'Hva koster det?';
+    const labels=products().filter(p=>state.basket[p.id]).map(p=>
+      '<li>'+art(p.id)+'<span><b>'+state.basket[p.id]+' '+countLabel(p,state.basket[p.id])+'</b><small>'+money(p.price)+' per stykk</small></span></li>').join('');
+    const display=priceDisplay();
+    const plusKey=button('keypad','<span class="tb-keycap" aria-hidden="true">+</span>',
+      'data-tb-key="plus" aria-label="Legg sammen med pluss"','tb-key tb-pricePlus');
     const keypad=['1','2','3','4','5','6','7','8','9','del','0'].map(key=>
-      button('keypad','<span class="tb-keycap" aria-hidden="true">'+(key==='del'?'⌫':key)+'</span>','data-tb-key="'+key+'" aria-label="'+(key==='del'?'Slett siste siffer':'Tast '+key)+'"','tb-key')).join('');
-    const register='<div class="tb-counterRegister"><div class="tb-counterSlip"><h2>På handlelappen</h2><div class="tb-lineItems">'+lines+'</div></div>'+
+      button('keypad','<span class="tb-keycap" aria-hidden="true">'+(key==='del'?'⌫':key)+'</span>','data-tb-key="'+key+'" aria-label="'+(key==='del'?'Slett siste tegn':'Tast '+key)+'"','tb-key')).join('');
+    const register='<div class="tb-counterRegister"><div class="tb-checkoutBasket">'+basketVessel(state.basket)+'<ul aria-label="Varer og stykkpriser">'+labels+'</ul></div>'+
       '<form class="tb-cashMachine" data-tb-price-form><div class="tb-brassHead">'+brassCrown()+
-      '<div class="tb-brassDisplay"><p data-tb-price-display aria-hidden="true">'+display+'</p>'+
-      '<label class="tb-sr" for="tb-price">Varene koster, hele kroner</label><input class="tb-machineValue" id="tb-price" name="price" type="text" inputmode="none" pattern="[0-9]*" maxlength="3" autocomplete="off" value="'+priceDraft+'"></div></div>'+
+      plusKey+'<div class="tb-brassDisplay">'+'<small data-tb-price-expression aria-hidden="true"'+(priceExpression()?'':' hidden')+'>'+priceExpression()+'</small>'+
+      '<p data-tb-price-display aria-hidden="true">'+display+'</p>'+
+      '<label class="tb-sr" for="tb-price">Varene koster, hele kroner</label><input class="tb-machineValue" id="tb-price" name="price" type="text" inputmode="none" maxlength="39" autocomplete="off" value="'+priceDraft+'"></div></div>'+
       '<div class="tb-machineKeys" role="group" aria-label="Taster på kassaapparatet">'+keypad+'<button type="submit" data-tb-price-confirm aria-label="Ta betalt" class="tb-button tb-key tb-machineEnter"><span class="tb-keycap" aria-hidden="true">OK</span></button></div>'+
       '<div class="tb-machineDrawer" aria-hidden="true"><i></i><span></span><i></i></div><div class="tb-machineCrank" aria-hidden="true"><i></i></div></form></div>';
     const changeView='<div class="tb-counterChange"><div class="tb-counterTender"><div class="tb-counterTotal"><span>Varene koster</span><strong>'+money(E.total(state.basket))+'</strong></div>'+
@@ -153,9 +183,9 @@
   }
   function counterReceipt(c,id){
     return '<section class="tb-counterWorld tb-counterDone"><div class="tb-counterCustomer">'+avatar(id,'customer')+
-      '<div class="tb-counterBubble"><small>'+roles[id]+' · '+(state.index+1)+' av 3</small><p>Takk! Da tar jeg med posen.</p></div></div>'+
+      '<div class="tb-counterBubble"><small>'+roles[id]+' · '+(state.index+1)+' av 3</small><p>Takk! Da tar jeg med kurven.</p></div></div>'+
       '<div class="tb-counterBench"><h1 tabindex="-1" data-tb-focus>Kvittering</h1><div class="tb-receiptScene">'+receipt(c,id)+
-      '<div class="tb-packedBag" aria-hidden="true"><span>❧</span></div></div></div></section>';
+      basketVessel(state.basket)+'</div></div></section>';
   }
   function tripList(t){
     const price=E.total(trip.basket),left=t.budget-price;
@@ -240,8 +270,8 @@
     }
     if(free)return 'Prøv å legge til eller ta ut en vare. Hvordan endrer prisen seg? Det finnes ingen fasit her.';
     if(state.feedback)return state.feedback;
-    if(state.phase==='pick')return state.index===0?'Se på handlelappen. Legg én ting om gangen i kurven.':'Her kommer neste bestilling. Jeg passer kassa mens du plukker.';
-    if(state.phase==='register')return 'Hva koster alle varene sammen? Skriv summen på kassa. Jeg kan hjelpe hvis du står fast.';
+    if(state.phase==='pick')return E.orderMatches(E.customer(state).order,state.basket)?'Kurven er klar!':'Trykk på en vare for å legge den i kurven.';
+    if(state.phase==='register')return 'Slå inn summen på kassa.';
     if(state.phase==='change')return 'Vi kan telle fra prisen opp til det kunden ga.';
     if(state.phase==='receipt')return 'Fint samarbeid! Kvitteringen viser hvordan pengene henger sammen.';
     return 'Bli med bak disken. Vi har plass til tre kunder i dag!';
@@ -277,13 +307,21 @@
       button('trip','Handletur','aria-label="Sett butikkdagen på pause og gå på handletur"','tb-secondary')+
       button('warehouse','Lager','aria-label="Sett butikkdagen på pause og hjelp på lageret"','tb-secondary')+'</div></div>'+
       '<div class="tb-counter"><div class="tb-left">'+order(c,id)+helper(chosen)+'</div><div class="tb-mainPlay">'+
-      (state.phase==='pick'?shelf()+basket():receipt(c,id))+'</div></div>';
+      (state.phase==='pick'?shelf(true)+basket():receipt(c,id))+'</div></div>';
     const roomShelf=(!atCash&&(mode==='entry'||mode==='owner'&&stagePhase!=='pick'))?
       '<div class="tb-merchBackdrop" aria-hidden="true"><div>'+['apple','bread','honey','carrot','milk'].map(id=>'<span>'+art(id)+'</span>').join('')+'</div></div>':'';
-    surface.innerHTML='<div class="tb-room" data-tb-mode="'+mode+'" data-tb-phase="'+stagePhase+'">'+roomShelf+'<header class="tb-top">'+(free||tripOpen||warehouseOpen?button('resume','‹ Butikkdagen','id="trollbutikken-back" aria-label="Tilbake til butikkdagen"','tb-back'):
+    room.dataset.tbArt=counterArt?'story':'standard';
+    room.dataset.tbMode=mode;
+    room.dataset.tbPhase=stagePhase;
+    room.dataset.tbFeedback=state.feedback?'1':'0';
+    room.innerHTML=roomShelf+'<header class="tb-top">'+(free||tripOpen||warehouseOpen?button('resume','‹ Butikkdagen','id="trollbutikken-back" aria-label="Tilbake til butikkdagen"','tb-back'):
       button('back','‹ Tallvika','id="trollbutikken-back" aria-label="Tilbake til Tallvika"','tb-back'))+
-      '<div class="tb-brand">Trollbutikken<small>LANDHANDELEN I TALLVIKA</small></div><span class="tb-marker">LEKEPENGER</span></header>'+core+'</div>';
+      '<div class="tb-brand">Trollbutikken<small>LANDHANDELEN I TALLVIKA</small></div><span class="tb-marker">LEKEPENGER</span></header>'+core;
     if(restore){
+      if(mode==='owner'&&stagePhase==='pick'&&restore.action==='remove'){
+        screen.querySelector('.tb-returnTag summary, .tb-counterActions [data-tb-action="basket"]')?.focus({preventScroll:true});
+        return;
+      }
       const controls=[...screen.querySelectorAll('button[data-tb-action]')];
       const group=restore.action==='uncoin'&&restore.coin;
       const current=controls.find(btn=>btn.dataset.tbAction===restore.action&&btn.dataset.tbId===restore.id&&
@@ -304,15 +342,18 @@
     if(window.LARIA_TALLVIKA_BRIDGE?.state?.()?.preferences?.sound===false||!window.SpeechSynthesisUtterance)return null;
     return window.speechSynthesis?.getVoices()?.find(v=>v.localService&&/^(nb|nn|no)(-|_|$)/i.test(v.lang))||null;
   }
-  function listen(){
+  function listen(orderOnly=false){
     const voice=localVoice(),synth=window.speechSynthesis;
     if(!voice||!synth)return;
     stopTalk();
-    const utterance=new SpeechSynthesisUtterance(helperCopy(companion()));
+    const order=E.customer(state).order;
+    const words=Object.entries(order).map(([key,n])=>n+' '+countLabel(E.catalog[key],n));
+    const phrase=words.length>1?words.slice(0,-1).join(', ')+' og '+words.at(-1):words[0];
+    const utterance=new SpeechSynthesisUtterance(orderOnly?'Jeg vil gjerne ha '+phrase+'.':helperCopy(companion()));
     utterance.voice=voice;utterance.lang=voice.lang;utterance.rate=.93;
     utterance.onend=utterance.onerror=()=>{if(speech===utterance)speech=null;};
     speech=utterance;
-    try{synth.speak(utterance);mood('think');}catch(_){speech=null;}
+    try{synth.speak(utterance);mood('think',orderOnly?'customer':'helper');}catch(_){speech=null;}
   }
   function restoreButton(action,keyboard){
     return keyboard?{action:action.type,id:action.id,coin:action.coin&&String(action.coin),
@@ -327,7 +368,20 @@
       if(before!==warehouse.phase){screen.scrollTop=0;focusScene();}else screen.scrollTop=scroll;
       announcement.textContent=warehouse.feedback||
         (warehouse.phase==='done'?'Leveransen er på plass.':E.warehouseRemaining(warehouse)+' varer igjen i kassa.');
-      if(action.type==='hint')mood('hint');
+      if(counterArt&&before==='register'&&state.phase==='change'){
+      mood('celebrate','customer');
+      if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+        const note=screen.querySelector('.tb-counterTender .tb-banknote');
+        const customer=screen.querySelector('.tb-counterCustomer .tb-actor');
+        if(note&&customer&&note.animate){
+          const a=customer.getBoundingClientRect(), b=note.getBoundingClientRect();
+          note.animate([
+            {translate:(a.right-b.x-12)+'px '+(a.y+a.height*.47-b.y)+'px',rotate:'-6deg',scale:'.6',opacity:0},
+            {translate:'0 0',rotate:'0deg',scale:'1',opacity:1}
+          ],{duration:420,easing:'cubic-bezier(.25,.7,.22,1)'});
+        }
+      }
+    } else if(action.type==='hint')mood('hint');
       else if(warehouse.phase==='done'&&before!=='done'){mood('celebrate');mood('wave','supplier');}
       else if(warehouse.feedback)mood('support');
       return;
@@ -342,7 +396,20 @@
       announcement.textContent=trip.feedback||(p?
         (trip.basket[p.id]||0)+' '+countLabel(p,trip.basket[p.id]||0)+' i kurven. Pris '+money(E.total(trip.basket))+'.':
         ['coin','uncoin'].includes(action.type)?money(E.paidTotal(trip))+' lagt fram.':tripLabels[trip.phase]);
-      if(action.type==='hint')mood('hint');
+      if(counterArt&&before==='register'&&state.phase==='change'){
+      mood('celebrate','customer');
+      if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+        const note=screen.querySelector('.tb-counterTender .tb-banknote');
+        const customer=screen.querySelector('.tb-counterCustomer .tb-actor');
+        if(note&&customer&&note.animate){
+          const a=customer.getBoundingClientRect(), b=note.getBoundingClientRect();
+          note.animate([
+            {translate:(a.right-b.x-12)+'px '+(a.y+a.height*.47-b.y)+'px',rotate:'-6deg',scale:'.6',opacity:0},
+            {translate:'0 0',rotate:'0deg',scale:'1',opacity:1}
+          ],{duration:420,easing:'cubic-bezier(.25,.7,.22,1)'});
+        }
+      }
+    } else if(action.type==='hint')mood('hint');
       else if(trip.phase==='done'&&before!=='done'){mood('celebrate');mood('wave','seller');}
       else if(trip.phase==='pay'&&before!=='pay')mood('wave','seller');
       else if(trip.feedback&&before===trip.phase)mood('support');
@@ -361,39 +428,82 @@
     }
     const before=state.phase,next=E.apply(state,action);
     if(next===state)return;
+    const productAdded=before==='pick'&&action.type==='add'&&next.basket!==state.basket;
+    const source=productAdded&&!keyboard&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches?
+      screen.querySelector('[data-tb-action="add"][data-tb-id="'+action.id+'"] .tb-goods>img')?.getBoundingClientRect():null;
     state=next;save();stopTalk();
-    if(before!==state.phase)priceDraft='';
+    if(before!==state.phase){priceDraft='';awaitingTerm=false;}
     const oldScroll=screen.scrollTop;
     render(before===state.phase?restoreButton(action,keyboard):null);
     if(before!==state.phase){screen.scrollTop=0;focusScene();}
     else screen.scrollTop=oldScroll;
+    if(source)moveIntoBasket(action.id,source);
     const p=E.catalog[action.id];
     announcement.textContent=state.feedback||
       (p&&['add','remove'].includes(action.type)?(state.basket[p.id]||0)+' '+countLabel(p,state.basket[p.id]||0)+' i kurven.':
       ['coin','uncoin'].includes(action.type)?state.change.length+' mynter på disken.':
       before!==state.phase?phaseLabels[state.phase]||'Butikkdagen er ferdig.':'');
 
-    if(action.type==='hint')mood('hint');
+    if(counterArt&&before==='register'&&state.phase==='change'){
+      mood('celebrate','customer');
+      if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+        const note=screen.querySelector('.tb-counterTender .tb-banknote');
+        const customer=screen.querySelector('.tb-counterCustomer .tb-actor');
+        if(note&&customer&&note.animate){
+          const a=customer.getBoundingClientRect(), b=note.getBoundingClientRect();
+          note.animate([
+            {translate:(a.right-b.x-12)+'px '+(a.y+a.height*.47-b.y)+'px',rotate:'-6deg',scale:'.6',opacity:0},
+            {translate:'0 0',rotate:'0deg',scale:'1',opacity:1}
+          ],{duration:420,easing:'cubic-bezier(.25,.7,.22,1)'});
+        }
+      }
+    } else if(action.type==='hint')mood('hint');
     else if(state.phase==='receipt'&&before!=='receipt'){mood('celebrate');mood('wave','customer');}
     else if(state.phase==='pick'&&before!=='pick')mood('wave','customer');
     else if(state.feedback){mood('support');if(action.type==='settle'&&state.phase==='change')mood('support','customer');}
   }
   screen.addEventListener('input',ev=>{
     if(ev.target.id!=='tb-price')return;
-    if(/^[0-9]{0,3}$/.test(ev.target.value))priceDraft=ev.target.value;
+    if(validDraft(ev.target.value))priceDraft=ev.target.value;
     else ev.target.value=priceDraft;
+    if(awaitingTerm&&!priceDraft.endsWith('+')){
+      awaitingTerm=false;
+      const help=screen.querySelector('#tb-helper-copy');
+      if(help){help.textContent=helperCopy(companion());room.dataset.tbFeedback=state.feedback?'1':'0';}
+    }
     const display=screen.querySelector('[data-tb-price-display]');
-    if(display)display.textContent=priceDraft?priceDraft+' kr':'— kr';
+    const expression=screen.querySelector('[data-tb-price-expression]');
+    if(display)display.textContent=priceDisplay();
+    if(expression){
+      expression.textContent=priceExpression();
+      expression.hidden=!priceExpression();
+    }
   });
   screen.addEventListener('submit',ev=>{
     if(!ev.target.matches('[data-tb-price-form]'))return;
     ev.preventDefault();
     const stayAt=screen.scrollTop;
-    perform({type:'pay',kroner:priceDraft?Number(priceDraft):undefined},false);
+    if(priceDraft.endsWith('+')){
+      awaitingTerm=true;
+      announcement.textContent='Tast et tall etter pluss, eller slett plusstegnet.';
+      const help=screen.querySelector('#tb-helper-copy');
+      if(help){help.textContent=announcement.textContent;room.dataset.tbFeedback='1';}
+      return;
+    }
+    perform({type:'pay',kroner:enteredTotal()},false);
     if(state.phase==='register'){
       screen.querySelector('[data-tb-price-confirm]')?.focus({preventScroll:true});
       screen.scrollTop=stayAt;
     }
+  });
+  screen.addEventListener('keydown',ev=>{
+    if(ev.key!=='Escape')return;
+    const returns=ev.target.closest?.('.tb-returnTag[open]');
+    if(!returns)return;
+    ev.stopPropagation();
+    ev.preventDefault();
+    returns.open=false;
+    returns.querySelector('summary')?.focus({preventScroll:true});
   });
   screen.addEventListener('click',ev=>{
     const b=ev.target.closest('button[data-tb-action]');if(!b)return;
@@ -401,15 +511,17 @@
     if(['add','coin','uncoin'].includes(tbAction)&&Date.now()<suppressClickUntil&&ev.detail!==0)return;
     if(tbAction==='keypad'){
       const key=b.dataset.tbKey,input=screen.querySelector('#tb-price');
-      if(state.phase!=='register'||!input||!/^([0-9]|del)$/.test(key))return;
-      input.value=key==='del'?priceDraft.slice(0,-1):(priceDraft+key).slice(0,3);
+      if(state.phase!=='register'||!input||!/^([0-9]|del|plus)$/.test(key))return;
+      let next=key==='del'?priceDraft.slice(0,-1):priceDraft+(key==='plus'?'+':key);
+      if(!validDraft(next))next=priceDraft;
+      input.value=next;
       input.dispatchEvent(new Event('input',{bubbles:true}));
       if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
         const cap=b.querySelector('.tb-keycap');
         cap?.animate?.([{transform:'translateY(3px)'},{transform:'translateY(0)'}],
           {duration:130,easing:'cubic-bezier(.18,.7,.24,1)'});
       }
-      announcement.textContent=priceDraft?priceDraft+' kroner på kassa.':'Kassa er tom.';
+      announcement.textContent=priceDraft.endsWith('+')?'Tast neste tall.':priceDraft?enteredTotal()+' kroner på kassa.':'Kassa er tom.';
       return;
     }
     if(tbAction==='back'){back();return;}
@@ -419,9 +531,20 @@
       if(tripOpen||warehouseOpen)mood('wave');
       return;
     }
-    if(tbAction==='listen'){listen();return;}
+    if(tbAction==='listen'||tbAction==='listen-order'){listen(tbAction==='listen-order');return;}
     perform({type:tbAction,id:tbId,coin:tbCoin?Number(tbCoin):undefined,index:tbIndex!==undefined?Number(tbIndex):undefined},ev.detail===0);
   });
+  function moveIntoBasket(id,from){
+    const target=[...screen.querySelectorAll('[data-tb-in-basket="'+id+'"] img')].at(-1);
+    if(!target?.animate)return;
+    const to=target.getBoundingClientRect();
+    if(!to.width||!to.height)return;
+    target.animate([
+      {transform:'translate('+(from.left+(from.width-to.width)/2-to.left)+'px,'+(from.top+(from.height-to.height)/2-to.top)+'px) scale(1.5)'},
+      {transform:'translate(0,-4px) scale(.98)',offset:.86},
+      {transform:'none'}
+    ],{duration:290,easing:'cubic-bezier(.2,.6,.3,1)'});
+  }
   function cancelDrag(){
     drag?.ghost?.remove();drag=null;
     screen.querySelector('.tb-over')?.classList.remove('tb-over');
@@ -467,7 +590,7 @@
   new MutationObserver(()=>{if(!screen.classList.contains('active')){stopTalk();cancelDrag();}}).observe(screen,{attributes:true,attributeFilter:['class']});
   window.LARIA_TROLLBUTIKKEN=Object.freeze({get enabled(){return available();},open(){
     if(!available())return false;
-    state=load();priceDraft='';free=null;trip=loadTrip();tripOpen=false;warehouse=loadWarehouse();warehouseOpen=false;
+    state=load();priceDraft='';awaitingTerm=false;free=null;trip=loadTrip();tripOpen=false;warehouse=loadWarehouse();warehouseOpen=false;
     window.showScreen('trollbutikken');render();screen.scrollTop=0;focusScene();
     mood('wave');
     return true;
