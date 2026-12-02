@@ -10,6 +10,8 @@ on:
       - 'tests/laria-discovery-globe-phase1.playwright.js'
       - 'tests/laria-discovery-globe-phase1-static.js'
       - 'tests/laria-discovery-diagnostics.cjs'
+      - 'tests/laria-globe-touch.playwright.js'
+      - 'laer-litt-mer/laria-kloden-premium-candidate.css'
   pull_request:
     branches: [main, feat/laria-discovery-landscapes-v2-20261017]
     paths:
@@ -19,6 +21,8 @@ on:
       - 'tests/laria-discovery-globe-phase1.playwright.js'
       - 'tests/laria-discovery-globe-phase1-static.js'
       - 'tests/laria-discovery-diagnostics.cjs'
+      - 'tests/laria-globe-touch.playwright.js'
+      - 'laer-litt-mer/laria-kloden-premium-candidate.css'
 
 permissions:
   contents: read
@@ -49,6 +53,8 @@ jobs:
           node --check tests/laria-discovery-globe-phase1.playwright.js
           node --check tests/laria-discovery-diagnostics.cjs
           node tests/laria-discovery-globe-phase1-static.js
+      - name: Test published globe touch and zoom paths
+        run: node tests/laria-globe-touch.playwright.js
       - name: Capture exact-head iPhone and iPad evidence
         env:
           DISCOVERY_GLOBE_SCREENSHOTS: /tmp/laria-discovery-globe-phase1
