@@ -1,5 +1,7 @@
 (()=>{'use strict';
-const screen=document.getElementById('world-screen');if(!screen)return;screen.classList.add('globe-v30');
+const screen=document.getElementById('world-screen');
+const expedition=window.LARIA_KLODEN_PREVIEW===true;
+if(expedition)screen?.setAttribute('data-kloden-premium','true');if(!screen)return;screen.classList.add('globe-v30');
 const ART=window.LariaGlobeArtV24;if(!ART)return;
 const {clamp,TERRAIN,FEATURES,draw}=ART;
 
@@ -104,6 +106,68 @@ function selectedProfileFox(){
   return './assets/gangemagi-troll/storesoster.webp';
 }
 
+const DISCOVERY_STOPS=[
+  {id:'no',title:'Norske fjorder',image:'./assets/nordlysleiren/nordlysleiren-bluehour-landscape-v1.webp'},
+  {id:'eg',title:'Livet langs Nilen',image:'./assets/country-stories/egypt-nile-story-candidate.webp'},
+  {id:'td',title:'Steinbuene i Ennedi',image:'./assets/country-stories/chad-ennedi-story-candidate.webp'}
+];
+function renderDiscoveryDock(){
+  if(!expedition||globeSelected)return;
+  const box=document.getElementById('globe-status');
+  if(!box||box.querySelector('.kloden-dock'))return;
+  box.classList.remove('premium-country-selected','kloden-ticket-shell');
+  box.style.cursor='';
+  box.onclick=null;
+  const dock=document.createElement('section');
+  dock.className='kloden-dock';dock.setAttribute('aria-label','Forslag til oppdagelser');
+  const heading=document.createElement('h2');
+  heading.textContent='Hvor skal vi dra?';
+  const list=document.createElement('div');
+  list.className='kloden-destinations';
+  for(const stop of DISCOVERY_STOPS){
+    const country=countries[stop.id];if(!country)continue;
+    const button=document.createElement('button');button.type='button';button.className='kloden-destination';
+    button.dataset.country=stop.id;button.setAttribute('aria-label',country.name+': '+stop.title);
+    const image=document.createElement('img');image.src=stop.image;image.alt='';image.decoding='async';
+    const copy=document.createElement('span'),name=document.createElement('strong'),title=document.createElement('small');
+    name.textContent=country.name;title.textContent=stop.title;
+    copy.append(name,title);button.append(image,copy);
+    button.onclick=event=>{
+      event.stopPropagation();
+      focusCountry(stop.id);
+      box.querySelector('.kloden-ticket')?.focus({preventScroll:true});
+    };
+    list.append(button);
+  }
+  dock.append(heading,list);box.replaceChildren(dock);
+}
+function mountAtlasTicket(box,c,st,capital){
+  const wasFocused=box.contains(document.activeElement);
+  const stop=DISCOVERY_STOPS.find(x=>x.id===c.id);
+  const ticket=document.createElement('button');
+  ticket.className='kloden-ticket';ticket.type='button';
+  ticket.setAttribute('aria-label','Oppdag '+c.name);
+  const copy=document.createElement('span');copy.className='kloden-ticket-copy';
+  const identity=document.createElement('span');identity.className='kloden-ticket-identity';
+  const flag=document.createElement('span');flag.className='kloden-ticket-flag';flag.setAttribute('aria-hidden','true');flag.textContent=c.flag;
+  const title=document.createElement('strong');title.textContent=c.name;
+  identity.append(flag,title);
+  const meta=document.createElement('span');meta.className='kloden-ticket-meta';
+  meta.textContent=[c.continent,capital==='–'?null:capital,st.key==='new'?null:st.label].filter(Boolean).join(' · ');
+  copy.append(identity,meta);
+  const action=document.createElement('span');action.className='kloden-ticket-action';action.setAttribute('aria-hidden','true');
+  action.innerHTML=bookSvg+'<span>Oppdag landet</span><b>›</b>';
+  if(stop){
+    const photo=document.createElement('img');photo.className='kloden-ticket-photo';photo.src=stop.image;photo.alt='';photo.decoding='async';
+    ticket.append(photo);
+  }
+  ticket.append(copy,action);
+  ticket.onclick=()=>openDetail(c.id,'world');
+  box.style.cursor='';box.onclick=null;
+  box.classList.add('premium-country-selected','kloden-ticket-shell');
+  box.replaceChildren(ticket);
+  if(wasFocused)ticket.focus({preventScroll:true});
+}
 function ensurePremiumShell(){
   let header=screen.querySelector('.premium-globe-header');
   if(!header){
@@ -149,28 +213,49 @@ function ensurePremiumShell(){
     }
     const explore=bar.querySelector('[data-globe-mode="explore"]');
     const mine=bar.querySelector('[data-globe-mode="mine"]');
-    if(explore)explore.innerHTML='<span class="pg-mode-icon">'+compassSvg+'</span>Utforsk';
+    if(explore)explore.innerHTML='<span class="pg-mode-icon">'+compassSvg+'</span>'+(expedition?'Kart':'Utforsk');
     if(mine)mine.innerHTML='<span class="pg-mode-icon">'+globeSvg+'</span>Min verden';
     classic.innerHTML='<span class="pg-mode-icon" aria-hidden="true">◎</span>Kloden';
+    if(expedition){
+      classic.setAttribute('aria-label','Kloden');bar.prepend(classic);
+      if(mine&&!mine.dataset.klodenLayer){
+        mine.removeAttribute('data-globe-mode');mine.dataset.klodenLayer='true';
+        mine.setAttribute('aria-pressed','false');
+        mine.onclick=()=>{window.LARIA_GLOBE_MY_LAYER=!window.LARIA_GLOBE_MY_LAYER;syncPremiumChrome(globeMode);window.LARIA_ATLAS_PERSPECTIVE?.redraw?.();drawGlobe()};
+        const reset=document.getElementById('reset-globe');
+        if(reset){reset.textContent='Oversikt';reset.setAttribute('aria-label','Tilbake til oversikt');bar.after(reset)}
+
+      }
+    }
   }
 
   const back=document.getElementById('world-back');
   // The actual route is selected by showScreen/openGlobe, not hardcoded here.
-  if(back){back.textContent='←';if(!back.hasAttribute('aria-label'))back.setAttribute('aria-label','Tilbake til Geografi')}
+  if(back){back.textContent=expedition?'':'←';if(!back.hasAttribute('aria-label'))back.setAttribute('aria-label','Tilbake til Geografi')}
 }
 
 function syncPremiumChrome(mode){
   const next=mode==='classic'?'classic':(mode==='mine'?'mine':'explore');
   screen.dataset.premiumGlobeMode=next;
   screen.dataset.globeVersion='30';
-  document.querySelectorAll('#globe-mode [data-globe-mode]').forEach(b=>b.classList.toggle('active',b.dataset.globeMode===next));
-  document.getElementById('globe-legend')?.classList.toggle('show',next==='mine');
+  document.querySelectorAll('#globe-mode [data-globe-mode]').forEach(b=>{
+    const active=b.dataset.globeMode===next;b.classList.toggle('active',active);
+    if(expedition)b.setAttribute('aria-pressed',String(active));
+  });
+  document.getElementById('globe-legend')?.classList.toggle('show',next==='mine'||(expedition&&!!window.LARIA_GLOBE_MY_LAYER));
+  if(expedition){
+    const layer=screen.querySelector('[data-kloden-layer]');
+    layer?.classList.toggle('active',!!window.LARIA_GLOBE_MY_LAYER);
+    layer?.setAttribute('aria-pressed',String(!!window.LARIA_GLOBE_MY_LAYER));
+    screen.dataset.hasSelectedLand=globeSelected?'true':'false';
+    if(!globeSelected)renderDiscoveryDock();
+  }
 
   const sub=screen.querySelector('[data-premium-globe-subtitle]');
   if(sub)sub.textContent=next==='mine'
     ?'Min verden – se landene du har oppdaget og lært om!'
     :next==='classic'
-      ?'Den klassiske snurrbare kloden – dra, zoom og finn land.'
+      ?expedition?'Snurr verden og velg et land.':'Den klassiske snurrbare kloden – dra, zoom og finn land.'
       :'Utforsk land, folk, dyr og spennende steder fra hele verden!';
 
   const canvas=document.getElementById('globe-canvas');
@@ -188,6 +273,7 @@ function enhanceSelectedCountryV24(id){
   const st=typeof globeStatusInfo==='function'?globeStatusInfo(id):{key:'new',symbol:'–',label:'Ikke startet'};
   const capital=c.capitalDisplay||c.capital||'–';
 
+  if(expedition){mountAtlasTicket(box,c,st,capital);return}
   box.classList.add('premium-country-selected');
   box.innerHTML=
     '<div class="globe-country-copy">'+
@@ -234,11 +320,11 @@ function countryBase(c){
    and an unnecessary multi-megabyte decode on Safari. */
 function ocean(ctx,w,h,s){
   const g=ctx.createRadialGradient(w/2-s*.19,h/2-s*.26,s*.02,w/2+s*.06,h/2+s*.09,s*.63);
-  g.addColorStop(0,'#55D9EE');
-  g.addColorStop(.22,'#14B9DE');
-  g.addColorStop(.54,'#058FC5');
+  g.addColorStop(0,expedition?'#73BDC4':'#55D9EE');
+  g.addColorStop(.22,expedition?'#479CAB':'#14B9DE');
+  g.addColorStop(.54,expedition?'#23788B':'#058FC5');
   g.addColorStop(.82,'#056AA2');
-  g.addColorStop(1,'#034A7E');
+  g.addColorStop(1,expedition?'#103E56':'#034A7E');
   ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
 
   const aqua=ctx.createRadialGradient(w*.34,h*.28,0,w*.40,h*.33,s*.28);
@@ -248,7 +334,7 @@ function ocean(ctx,w,h,s){
   ctx.fillStyle=aqua;ctx.fillRect(0,0,w,h);
 
   if(typeof drawProjectedLine==='function'){
-    ctx.strokeStyle='rgba(226,252,255,.18)';ctx.lineWidth=Math.max(.65,s*.00115);
+    ctx.strokeStyle=expedition?'rgba(233,248,238,.10)':'rgba(226,252,255,.18)';ctx.lineWidth=Math.max(.65,s*.00115);
     for(const lat of [-60,-30,0,30,60]){
       ctx.beginPath();const pts=[];for(let lon=-180;lon<=180;lon+=4)pts.push([lon,lat]);drawProjectedLine(ctx,pts,w,h);ctx.stroke();
     }
@@ -265,7 +351,7 @@ function ocean(ctx,w,h,s){
     [-142,-27,.038],[-102,6,.029],[-163,49,.033]
   ];
   ctx.save();
-  ctx.strokeStyle='rgba(237,252,255,.34)';
+  ctx.strokeStyle=expedition?'rgba(212,247,239,.22)':'rgba(237,252,255,.34)';
   ctx.lineWidth=Math.max(.9,s*.0020);
   ctx.lineCap='round';
   for(const [lon,lat,radius] of waves){
@@ -283,7 +369,7 @@ function ocean(ctx,w,h,s){
   ctx.restore();
 }
 function continentGradient(ctx,continent,w,h){
-  const base=PALETTE[continent]||'#6F9554';
+  const raw=PALETTE[continent]||'#6F9554',base=expedition?mix(raw,'#A8A171',.46):raw;
   const g=ctx.createLinearGradient(w*.24,h*.14,w*.80,h*.91);
   g.addColorStop(0,mix(base,'#FFF9DF',.15));
   g.addColorStop(.38,mix(base,'#FFFFFF',.055));
@@ -351,9 +437,9 @@ function paintContinents(ctx,w,h,s){
     ctx.strokeStyle=ctx.fillStyle;
     ctx.lineJoin='round';
     ctx.lineCap='round';
-    ctx.lineWidth=Math.max(4.2,s*.0082);
+    ctx.lineWidth=expedition?Math.max(.65,s*.0018):Math.max(4.2,s*.0082);
     ctx.shadowColor='rgba(22,48,42,.30)';
-    ctx.shadowBlur=Math.max(4,s*.011);
+    ctx.shadowBlur=expedition?s*.003:Math.max(4,s*.011);
     ctx.shadowOffsetY=Math.max(1,s*.0025);
 
     for(const c of members){
@@ -487,7 +573,7 @@ function paintCountryBorders(ctx,w,h,s){
 
     if(selected){
       ctx.save();
-      ctx.fillStyle='rgba(255,213,83,.88)';
+      ctx.fillStyle=expedition?'rgba(241,202,111,.46)':'rgba(255,213,83,.88)';
       ctx.shadowColor='rgba(255,184,35,.40)';
       ctx.shadowBlur=Math.max(7,s*.014);
       ctx.fill();
@@ -603,7 +689,7 @@ const WATER_COMPOSITION=[
 function landRelief(ctx,w,h,s){
   ctx.save();
   if(typeof WORLD_COUNTRIES!=='undefined')landClip(ctx,w,h);
-  ctx.globalAlpha=clamp(1.02-globeZoom*.060,.62,.94);
+  ctx.globalAlpha=expedition?.70:clamp(1.02-globeZoom*.060,.62,.94);
   ctx.globalCompositeOperation='source-over';
 
   const visible=[];
@@ -658,9 +744,10 @@ const DISCOVERY_COMPOSITION=[
 
 function discoveryDetails(ctx,w,h,s){
   let mode='explore';try{mode=typeof globeMode==='string'?globeMode:'explore'}catch(_){}
-  if(mode!=='explore')return;
+  if(expedition&&globeZoom<2.1)return;
+  if(mode!=='explore'&&!expedition)return;
   ctx.save();
-  ctx.globalAlpha=clamp(1.14-globeZoom*.080,.70,1);
+  ctx.globalAlpha=expedition?clamp((globeZoom-2.05)*.8,0,.86):clamp(1.14-globeZoom*.080,.70,1);
   const visible=[];
   for(const f of DISCOVERY_COMPOSITION){
     const p=project(f[1],f[2],w,h);
@@ -710,6 +797,209 @@ function finish(ctx,w,h,s){
   lowerGlow.addColorStop(1,'rgba(0,55,85,.14)');
   ctx.fillStyle=lowerGlow;ctx.fillRect(0,0,w,h);
 }
+function expeditionPin(ctx,w,h,s){
+  if(!expedition||!globeSelected)return;
+  const c=countries[globeSelected],p=c&&project(c.lon,c.lat,w,h);
+  if(!p||p[2]<.13||Math.hypot(p[0]-w/2,p[1]-h/2)>s*.438)return;
+  const [x,y]=p,r=clamp(s*.012,4.2,8);
+  ctx.save();ctx.translate(x,y);
+  ctx.fillStyle='#53362b';ctx.strokeStyle='#fff1ba';ctx.lineWidth=1.7;
+  ctx.beginPath();ctx.moveTo(0,1);ctx.bezierCurveTo(-3,-3,-r,-5,-r,-r-4);
+  ctx.arc(0,-r-4,r,Math.PI,0);ctx.bezierCurveTo(r,-5,3,-3,0,1);
+  ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.arc(0,-r-4,r*.30,0,Math.PI*2);ctx.fillStyle='#ffd47a';ctx.fill();
+  ctx.restore();
+}
+const ATLAS_INK={
+  'Europa':'#B2BA8B','Asia':'#D0AD74','Afrika':'#D4AA74',
+  'Nord-Amerika':'#A8B595','Sør-Amerika':'#98AB77','Oseania':'#C3A17C'
+};
+// A schematic pen-and-ink treatment of established mountain regions.
+// This is styling, not an elevation dataset; each stroke follows coordinates.
+const RELIEF_LINES=[
+  {range:[[5.9,60.1],[8.0,62.0],[13.2,65.5],[17.9,68.3]],width:.88}, // Scandinavian Mountains
+  {range:[[5.8,44.4],[8.7,46.2],[12.4,47.1],[15.2,47.3]],width:.70}, // Alps
+  {range:[[-8.1,31.1],[-5.4,31.7],[-2.8,32.3]],width:.64}, // Atlas
+  {range:[[74.4,34.5],[79.6,31.0],[85.5,28.1],[91.5,27.5]],width:1.05}, // Himalaya
+  {range:[[-117.0,52.5],[-112.5,46.8],[-107.3,40.3],[-105.6,37.1]],width:1.05}, // Rockies
+  {range:[[-77.8,0],[-75.2,-9.5],[-70.7,-19],[-69.1,-29],[-71,-39.5]],width:.95} // Andes
+];
+let paper;
+function atlasPaper(ctx,w,h){
+  if(!paper){
+    const tile=document.createElement('canvas');tile.width=tile.height=91;
+    const t=tile.getContext('2d');let state=728459;
+    const rand=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296);
+    for(let i=0;i<4200;i++){
+      const x=rand()*91,y=rand()*91,light=rand()>.49;
+      t.fillStyle=light?'#fff1bf':'#26352f';t.globalAlpha=.04+rand()*.14;
+      t.fillRect(x,y,.4+rand()*.75,.45+rand()*.68);
+    }
+    paper=ctx.createPattern(tile,'repeat');
+  }
+  if(paper){ctx.save();ctx.globalAlpha=.33;ctx.fillStyle=paper;ctx.fillRect(0,0,w,h);ctx.restore()}
+}
+function paintInkRelief(ctx,w,h,s){
+  if(globeZoom<1.72)return;
+  const alpha=clamp((globeZoom-1.68)*.18,.028,.28);
+  ctx.save();ctx.lineCap='round';
+  for(const {range,width} of RELIEF_LINES){
+    for(let segment=1;segment<range.length;segment++){
+      const [a,b]=[range[segment-1],range[segment]],dLon=b[0]-a[0],dLat=b[1]-a[1];
+      const steps=clamp(Math.round(Math.hypot(dLon,dLat)*2.4),5,23);
+      for(let i=0;i<steps;i++){
+        const f=(i+.5)/steps, rough=Math.sin(i*2.38+segment)*.20;
+        const p=project(a[0]+dLon*f+rough,a[1]+dLat*f-rough*.6,w,h);
+        if(!p||p[2]<.23||p[0]<0||p[0]>w||p[1]<0||p[1]>h)continue;
+        const len=clamp(s*.016*(.7+.22*Math.cos(i*1.71))*width*globeZoom*.45,1.6,11);
+        ctx.globalAlpha=alpha*(.68+.32*p[2]);
+        ctx.lineWidth=1.05;
+        ctx.beginPath();ctx.moveTo(p[0]-len*.57,p[1]+len*.18);ctx.lineTo(p[0],p[1]-len*.72);ctx.lineTo(p[0]+len*.56,p[1]+len*.44);
+        ctx.strokeStyle='#364132';ctx.stroke();
+        ctx.beginPath();ctx.moveTo(p[0]-len*.53,p[1]-len*.08);ctx.lineTo(p[0],p[1]-len*.85);
+        ctx.strokeStyle='#FFF0BB';ctx.stroke();
+      }
+    }
+  }
+  ctx.restore();
+}
+let paths=new Map(),pathFrame='';
+function expeditionContours(c,w,h){
+  const geo=c._detailGeometry||c.geometry;
+  if(!geo)return null;
+  if(paths.has(geo))return paths.get(geo);
+  const path=new Path2D();
+  for(const poly of geometryPolygons(geo))for(const ring of poly)drawProjectedLine(path,ring,w,h);
+  paths.set(geo,path);return path;
+}
+function paintExpeditionAtlas(ctx,w,h,s,moving){
+  const key=[w,h,globeLon,globeLat,globeZoom,moving].join('|');
+  if(pathFrame!==key){paths=new Map();pathFrame=key}
+  const land=new Path2D(),fills=new Map(),items=[];
+  for(const c of WORLD_COUNTRIES){
+    const p=expeditionContours(c,w,h);if(!p)continue;
+    const band=ATLAS_INK[c.continent]||'#ADC4AA';
+    const group=fills.get(band)||new Path2D();
+    group.addPath(p);fills.set(band,group);land.addPath(p);items.push([c,p]);
+  }
+  const polar=window.LARIA_ANTARCTICA_GEOMETRY;
+  if(polar){
+    const path=expeditionContours({geometry:polar},w,h);
+    if(path){fills.set('#D8E9DF',path);land.addPath(path)}
+  }
+  const r=s*.46;
+  const sea=ctx.createRadialGradient(w/2-r*.28,h/2-r*.40,r*.04,w/2,h/2,r*1.06);
+  for(const [t,c] of [[0,'#8EB9AD'],[.27,'#5D9398'],[.62,'#366F86'],[1,'#173E59']])sea.addColorStop(t,c);
+  ctx.fillStyle=sea;ctx.fillRect(0,0,w,h);
+  ctx.lineJoin='round';
+  if(!moving){
+    // Shelf is drawn outside the combined silhouette; political borders are painted separately.
+    ctx.strokeStyle='rgba(119,199,184,.21)';ctx.lineWidth=Math.max(2,s*.012);ctx.stroke(land);
+    ctx.strokeStyle='rgba(178,215,191,.36)';ctx.lineWidth=Math.max(1,s*.0034);ctx.stroke(land);
+  }
+  for(const [color,path] of fills){
+    const light=ctx.createLinearGradient(w*.17,h*.10,w*.86,h*.97);
+    light.addColorStop(0,mix(color,'#FFF4CC',.30));
+    light.addColorStop(.48,color);
+    light.addColorStop(1,mix(color,'#284B4A',.25));
+    ctx.fillStyle=light;ctx.fill(path,'evenodd');
+  }
+  if(!moving){
+    ctx.save();ctx.clip(land,'evenodd');
+    for(const [kind,lon,lat,amount] of STORY_BIOMES){
+      const p=project(lon,lat,w,h);if(!p||p[2]<.22)continue;
+      const radius=s*amount*clamp(p[2],.4,1);
+      const pigment={forest:'#37644B',desert:'#F6CB7F',snow:'#F2F3E2',savanna:'#737A43'}[kind];
+      const wash=ctx.createRadialGradient(p[0],p[1],0,p[0],p[1],radius);
+      wash.addColorStop(0,pigment+'69');wash.addColorStop(.65,pigment+'28');wash.addColorStop(1,pigment+'00');
+      ctx.fillStyle=wash;ctx.fillRect(p[0]-radius,p[1]-radius,radius*2,radius*2);
+    }
+    paintInkRelief(ctx,w,h,s);
+    ctx.restore();
+    atlasPaper(ctx,w,h);
+  }
+  const borders=new Path2D();
+  let selectedPath;
+  for(const [c,path] of items){if(c.id===globeSelected)selectedPath=path;else borders.addPath(path)}
+  ctx.strokeStyle=globeZoom>=1.68?'rgba(39,66,58,.53)':'rgba(39,66,58,.34)';
+  ctx.lineWidth=globeZoom>=1.68?.8:.58;ctx.stroke(borders);
+  if(selectedPath){
+    ctx.fillStyle='rgba(255,215,122,.44)';ctx.fill(selectedPath,'evenodd');
+    ctx.strokeStyle='#734D2A';ctx.lineWidth=2.1;ctx.stroke(selectedPath);
+    ctx.strokeStyle='#FDE2A1';ctx.lineWidth=1.03;ctx.stroke(selectedPath);
+  }
+  if(globeZoom<2.6){
+    const shade=ctx.createRadialGradient(w/2-r*.26,h/2-r*.30,r*.17,w/2,h/2,r);
+    shade.addColorStop(0,'rgba(254,247,198,.14)');shade.addColorStop(.52,'rgba(243,249,223,0)');
+    shade.addColorStop(.87,'rgba(14,43,49,.03)');shade.addColorStop(1,'rgba(5,28,43,.27)');
+    ctx.fillStyle=shade;ctx.fillRect(0,0,w,h);
+  }
+  if(!moving&&globeZoom>=3.4)for(const c of WORLD_COUNTRIES){
+    if(c.id===globeSelected||!isTinyCountry(c))continue;
+    const p=project(c.lon,c.lat,w,h);
+    if(!p||p[2]<.4)continue;
+    ctx.beginPath();ctx.arc(p[0],p[1],2.8,0,Math.PI*2);
+    ctx.fillStyle='#FFF4D1';ctx.fill();ctx.strokeStyle='#4C5D45';ctx.lineWidth=1;ctx.stroke();
+  }
+}
+function expeditionLabels(ctx,w,h,s){
+  if(!expedition||window.__lariaGlobeInteracting)return;
+  const close=globeZoom>=1.58;
+  // Land names favor major nearby neighbors; sea labels have their own style.
+  const seas=[['Atlanterhavet',-36,22],['Stillehavet',-143,7],['Indiahavet',82,-27],['Norskehavet',1.5,66],['Nordsjøen',2.8,56.8],['Middelhavet',16,35.6],['Østersjøen',20.1,57.0]];
+  const broad=[['Europa',19,51],['Asia',90,51],['Afrika',20,8],['Nord-Amerika',-101,49],['Sør-Amerika',-61,-17],['Oseania',136,-24]];
+  const anchors={se:[15.7,57.9],fi:[26,64.2],dk:[9.2,56.1],is:[-18.6,65.1],de:[10.4,51.5]};
+  const focus=countries[globeSelected];
+  const neighbours={no:['se','fi','dk','is'],se:['no','fi','dk'],dk:['se','de','no'],fi:['se','no','ee']};
+  const nearby=neighbours[globeSelected]||[];
+  const list=(close?WORLD_COUNTRIES.filter(c=>c.id!==globeSelected&&c.geometry&&!isTinyCountry(c)).map(c=>[c.name,...(anchors[c.id]||[c.lon,c.lat]),nearby.includes(c.id)?nearby.length-nearby.indexOf(c.id):0]):broad)
+    .map(v=>[v[0],project(v[1],v[2],w,h),v[3]||0]).filter(v=>v[1]&&v[1][2]>.30)
+    .sort((a,b)=>b[2]-a[2]||Math.hypot(a[1][0]-w/2,a[1][1]-h/2)-Math.hypot(b[1][0]-w/2,b[1][1]-h/2));
+  const used=[];
+  const size=clamp(s*(close?.036:.043),11,16);
+  ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
+  function reserve(x,y,hw,hh){
+    if(Math.hypot(Math.abs(x-w/2)+hw,Math.abs(y-h/2)+hh)>s*.43||
+       used.some(a=>Math.abs(a.x-x)<a.hw+hw+5&&Math.abs(a.y-y)<a.hh+hh+4))return false;
+    used.push({x,y,hw,hh});return true;
+  }
+  if(focus){
+    const p=project(focus.lon,focus.lat,w,h);
+    if(p&&p[2]>.25){
+      const [x,y]=p;ctx.font='750 '+(size+1)+'px system-ui,sans-serif';
+      const hw=ctx.measureText(focus.name).width/2+9;
+      if(Math.hypot(x-w/2,y-h/2)<s*.43)used.push({x,y:y-6,hw:12,hh:15});
+      const positions=focus.id==='no'?[[x-hw-22,y-10],[x,y-38],[x+hw+22,y-15],[x,y+30]]:[[x,y-38],[x-hw-22,y-15],[x+hw+22,y-15],[x,y+30]];
+      for(const [cx,cy] of positions){
+        if(!reserve(cx,cy,hw,11))continue;
+        const fromX=clamp(x,cx-hw+4,cx+hw-4),fromY=cy<y?cy+11:cy-11;
+        used.push({x:(fromX+x)/2,y:(fromY+y-8)/2,hw:Math.abs(fromX-x)/2+2,hh:Math.abs(fromY-y+8)/2+2});
+        ctx.beginPath();ctx.moveTo(fromX,fromY);ctx.lineTo(x,y-8);
+        ctx.strokeStyle='#FFF2C5';ctx.lineWidth=1.5;ctx.stroke();
+        ctx.beginPath();ctx.roundRect(cx-hw,cy-11,hw*2,22,7);
+        ctx.fillStyle='#FFF1C8';ctx.fill();ctx.strokeStyle='#5C3F2D';ctx.lineWidth=1;ctx.stroke();
+        ctx.fillStyle='#35291F';ctx.fillText(focus.name,cx,cy+.5);break;
+      }
+    }
+  }
+  ctx.font=(close?'670 ':'760 ')+size+'px '+(close?'system-ui,sans-serif':'Georgia,serif');
+  let count=0;
+  for(const [name,p] of list){
+    const [x,y]=p,hw=ctx.measureText(name).width/2+4;
+    if(!reserve(x,y,hw,size*.72))continue;
+    ctx.lineWidth=2.4;ctx.strokeStyle='#F4EAD6';ctx.strokeText(name,x,y);
+    ctx.fillStyle='#223E3B';ctx.fillText(name,x,y);
+    if(++count>=(s<470?4:7))break;
+  }
+  ctx.font='italic 600 '+clamp(size,11,16)+'px Georgia,serif';
+  let waterCount=0;
+  for(const [name,lon,lat] of (close?seas.slice(3):seas.slice(0,3))){
+    const p=project(lon,lat,w,h);if(!p||p[2]<.31||!reserve(p[0],p[1],ctx.measureText(name).width/2+6,size*.74))continue;
+    ctx.lineWidth=2.6;ctx.strokeStyle='#234c63';ctx.strokeText(name,p[0],p[1]);ctx.fillStyle='#e3f2e5';ctx.fillText(name,p[0],p[1]);
+    if(++waterCount>=(s<470?1:2))break;
+  }
+  ctx.restore();
+}
 function premiumDraw(){
   /* The discovery globe is an opt-in paint experiment. Some legacy resize
      observers call this renderer directly (rather than via window.drawGlobe),
@@ -735,6 +1025,7 @@ function premiumDraw(){
      concept image: its coastline is not geographically registered. */
   const moving=window.__lariaGlobeInteracting===true;
   window.__LARIA_GLOBE_RENDER_SOURCE='country-geometry';
+  if(expedition){paintExpeditionAtlas(ctx,w,h,s,moving)}else{
   ocean(ctx,w,h,s);
   if(!moving)paintLandDepth(ctx,w,h,s);
   paintContinents(ctx,w,h,s);
@@ -745,38 +1036,51 @@ function premiumDraw(){
     ctx.save();
     if(landClip(ctx,w,h))for(const t of TERRAIN)terrainPatch(ctx,w,h,s,t);
     ctx.restore();
-    landRelief(ctx,w,h,s);
+    if(!expedition||globeZoom>=1.36)landRelief(ctx,w,h,s);
     paintMasteryOverlay(ctx,w,h,s);
   }
 
   paintPolarLand(ctx,w,h,s);
+  if(expedition&&window.LARIA_ANTARCTICA_GEOMETRY){
+   ctx.beginPath();if(addPath(ctx,{id:'aq',geometry:window.LARIA_ANTARCTICA_GEOMETRY},w,h)){ctx.fillStyle='#C9E0E2';ctx.fill()}
+  }
   paintCountryBorders(ctx,w,h,s);
 
-  let selectionAnimating=false;
   /* Keep inexpensive georeferenced ships, clouds and discovery markers
      present during one-finger rotation and pinch. Only the costly polygon
      clipping / watercolor texture passes are paused while moving. */
   waterDetails(ctx,w,h,s);
   discoveryDetails(ctx,w,h,s);
-  if(!moving)selectionAnimating=selectedHalo(ctx,w,h,s);
-  if(!moving&&typeof globeMode==='string'&&globeMode==='mine'&&typeof WORLD_COUNTRIES!=='undefined'&&typeof drawMasteryMarker==='function'){
+  }
+  let selectionAnimating=false;
+  canvas.dataset.contours=expedition&&qualityStatus.map?'natural-earth-50m':'base';
+  if(!expedition&&!moving)selectionAnimating=selectedHalo(ctx,w,h,s);
+  if(!moving&&typeof globeMode==='string'&&(globeMode==='mine'||(expedition&&window.LARIA_GLOBE_MY_LAYER))&&typeof WORLD_COUNTRIES!=='undefined'&&typeof drawMasteryMarker==='function'){
     for(const c of WORLD_COUNTRIES)drawMasteryMarker(ctx,c,w,h);
   }
 
   let pulsing=false;
   try{if(typeof drawGlobePulse==='function')pulsing=drawGlobePulse(ctx,w,h)}catch(_){}
-  finish(ctx,w,h,s);
+  if(!expedition)finish(ctx,w,h,s);
+  expeditionPin(ctx,w,h,s);
+  expeditionLabels(ctx,w,h,s);
   ctx.restore();
 
   ctx.beginPath();
   ctx.arc(w/2,h/2,s*.46,0,Math.PI*2);
-  ctx.strokeStyle='rgba(248,255,255,.99)';
-  ctx.lineWidth=Math.max(4.2,s*.0082);
+  if(expedition){
+    const rim=ctx.createLinearGradient(w*.15,h*.08,w*.83,h*.95);
+    rim.addColorStop(0,'#f8edce');rim.addColorStop(.34,'#b8d9cf');rim.addColorStop(.73,'#52888d');rim.addColorStop(1,'#1e4b60');
+    ctx.strokeStyle=rim;ctx.lineWidth=Math.max(1.75,s*.0041);
+  }else{
+    ctx.strokeStyle='rgba(248,255,255,.99)';
+    ctx.lineWidth=Math.max(4.2,s*.0082);
+  }
   ctx.stroke();
 
   ctx.beginPath();
   ctx.arc(w/2-s*.10,h/2-s*.19,s*.33,3.84,5.18);
-  ctx.strokeStyle='rgba(255,255,255,.24)';
+  ctx.strokeStyle=expedition?'rgba(250,249,220,.10)':'rgba(255,255,255,.24)';
   ctx.lineWidth=Math.max(1.6,s*.004);
   ctx.stroke();
 
@@ -820,7 +1124,7 @@ function install(){
            (Math.abs((canvas._cssW||0)-Math.round(rect.width))>1||
             Math.abs((canvas._cssH||0)-Math.round(rect.height))>1))
           resizeGlobe();
-        return baseDraw.apply(this,arguments);
+        return expedition?premiumDraw.apply(this,arguments):baseDraw.apply(this,arguments);
       }
     }catch(_){}
     return premiumDraw.apply(this,arguments);
@@ -829,8 +1133,9 @@ function install(){
   const routedSelect=function(id){
     const previous=typeof globeSelected==='string'?globeSelected:null;
     const result=baseSelect.call(this,id);
-    if(id&&id!==previous)selectionPulse={id,until:Date.now()+850};
+    if(id&&id!==previous&&(!expedition||!matchMedia('(prefers-reduced-motion: reduce)').matches))selectionPulse={id,until:Date.now()+850};
     enhanceSelectedCountryV24(id);
+    if(expedition)screen.dataset.hasSelectedLand=id?'true':'false';
     requestAnimationFrame(routedDraw);
     return result;
   };
@@ -888,7 +1193,7 @@ function install(){
 function seed(){
   try{
     ensurePremiumShell();
-    if(!globeSelected&&typeof WORLD_COUNTRIES!=='undefined'&&typeof selectGlobeCountry==='function'){
+    if(!expedition&&!globeSelected&&typeof WORLD_COUNTRIES!=='undefined'&&typeof selectGlobeCountry==='function'){
       const c=WORLD_COUNTRIES.find(x=>x?.name==='Tsjad');if(c)selectGlobeCountry(c.id);
     }else if(typeof globeSelected==='string'&&globeSelected){
       enhanceSelectedCountryV24(globeSelected);

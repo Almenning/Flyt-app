@@ -45,7 +45,7 @@ async function assertProfileFoxSelection(browserType){
       await page.addInitScript(x=>localStorage.setItem('laerlittmer-v2',JSON.stringify(x)),avatarSeed);
       await page.route('https://raw.githubusercontent.com/**',r=>r.abort());
       await page.route('https://api.worldbank.org/**',r=>r.abort());
-      await page.goto(globalThis.__url+'?app=laria&p18=profile-'+trollId,{waitUntil:'domcontentloaded'});
+      await page.goto(globalThis.__url+'?app=laria&kloden=classic&p18=profile-'+trollId,{waitUntil:'domcontentloaded'});
       await page.waitForFunction(()=>typeof openGlobe==='function'&&window.LARIA_TROLL_ACTOR);
       await page.evaluate(()=>openGlobe());
       await page.locator('#world-screen.active .premium-globe-fox').waitFor();
@@ -152,7 +152,7 @@ async function capture(browserType,label,viewport){
     await page.addInitScript(x=>localStorage.setItem('laerlittmer-v2',JSON.stringify(x)),seed);
     await page.route('https://raw.githubusercontent.com/**',r=>r.abort());
     await page.route('https://api.worldbank.org/**',r=>r.abort());
-    await page.goto(globalThis.__url+'?app=laria&p18=globe-'+label,{waitUntil:'domcontentloaded'});
+    await page.goto(globalThis.__url+'?app=laria&kloden=classic&p18=globe-'+label,{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>typeof openGlobe==='function'&&document.getElementById('globe-canvas'));
     await page.evaluate(()=>openGlobe());
     await page.locator('#world-screen.active').waitFor();

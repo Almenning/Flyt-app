@@ -74,6 +74,25 @@
     const story=storyFor(id),article=host.querySelector('.country-story');
     article?.classList.toggle('has-discoveries',!!story);
     if(article)article.dataset.countryContent=story?'ready':'missing';
+    let page=0;
+    if(story&&article?.classList.contains('country-expedition')){
+      const list=[...article.querySelectorAll('.country-discovery')];
+      const controls=document.createElement('div');
+      controls.className='country-expedition-pager';
+      controls.innerHTML='<button type="button" aria-label="Forrige oppdagelse">‹</button><span role="status"></span><button type="button" aria-label="Neste oppdagelse">Neste ›</button>';
+      const [prev,next]=controls.querySelectorAll('button');
+      function refresh(){list.forEach((s,i)=>s.hidden=i!==page);prev.disabled=page===0;next.disabled=page===list.length-1;controls.querySelector('span').textContent=(page+1)+' av '+list.length}
+      prev.onclick=()=>{stopReading();page=Math.max(0,page-1);refresh()};
+      next.onclick=()=>{stopReading();page=Math.min(list.length-1,page+1);refresh()};
+      article.querySelector('.country-discoveries')?.after(controls);refresh();
+      const facts=document.createElement('details');facts.className='country-expedition-facts';
+      const summary=document.createElement('summary');summary.textContent='Fakta, kart og kilder';facts.append(summary);
+      const head=article.querySelector('.country-basic-heading');head?.remove();
+      for(const name of ['.country-story-facts','.country-story-note','.country-story-map','.country-discovery-sources']){
+        const node=article.querySelector(name);if(node)facts.append(node);
+      }
+      controls.after(facts);
+    }
     const button=host.querySelector('.country-read-aloud');
     if(!button||!story)return;
     const status=host.querySelector('.country-reading-status');
@@ -93,12 +112,13 @@
       button.classList.add('is-speaking');button.setAttribute('aria-pressed','true');
       button.querySelector('span').textContent='Stopp';
       article.classList.add('is-reading');
-      const chunks=story.discoveries.map(d=>d.title+'. '+d.text);
+      const single=article.classList.contains('country-expedition');
+      const chunks=(single?[story.discoveries[page]]:story.discoveries).map(d=>d.title+'. '+d.text);
       let index=0;
       function next(){
         if(token!==run||active!==context||!article.isConnected)return;
         if(index>=chunks.length){stopReading();return;}
-        host.querySelectorAll('.country-discovery').forEach((el,i)=>el.classList.toggle('is-reading',i===index));
+        host.querySelectorAll('.country-discovery').forEach((el,i)=>el.classList.toggle('is-reading',i===(single?page:index)));
         const u=new root.SpeechSynthesisUtterance(chunks[index++]);
         currentUtterance=u;
         u.lang='nb-NO';u.rate=.88;u.pitch=1;

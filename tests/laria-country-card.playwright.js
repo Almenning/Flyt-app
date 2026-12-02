@@ -42,7 +42,7 @@ module.exports=async function run(){
      await context.addInitScript(s=>localStorage.setItem('laerlittmer-v2',JSON.stringify(s)),seed);
      const page=await context.newPage(),errors=[];
      page.on('pageerror',e=>errors.push(e.message));
-     await page.goto(base,{waitUntil:'domcontentloaded'});
+     await page.goto(base+'&kloden=classic',{waitUntil:'domcontentloaded'});
      await openSubject(page,'geography');
      await page.locator('#laria-geography-world [data-gv="globe"]').click();
      const world=page.locator('#world-screen.active');
@@ -104,6 +104,65 @@ module.exports=async function run(){
      assert.equal(await page.evaluate(()=>JSON.stringify([state.journey,state.mastery,state.answerLog])),before,'preview rewrote learning data');
      assert.deepEqual(errors,[]);
      console.log('PASS country card',name,device);
+     let contourRequests=0;
+     await context.route(/world-contours-50m\.json/,r=>{
+      contourRequests++;
+      return contourRequests===1?r.fulfill({status:503,body:'Temporarily unavailable'}):r.continue();
+     });
+     await page.goto(base,{waitUntil:'domcontentloaded'});
+     await openSubject(page,'geography');
+     const openKloden=()=>page.locator('#laria-geography-world [data-gv="globe"]').click();
+     const firstContour=page.waitForResponse(response=>/world-contours-50m\.json/.test(response.url()));
+     await openKloden();
+     const premium=page.locator('#world-screen.active[data-kloden-premium="true"]');
+     await premium.locator('[data-globe-mode="classic"][aria-pressed="true"]').waitFor();
+     assert.equal((await firstContour).status(),503);
+     await page.waitForFunction(()=>klodenContourPromise===null);
+     assert.equal(await page.evaluate(()=>qualityStatus.map),false,'fallback wrongly identifies itself as the detailed map');
+     await premium.locator('#world-back').click();
+     const secondContour=page.waitForResponse(response=>/world-contours-50m\.json/.test(response.url()));
+     await openKloden();
+     assert.equal((await secondContour).status(),200);
+     await page.waitForFunction(()=>qualityStatus.map===true);
+     assert.equal(contourRequests,2,'reopening after failure must retry only once');
+     await premium.locator('[data-globe-mode="classic"][aria-pressed="true"]').waitFor();
+     assert.equal(await page.evaluate(()=>globeSelected),null);
+     await premium.locator('.kloden-destination[data-country="no"]').click();
+     const ticket=premium.getByRole('button',{name:'Oppdag Norge',exact:true});
+     await ticket.waitFor();
+     assert.equal(await ticket.locator('button,a,[role="button"]').count(),0);
+     const bounds=await ticket.boundingBox();
+     assert.ok(bounds.width>=44&&bounds.height>=44&&bounds.x>=0&&bounds.y>=0&&
+       bounds.x+bounds.width<=width+.5&&bounds.y+bounds.height<=height+.5,'country ticket offscreen or too small');
+     for(const control of ['#globe-zoom-in','#globe-zoom-out','#reset-globe']){
+      const hit=await premium.locator(control).evaluate(el=>{
+       const r=el.getBoundingClientRect();
+       return r.width>0&&r.height>0&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+      });
+      assert.equal(hit,true,control+' is obscured');
+     }
+     const selectedNorway=await page.evaluate(()=>globeSelected);
+     assert.ok(selectedNorway);
+     await page.screenshot({path:path.join(out,name+'-'+device+'-kloden-premium.jpg'),type:'jpeg',quality:91,animations:'disabled'});
+     await ticket.click();
+     const newDetail=page.locator('#detail-screen.active .country-expedition[data-country-detail="no"]');
+     await newDetail.waitFor();
+     assert.equal(await newDetail.locator('.country-story-title h1').innerText(),'Norge');
+     await newDetail.locator('.country-expedition-facts > summary').click();
+     assert.match(await newDetail.locator('.country-story-facts').innerText(),/Oslo/);
+     await newDetail.locator('.country-expedition-facts > summary').click();
+     await newDetail.locator('.country-story-practice').click();
+     await page.locator('#session-screen.active').waitFor();
+     assert.equal(await page.evaluate(()=>sessionScope.type),'country');
+     await page.locator('#session-screen.active #close-session').click();
+     await ticket.waitFor();
+     await premium.locator('[data-globe-mode="explore"]').click();
+     await premium.locator('#atlas-canvas[data-map-ready="true"]').waitFor({timeout:25000});
+     assert.equal(await page.evaluate(()=>globeSelected),selectedNorway);
+     await ticket.waitFor();
+     assert.deepEqual(errors,[]);
+     console.log('PASS Kloden premium',name,device);
+
     }finally{await context.close();}
    }
   }finally{await browser.close();}
