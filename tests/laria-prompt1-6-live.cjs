@@ -191,14 +191,30 @@ async function existing(engine,name){
  await p.locator('#laria-geography-world [data-gv="globe"]').click();
  await p.locator('#world-screen.active').waitFor();
  await p.locator('#globe-mode [data-globe-mode="classic"]').waitFor();
- for(const m of ['explore','mine','classic']){await p.locator('#globe-mode [data-globe-mode="'+m+'"]').click();await p.waitForFunction(x=>document.getElementById('world-screen')?.dataset.premiumGlobeMode===x,m)}
+ const globe = p.locator('#world-screen.active');
+ assert.equal(await globe.getAttribute('data-premium-globe-mode'),'classic',name+' Kloden must open as a globe');
+ const mapMode = globe.getByRole('button',{name:'Kart',exact:true});
+ await mapMode.click();
+ await p.waitForFunction(()=>window.LARIA_ATLAS_PERSPECTIVE?.snapshot().active===true);
+ const layer = globe.locator('[data-kloden-layer]');
+ assert.equal(await layer.getAttribute('aria-pressed'),'false');
+ await layer.click();
+ assert.equal(await layer.getAttribute('aria-pressed'),'true',name+' progression layer must turn on');
+ assert.equal(await globe.getAttribute('data-premium-globe-mode'),'explore',name+' progression layer must keep the atlas open');
+ await layer.click();
+ assert.equal(await layer.getAttribute('aria-pressed'),'false',name+' progression layer must turn off');
+ await globe.getByRole('button',{name:'Kloden',exact:true}).click();
+ await p.waitForFunction(()=>document.getElementById('world-screen')?.dataset.premiumGlobeMode==='classic');
  const atlasMore=p.locator('#world-screen.active .laria-atlas-more');
  const randomCountry=atlasMore.locator('#random-country');
  assert.equal(await randomCountry.isVisible(),false,name+' random country must begin inside the closed menu');
  await atlasMore.locator('summary').click();await randomCountry.click();
  assert.equal(await atlasMore.evaluate(details=>details.open),false,name+' menu must close after choosing a country');
- await p.locator('.premium-country-learn').waitFor({state:'visible'});const country=(await p.locator('#globe-status strong').first().textContent()).trim();
- await p.locator('.premium-country-learn').click();await p.locator('#detail-screen.active').waitFor();await p.locator('#detail-back').click();await p.locator('#world-screen.active').waitFor();
+ const country=(await globe.locator('#globe-status .kloden-ticket strong').textContent()).trim();
+ assert.ok(country,name+' random choice must identify a country');
+ const ticket=globe.getByRole('button',{name:'Oppdag '+country,exact:true});
+ await ticket.click();await p.locator('#detail-screen.active').waitFor();await p.locator('#detail-back').click();await p.locator('#world-screen.active').waitFor();
+ await ticket.waitFor({state:'visible'});
  assert.equal(await p.locator('#world-screen').getAttribute('data-premium-globe-mode'),'classic');assert.equal((await p.locator('#globe-status strong').first().textContent()).trim(),country);
  assert.deepEqual(errs,[],name+' existing profile errors');await c.close();await b.close()
 }

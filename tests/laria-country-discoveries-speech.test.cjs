@@ -5,7 +5,7 @@ const code=fs.readFileSync(path.join(__dirname,'..','laer-litt-mer','country-dis
 function element(){
  const classes=new Set(),attributes={},listeners={},span={textContent:''};
  return {dataset:{},isConnected:true,textContent:'',attributes,listeners,
-   classList:{add:s=>classes.add(s),remove:s=>classes.delete(s),toggle(s,on){if(on)classes.add(s);else classes.delete(s)}},
+   classList:{contains:s=>classes.has(s),add:s=>classes.add(s),remove:s=>classes.delete(s),toggle(s,on){if(on)classes.add(s);else classes.delete(s)}},
    setAttribute:(k,v)=>{attributes[k]=v},querySelector:()=>span,
    addEventListener:(k,f)=>{listeners[k]=f}};
 }

@@ -11,7 +11,7 @@ async function makeServer(){
    fs.readFile(file,(e,b)=>{if(e){res.writeHead(404);res.end();return}res.setHeader('Content-Type',mime[path.extname(file)]||'application/octet-stream');res.end(b)});
  });
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
- return {server,url:'http://127.0.0.1:'+server.address().port+'/?app=laria'};
+ return {server,url:'http://127.0.0.1:'+server.address().port+'/?app=laria&kloden=classic'};
 }
 async function prepare(context,url,avatar='girl',supported=true){
  await context.addInitScript(({seed,avatar,supported})=>{

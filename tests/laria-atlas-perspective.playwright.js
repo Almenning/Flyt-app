@@ -50,7 +50,7 @@ async function run(engine,label,viewport){
   await page.addInitScript(state=>localStorage.setItem('laerlittmer-v2',JSON.stringify(state)),seed);
   await page.route('https://raw.githubusercontent.com/**',r=>r.abort());
   await page.route('https://api.worldbank.org/**',r=>r.abort());
-  await page.goto(globalThis.testUrl+'?app=laria&atlas='+label,{waitUntil:'domcontentloaded'});
+  await page.goto(globalThis.testUrl+'?app=laria&kloden=classic&atlas='+label,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>typeof openGlobe==='function'&&window.LARIA_ATLAS_PERSPECTIVE);
   await page.evaluate(()=>openGlobe());
   await page.waitForFunction(()=>window.LARIA_ATLAS_PERSPECTIVE?.snapshot().active===true&&document.querySelector('#atlas-canvas')?.dataset.mapReady==='true');
@@ -232,7 +232,7 @@ async function runLandscapePhone(){
   await page.addInitScript(state=>localStorage.setItem('laerlittmer-v2',JSON.stringify(state)),seed);
   await page.route('https://raw.githubusercontent.com/**',r=>r.abort());
   await page.route('https://api.worldbank.org/**',r=>r.abort());
-  await page.goto(globalThis.testUrl+'?app=laria&atlas='+label,{waitUntil:'domcontentloaded'});
+  await page.goto(globalThis.testUrl+'?app=laria&kloden=classic&atlas='+label,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>typeof openGlobe==='function'&&window.LARIA_ATLAS_PERSPECTIVE);
   await page.evaluate(()=>openGlobe());
   await page.waitForFunction(()=>window.LARIA_ATLAS_PERSPECTIVE?.snapshot().active===true&&document.querySelector('#atlas-canvas')?.dataset.mapReady==='true');

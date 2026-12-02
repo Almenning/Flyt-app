@@ -314,20 +314,19 @@ function groundTroll(host,actor,box,portrait,phone){
  // character clear of the two journey boards and the bottom navigation.
  const [x,y]=portrait?(phone?[.685,.675]:[.866,.834]):[.833,.769];
  const home=host.getBoundingClientRect();
- actor.style.removeProperty('width');
  const rect=actor.getBoundingClientRect();
  const nav=host.querySelector('.bc12-nav')?.getBoundingClientRect();
  const journey=host.querySelector('.bc12-journey')?.getBoundingClientRect();
  const extra=phone?4:6;
- const maxWidth=portrait&&!phone&&journey
-  ?Math.max(44,box.viewW-extra*2-(journey.right-home.left)):rect.width;
- const w=Math.min(rect.width,maxWidth);
- if(w<rect.width)actor.style.setProperty('width',w+'px','important');
- const h=rect.height;
+ const {width:w,height:h}=rect;
  const spriteHeight=Math.min(h,w*2);
  const center=box.left+box.width*x;
  const minLeft=portrait&&!phone&&journey?journey.right-home.left+extra:extra;
- const left=Math.min(box.viewW-w-extra,Math.max(minLeft,center-w/2));
+ // At the narrow iPad aspect ratio, use the edge gutter rather than shrinking
+ // this actor relative to the four subject fronts. Keep its transparent
+ // edge outside the journey hitbox without changing the sprite scale.
+ const rightGutter=portrait&&!phone&&minLeft+w+extra>box.viewW?0:extra;
+ const left=Math.min(box.viewW-w-rightGutter,Math.max(minLeft,center-w/2));
  let limit=nav?nav.top-home.top:box.viewH;
  if(phone&&portrait){
   // Compact iPhones bring the centered Reisen plank closer to this patch
@@ -337,6 +336,9 @@ function groundTroll(host,actor,box,portrait,phone){
    limit=Math.min(limit,reisen.top-home.top);
  }
  const ground=Math.min(box.top+box.height*y,limit-extra-spriteHeight*SOLE_INSET.lillebror);
+ const inset=portrait&&!phone&&journey?Math.max(0,journey.right-home.left-left):0;
+ if(inset>0)actor.style.setProperty('clip-path','inset(-8px -8px -10px '+inset+'px)');
+ else actor.style.removeProperty('clip-path');
  actor.style.setProperty('left',left+'px','important');
  actor.style.setProperty('--bc15-troll-ground',ground+'px');
  actor.style.setProperty('--bc15-troll-height',h+'px');

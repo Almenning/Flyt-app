@@ -57,6 +57,7 @@ async function verify(browser,engine,width,height){
   await page.reload({waitUntil:'domcontentloaded'});
   await subject(page,'geography');
   await page.locator('#laria-geography-world [data-gv="globe"]').tap();
+  await page.locator('#world-screen.active [data-globe-mode="explore"]').tap();
   const w=page.locator('#world-screen.active.atlas-perspective-on');
   await w.locator('#atlas-canvas[data-map-ready="true"]').waitFor({timeout:25000});
   await artVisible(w,'nordlysleiren-bluehour-'+(height>width?'portrait':'landscape'));
@@ -68,17 +69,17 @@ async function verify(browser,engine,width,height){
   await w.locator('.laria-atlas-find summary').tap();
   await w.locator('#world-search').fill('Norge');
   await w.getByRole('button',{name:/Norge/}).filter({has:page.locator('.name')}).tap();
-  await w.getByRole('button',{name:'Lær mer om Norge'}).waitFor();
-  assert.equal(await w.locator(".premium-country-learn span").evaluate(el=>getComputedStyle(el).color),"rgb(255, 249, 232)");
+  await w.getByRole('button',{name:'Oppdag Norge',exact:true}).waitFor();
+  assert.equal(await w.getByRole('button',{name:'Oppdag Norge',exact:true}).locator('button,a').count(),0);
   await shot('kloden-land');
-  await w.getByRole('button',{name:'Lær mer om Norge'}).tap();
+  await w.getByRole('button',{name:'Oppdag Norge',exact:true}).tap();
   const detail=page.locator('#detail-screen.active');
   await detail.waitFor();
   await detail.locator('#detail-back').tap();await w.waitFor();
   await w.locator('[data-globe-mode="classic"]').tap();
   await page.locator('#world-screen.active[data-map-perspective="globe"] #globe-canvas:visible').waitFor();
   await page.locator('#world-screen.active [data-globe-mode="explore"]').tap();await w.waitFor();
-  await w.getByRole('button',{name:'Lær mer om Norge'}).waitFor();
+  await w.getByRole('button',{name:'Oppdag Norge',exact:true}).waitFor();
   assert.deepEqual(errors,[]);
   console.log('PASS learning identity',engine,width,height);
  }finally{await context.close()}

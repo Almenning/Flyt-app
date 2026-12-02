@@ -175,7 +175,16 @@ async function run(engine,name,viewport,corrupt=false,desktop=false,wideOptOut=f
      '.bc15-v16-sign,.bc15-v16-reisen,.bc12-journey,.bc12-nav,.bc12-adult-entry');
     return [...controls].filter(control=>{
      const r=control.getBoundingClientRect();
-     return r.width>0&&r.height>0&&a.left<r.right&&a.right>r.left&&a.top<r.bottom&&a.bottom>r.top;
+     const l=Math.max(a.left,r.left),right=Math.min(a.right,r.right);
+     const t=Math.max(a.top,r.top),bottom=Math.min(a.bottom,r.bottom);
+     if(right<=l||bottom<=t)return false;
+     // Only the transparent left fringe at 820px may share rect space with
+     // the rounded journey sign. The actor must not catch a pointer there;
+     // the actual sign click is exercised below.
+     if(control.matches('.bc12-journey')&&right-l<=3&&l===a.left)
+      return [t+.5,(t+bottom)/2,bottom-.5].some(y=>
+       el.contains(document.elementFromPoint((l+right)/2,y)));
+     return true;
     }).map(control=>control.className);
    });
    assert.deepEqual(overlap,[],'the troll must not cover any Home control');

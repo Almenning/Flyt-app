@@ -15,7 +15,7 @@
   <link rel="preload" as="image" href="./basecamp-v11.webp?v=basecamp12d" media="(min-width:701px)" fetchpriority="high" />
   <link rel="preload" as="script" href="./home-basecamp-v12.js?v=20261126-geography-two1" />
   <link rel="preload" as="script" href="./globe-v24-art.js?v=globe36-pigment3" />
-  <link rel="preload" as="script" href="./globe-v25-renderer.js?v=20261015-discoveries1" />
+  <link rel="preload" as="script" href="./globe-v25-renderer.js?v=20261015-discoveries1-kloeden4e" />
   <title>Læria</title>
   <style>
 
@@ -2484,6 +2484,7 @@
   <!-- journey-game-map-v3-2026-10-04 -->
   <!-- learning-journey-v4-gameboard-2026-10-04 -->
   <!-- learning-journey-v5-premium-map-2026-10-04 -->
+<link rel="stylesheet" href="./laria-kloden-premium-candidate.css?v=20261201-i">
 </head>
 <body>
 <div class="app">
@@ -3567,6 +3568,7 @@ let currentCollectionIds=NORDIC_IDS;
 let currentCollectionLabel='Norden';
 let currentCollectionEmoji='❄️';
 let sessionScope={type:'norden',label:'Norden',ids:NORDIC_IDS,includeMap:true};
+window.LARIA_KLODEN_PREVIEW=new URLSearchParams(location.search).get('kloden')!=='classic';
 let globeLon=15,globeLat=18,globeZoom=1,globeSelected=null,globeDrag=null,globeMove=0,globeMode='explore';
 const globePointers=new Map();let globePinch=null;
 const GLOBE_ZOOM_MIN=1,GLOBE_ZOOM_MAX=5;
@@ -3611,7 +3613,7 @@ function showScreen(name){
   if(name==='world'){
     const label=globeReturnScreen==='basecamp'?backName:globeReturnScreen==='continent'?'Verdensdelen':'Geografi';
     const back=document.getElementById('world-back');
-    if(back){back.textContent='←';back.setAttribute('aria-label','Tilbake til '+label);back.title='Tilbake til '+label;}
+    if(back){back.textContent=window.LARIA_KLODEN_PREVIEW?'':'←';back.setAttribute('aria-label','Tilbake til '+label);back.title='Tilbake til '+label;}
   }
   // A subtle entrance, never a delay before the content is interactive.
   // Keep the draggable canvas and hands-on laboratories unanimated.
@@ -3620,6 +3622,7 @@ function showScreen(name){
     el.animate([{opacity:.86},{opacity:1}],{duration:160,easing:'ease-out'});
   }
   if(name==='world'){
+    if(window.LARIA_KLODEN_PREVIEW)loadPreviewContours();
     el.dataset.exploreRelease='explore-rc1';
     requestAnimationFrame(()=>{initGlobe();setGlobeZoom(globeZoom)});
   }
@@ -3628,7 +3631,8 @@ function openGlobe(mode='explore'){
   const origin=activeScreenName();
   globeReturnScreen=origin==='home'?'basecamp':
     origin==='geography'||origin==='continent'?origin:'geography';
-  const next=mode==='classic'?'classic':(mode==='mine'?'mine':'explore');
+  const next=window.LARIA_KLODEN_PREVIEW?'classic':mode==='classic'?'classic':(mode==='mine'?'mine':'explore');
+  if(window.LARIA_KLODEN_PREVIEW&&mode==='mine')window.LARIA_GLOBE_MY_LAYER=true;
   globeMode=next;
   const openedAt=performance.now();
   document.getElementById('world-screen')?.setAttribute('data-explore-release','explore-rc1');
@@ -4411,6 +4415,7 @@ function startSession(customCountry=null,scope=null){
     sessionScope={type:'country',label:countries[customCountry].name,ids:[customCountry],includeMap:isMapSuitableForGrade(countries[customCountry])};
     sessionQuestions=buildCountryQuestions(customCountry);
     sessionScope.practiceOnly=sessionQuestions.length>0&&sessionQuestions.every(q=>q.practiceRepeat);
+    if(window.LARIA_KLODEN_PREVIEW&&scope?.worldReturn)sessionScope.worldReturn=true;
     state.lastActivity={kind:'geography-country',country:customCountry,label:countries[customCountry].name};
   }
   else if(scope){sessionScope=scope;sessionQuestions=buildQuestionsForIds(sessionScope.ids,!!sessionScope.includeMap);state.lastActivity={kind:'geography-scope',scope:JSON.parse(JSON.stringify(scope)),label:scope.label||'Geografi'}}
@@ -4418,7 +4423,7 @@ function startSession(customCountry=null,scope=null){
   if(!sessionQuestions.length){toast('Du har nettopp klart oppgavene her. Utforsk noe annet litt først.');return}
   qIndex=0;sessionCorrect=0;sessionStrengthened=new Set();currentAnswered=null;state.activeSession={startedAt:Date.now()};persistActiveSession();showScreen('session');renderQuestion();
 }
-window.startCountryPractice=(k)=>startSession(k);
+window.startCountryPractice=(k)=>startSession(k,{worldReturn:activeScreenName()==='detail'&&returnScreen==='world'});
 document.getElementById('geography-back').onclick=()=>setTab('home');
 document.getElementById('norden-course').onclick=()=>openCollection('Norden','❄️',NORDIC_IDS,'norden');
 document.getElementById('start-continent').onclick=()=>startSession(null,{type:'collection',label:currentCollectionLabel,ids:[...currentCollectionIds],includeMap:true});
@@ -5994,6 +5999,7 @@ function renderGeographyContinue(){
   eye.textContent='Anbefalt nå';title.textContent='Land';copy.textContent='Fem korte spørsmål tilpasset '+GRADE_CONFIG[viewGrade].label.toLowerCase()+'.';btn.textContent='Start 🚀';btn.onclick=()=>{geoTheme='country';syncGeoThemeButtons();startGeographyTheme()};
 }
 function returnToLearningHome(){
+  if(window.LARIA_KLODEN_PREVIEW&&sessionScope?.type==='country'&&sessionScope.worldReturn){showScreen('world');return}
   const s=sessionScope?.subject;
   if(s&&s!=='geography'&&SUBJECTS[s]){openSubject(s);return}
   if((sessionScope?.type==='subject'&&s==='geography')||(String(sessionScope?.type||'').startsWith('geography')||sessionScope?.type==='geo-journey')||['country','collection','world','grade'].includes(sessionScope?.type)){renderGeographyContinue();showScreen('geography');return}
@@ -6602,6 +6608,19 @@ function initGlobe(){const canvas=document.getElementById('globe-canvas');if(!ca
     else globeDrag=null;
     if(globePointers.size===0){window.__lariaGlobeInteracting=false;requestAnimationFrame(drawGlobe)}
   });
+  if(window.LARIA_KLODEN_PREVIEW){
+    canvas.tabIndex=0;
+    canvas.addEventListener('keydown',e=>{
+      const lon=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;
+      const lat=e.key==='ArrowUp'?1:e.key==='ArrowDown'?-1:0;
+      if(lon||lat){
+        e.preventDefault();globeLon=normalizeLon(globeLon+lon*13/globeZoom,0);
+        globeLat=Math.max(-82,Math.min(82,globeLat+lat*9/globeZoom));drawGlobe();
+      }else if(['+','=','-','−'].includes(e.key)){
+        e.preventDefault();setGlobeZoom(globeZoom+(['+','='].includes(e.key)?.35:-.35));
+      }
+    });
+  }
   canvas.addEventListener('wheel',e=>{e.preventDefault();setGlobeZoom(globeZoom+(e.deltaY<0?.42:-.42))},{passive:false});
   window.addEventListener('resize',()=>{if(document.getElementById('world-screen').classList.contains('active')){resizeGlobe();drawGlobe()}});
 }
@@ -6610,7 +6629,7 @@ function globeProject(lon,lat,w,h){const canvas=document.getElementById('globe-c
 function drawProjectedLine(ctx,coords,w,h){let started=false,last=null;const moving=window.__lariaGlobeInteracting===true,maxPts=moving?(globeZoom<1.6?72:globeZoom<3?110:170):(globeZoom<1.6?180:globeZoom<3?320:700),step=Math.max(1,Math.floor(coords.length/maxPts)),jump=Math.min(w,h)*.7;for(let i=0;i<coords.length;i+=step){const pt=coords[i],p=globeProject(pt[0],pt[1],w,h);if(!p){started=false;last=null;continue}if(!started||last&&Math.hypot(p[0]-last[0],p[1]-last[1])>jump){ctx.moveTo(p[0],p[1]);started=true}else ctx.lineTo(p[0],p[1]);last=p}if(step>1&&coords.length){const pt=coords[coords.length-1],p=globeProject(pt[0],pt[1],w,h);if(p&&last&&Math.hypot(p[0]-last[0],p[1]-last[1])<=jump)ctx.lineTo(p[0],p[1])}}
 function geometrySpan(c){if(!c?.geometry)return 0;if(Number.isFinite(c._geometrySpan))return c._geometrySpan;let minLat=90,maxLat=-90,minLon=Infinity,maxLon=-Infinity;const ref=Number.isFinite(c.lon)?c.lon:0;for(const poly of geometryPolygons(c.geometry))for(const ring of poly)for(const pt of ring){const lon=normalizeLon(pt[0],ref);minLon=Math.min(minLon,lon);maxLon=Math.max(maxLon,lon);minLat=Math.min(minLat,pt[1]);maxLat=Math.max(maxLat,pt[1])}c._geometrySpan=Math.max(maxLon-minLon,maxLat-minLat);return c._geometrySpan}
 function isTinyCountry(c){const span=geometrySpan(c);return !c.geometry||span<2.2}
-function countryFocusZoom(c){const span=geometrySpan(c);if(!span||span<1)return 4.4;if(span<3)return 4;if(span<8)return 3.2;if(span<18)return 2.6;if(span<35)return 2.05;if(span<65)return 1.65;return 1.38}
+function countryFocusZoom(c){if(window.LARIA_KLODEN_PREVIEW&&c.id==='no')return 2.94;const span=geometrySpan(c);if(!span||span<1)return 4.4;if(span<3)return 4;if(span<8)return 3.2;if(span<18)return 2.6;if(span<35)return 2.05;if(span<65)return 1.65;return 1.38}
 function drawGlobe(){const canvas=document.getElementById('globe-canvas');if(!canvas||!canvas._cssW||!canvas._cssH)return;const w=canvas._cssW,h=canvas._cssH,s=Math.min(w,h),dpr=canvas._dpr,ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);ctx.save();ctx.beginPath();ctx.arc(w/2,h/2,s*.46,0,Math.PI*2);ctx.clip();
   const grad=ctx.createRadialGradient(w/2-s*.14,h/2-s*.20,s*.04,w/2,h/2,s*.48);grad.addColorStop(0,'#BCECF5');grad.addColorStop(1,'#6FC3DB');ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
   ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=1;
@@ -6625,7 +6644,11 @@ function drawGlobe(){const canvas=document.getElementById('globe-canvas');if(!ca
 }
 function globeInverse(x,y){const canvas=document.getElementById('globe-canvas'),w=canvas._cssW||canvas._cssSize,h=canvas._cssH||canvas._cssSize,s=Math.min(w,h),r=s*.455*globeZoom,X=(x-w/2)/r,Y=-(y-h/2)/r,rho=Math.hypot(X,Y);if(rho>1)return null;const rad=Math.PI/180,p0=globeLat*rad,l0=globeLon*rad,c=Math.asin(Math.min(1,rho));if(rho<1e-8)return {lon:globeLon,lat:globeLat};const lat=Math.asin(Math.cos(c)*Math.sin(p0)+(Y*Math.sin(c)*Math.cos(p0)/rho));const lon=l0+Math.atan2(X*Math.sin(c),rho*Math.cos(p0)*Math.cos(c)-Y*Math.sin(p0)*Math.sin(c));return {lon:((lon/rad+540)%360)-180,lat:lat/rad}}
 function pickGlobeCountry(e){const canvas=document.getElementById('globe-canvas'),rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top,ll=globeInverse(x,y);if(!ll)return;
-  const hits=WORLD_COUNTRIES.filter(c=>c.geometry&&pointInCountry(c,ll.lon,ll.lat));
+  if(window.LARIA_KLODEN_PREVIEW&&Math.hypot(x-canvas._cssW/2,y-canvas._cssH/2)>Math.min(canvas._cssW,canvas._cssH)*.46)return;
+  const hits=WORLD_COUNTRIES.filter(c=>{
+    const g=(window.LARIA_KLODEN_PREVIEW&&c._detailGeometry)||c.geometry;
+    return g&&pointInCountry(g===c.geometry?c:{geometry:g},ll.lon,ll.lat);
+  });
   let picked=hits.length===1?hits[0]:hits.length>1?[...hits].sort((a,b)=>geographicHitDistance(a,ll.lon,ll.lat)-geographicHitDistance(b,ll.lon,ll.lat))[0]:null;
   if(!picked){let best=null,dist=Infinity;for(const c of WORLD_COUNTRIES){if(!canMapCountry(c)||(!isTinyCountry(c)&&c.id!==globeSelected))continue;const p=globeProject(c.lon,c.lat,canvas._cssW,canvas._cssH);if(!p)continue;const d=Math.hypot(p[0]-x,p[1]-y);if(d<dist){dist=d;best=c}}const hitRadius=best&&isTinyCountry(best)?Math.min(34,Math.max(24,20+globeZoom*2.6)):18;if(dist<hitRadius)picked=best}
   if(picked)selectGlobeCountry(picked.id);
@@ -6922,7 +6945,7 @@ function finishSession(){
   if(landFlag){repeatButton.before(homeButton,progressButton)}
   else homeButton.before(repeatButton);
   const returnToKinnaklova=sessionScope?.type==='subject'&&sessionScope?.subject==='english';
-  document.getElementById('complete-home').textContent=landFlag?'Tilbake til Geografi':returnToKinnaklova?'Tilbake til Kinnaklova 🌿':(sessionScope?.type==='journey'||sessionScope?.type==='geo-journey')?(sessionScope?.subject==='math'?'Tilbake til Tallvika 🌿':sessionScope?.subject==='norwegian'?'Tilbake til Eggenipa 🌿':'Tilbake til reisekartet 🗺️'):sessionScope?.subject==='norwegian'?'Tilbake til Eggenipa 🌿':result.gradeCompleted?'Se troféet 🏆':result.journeyReward?'Se neste verden 🗺️':currentGrade()<=2?'Se hva jeg kan ⭐':'Tilbake til '+backLabel+' ⭐';
+  document.getElementById('complete-home').textContent=window.LARIA_KLODEN_PREVIEW&&sessionScope?.worldReturn?'Tilbake til Kloden':landFlag?'Tilbake til Geografi':returnToKinnaklova?'Tilbake til Kinnaklova 🌿':(sessionScope?.type==='journey'||sessionScope?.type==='geo-journey')?(sessionScope?.subject==='math'?'Tilbake til Tallvika 🌿':sessionScope?.subject==='norwegian'?'Tilbake til Eggenipa 🌿':'Tilbake til reisekartet 🗺️'):sessionScope?.subject==='norwegian'?'Tilbake til Eggenipa 🌿':result.gradeCompleted?'Se troféet 🏆':result.journeyReward?'Se neste verden 🗺️':currentGrade()<=2?'Se hva jeg kan ⭐':'Tilbake til '+backLabel+' ⭐';
   document.getElementById('complete-repeat').style.display=lastCompletedQuestions.length?'block':'none';
   showScreen('complete');
 }
@@ -6947,6 +6970,7 @@ function armJourneyWorldReaction(scope){
 }
 document.getElementById('complete-home').onclick=()=>{
   const scope=lastCompletedScope||{};
+  if(window.LARIA_KLODEN_PREVIEW&&scope.type==='country'&&scope.worldReturn){showScreen('world');return}
   if(isLandFlagScope(scope)){renderGeographyContinue();showScreen('geography');return}
   armJourneyWorldReaction(scope);
   if(scope.type==='subject'&&scope.subject==='english'){openSubject('english');return}
@@ -7146,7 +7170,28 @@ const WB2024_URL='https://api.worldbank.org/v2/country/all/indicator/SP.POP.TOTL
 const qualityStatus={map:false,population:false};
 function updateDataStatus(){const el=document.getElementById('data-status');if(!el)return;if(qualityStatus.map&&qualityStatus.population)el.textContent='Kart: Natural Earth 1:50m · befolkning: Verdensbanken 2024';else if(qualityStatus.map)el.textContent='Kart: Natural Earth 1:50m · befolkning bruker reserveverdier';else if(qualityStatus.population)el.textContent='Befolkning: Verdensbanken 2024 · kart bruker innebygd reserve';else el.textContent='Norske navn og hovedsteder · innebygde reservefakta er aktive offline'}
 function findCountryForFeature(p={}){const a2=[p.ISO_A2_EH,p.ISO_A2,p.WB_A2].find(v=>typeof v==='string'&&v.length===2&&v!=='-99');if(a2){const hit=WORLD_COUNTRIES.find(c=>c.a2===a2);if(hit)return hit}const a3=[p.ISO_A3_EH,p.ADM0_A3,p.ISO_A3,p.SOV_A3].find(v=>typeof v==='string'&&v.length===3&&v!=='-99');return a3?WORLD_COUNTRIES.find(c=>c.a3===a3):null}
-async function loadDetailedGeometry(){try{const r=await fetch(NE50_URL,{cache:'force-cache'});if(!r.ok)throw new Error('map '+r.status);const geo=await r.json();let updated=0;for(const f of geo.features||[]){const c=findCountryForFeature(f.properties);if(!c||!f.geometry)continue;c._detailGeometry=f.geometry;const px=Number(f.properties?.LABEL_X),py=Number(f.properties?.LABEL_Y);if(Number.isFinite(px)&&Number.isFinite(py)){c.lon=px;c.lat=py}updated++}qualityStatus.map=updated>150;updateDataStatus()}catch(e){updateDataStatus()}}
+let klodenContourPromise=null;
+function loadPreviewContours(){
+  if(!klodenContourPromise)klodenContourPromise=fetch('./assets/country-stories/world-contours-50m.json?v=kloden3',{cache:'force-cache'})
+    .then(r=>{if(!r.ok)throw Error('Konturer');return r.json()})
+    .then(data=>{
+      let count=0;
+      for(const c of WORLD_COUNTRIES){
+        const shape=data.geometry?.[c.a3];
+        if(['Polygon','MultiPolygon'].includes(shape?.type)){c._detailGeometry=shape;count++}
+      }
+      qualityStatus.map=count>150;updateDataStatus();
+      if(document.getElementById('world-screen')?.classList.contains('active')){
+        drawGlobe();window.LARIA_ATLAS_PERSPECTIVE?.redraw?.();
+      }
+    }).catch(()=>{
+      // Keep the fallback map usable; try again the next time Kloden opens.
+      klodenContourPromise=null;
+      updateDataStatus();
+    });
+  return klodenContourPromise;
+}
+async function loadDetailedGeometry(){if(window.LARIA_KLODEN_PREVIEW)return loadPreviewContours();try{const r=await fetch(NE50_URL,{cache:'force-cache'});if(!r.ok)throw new Error('map '+r.status);const geo=await r.json();let updated=0;for(const f of geo.features||[]){const c=findCountryForFeature(f.properties);if(!c||!f.geometry)continue;c._detailGeometry=f.geometry;const px=Number(f.properties?.LABEL_X),py=Number(f.properties?.LABEL_Y);if(Number.isFinite(px)&&Number.isFinite(py)){c.lon=px;c.lat=py}updated++}qualityStatus.map=updated>150;updateDataStatus()}catch(e){updateDataStatus()}}
 async function loadPopulation2024(){try{const r=await fetch(WB2024_URL,{cache:'force-cache'});if(!r.ok)throw new Error('population '+r.status);const data=await r.json(),rows=Array.isArray(data)&&Array.isArray(data[1])?data[1]:[];let updated=0;for(const row of rows){if(!row||row.value==null)continue;const code=String(row.countryiso3code||'').toUpperCase(),c=WORLD_COUNTRIES.find(x=>x.a3===code);if(!c)continue;c.population=Number(row.value);c.populationYear=2024;updated++}qualityStatus.population=updated>150;updateDataStatus()}catch(e){updateDataStatus()}}
 let qualityDataPromise=null;
 function loadQualityData(){
@@ -7295,7 +7340,7 @@ window.LARIA_TALLVIKA_BRIDGE={
 <script src="./laria-unified-v13.js?v=20261006-assets1" defer></script>
 <script src="./laria-navigation-v13.js?v=20261026-norsk-no-map1" defer></script>
 <script src="./norsk-object-extras-v1.js?v=20261026-all-early-norsk1" defer></script>
-<script src="./laria-task-scene-v15.js?v=20261126-kinnaklova-reading2-land-flag1-p4-language-country-hint1" defer></script>
+<script src="./laria-task-scene-v15.js?v=20261126-kinnaklova-reading2-land-flag1-p4-language-country-hint1-kloeden1" defer></script>
 <script src="./laria-fox-presence.js?v=20261027-nordlys-troll1" defer></script>
 <script src="./laria-troll-runtime-v1.js?v=20261126-troll-audition1" defer></script>
 <script src="./laria-troll-pose-v1.js?v=20261126-troll-b1" defer></script>
@@ -7304,10 +7349,10 @@ window.LARIA_TALLVIKA_BRIDGE={
 <script src="./globe-v24-art.js?v=globe36-pigment3" defer></script>
 <!-- Country discoveries: independent editorial content. -->
 <script src="./country-discoveries-v1.js?v=20261015-discoveries1" defer></script>
-<script src="./country-discoveries-ui-v1.js?v=20261015-discoveries1" defer></script>
-<script src="./globe-v25-renderer.js?v=20261015-discoveries1" defer></script>
-<script src="./laria-country-detail-premium-v1.js?v=20261015-discoveries1" defer></script>
-<script src="./atlas-perspective-v1.js?v=20261012-deepzoom32" defer></script>
+<script src="./country-discoveries-ui-v1.js?v=20261015-discoveries1-kloeden2" defer></script>
+<script src="./globe-v25-renderer.js?v=20261015-discoveries1-kloeden4e" defer></script>
+<script src="./laria-country-detail-premium-v1.js?v=20261015-discoveries1-kloeden2" defer></script>
+<script src="./atlas-perspective-v1.js?v=20261012-deepzoom32-kloeden4e" defer></script>
 <script src="./laria-premium-sign-art-v1.js?v=20261129-grounded-signs1" defer></script>
 <!-- One shared scene/navigation component for subject facades. No learning data changes. -->
 <script src="./laria-scene-ui-v1.js?v=20261127-trollbutikk-grade2-release2-word-games1" defer></script>
@@ -7356,7 +7401,7 @@ window.LARIA_TALLVIKA_BRIDGE={
 <script defer src="./laria-learning-identity-v1.js?v=20261126-world1"></script>
 <!-- Public-domain polar geometry is scoped to the new Oppdag renderer only. -->
 <script src="./discovery-antarctica-geography-v1.js?v=20261018-ne110-polar1" defer></script>
-<script src="./discovery-globe-phase1.js?v=20261018-antarctica-ne110-1" defer></script>
+<script src="./discovery-globe-phase1.js?v=20261018-antarctica-ne110-1-kloeden1" defer></script>
 
 <!-- premium-board-v8-2026-10-04 -->
 <!-- natural-journey-integration-v9-2026-10-04 -->
