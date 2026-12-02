@@ -1,0 +1,108 @@
+/* A subject companion is placed by the visible soles, not the bottom of
+   its transparent sprite. These clearings use the existing locked art;
+   no art crop, sign, actor scale, profile, or interaction is changed. */
+:is(#eggenipa-world .eg-hero .eg-companion-actor[data-eg="troll"],
+    #tallvika-world .tv-scene .tv-actor[data-troll-id],
+    #kinnaklova-world[data-ki-premium-art="approved"] .ki-stage .ki-companion-actor[data-ki="troll"],
+    #laria-geography-world .gv-scene .gv-troll[data-gv="troll"]){
+  /* Alpha > 90 on the three approved 887 × 1774 originals. */
+  --subject-troll-foot-offset:calc(var(--subject-troll-frame-height,var(--laria-front-troll-height)) * var(--subject-troll-sole-pad,.0552));
+  bottom:max(0px,calc(var(--subject-troll-ground,8%) - var(--subject-troll-foot-offset)))!important;
+}
+:is(#eggenipa-world .eg-companion-actor,#tallvika-world .tv-actor,
+    #kinnaklova-world .ki-companion-actor,#laria-geography-world .gv-troll):is([data-troll="lillesoster"],[data-troll-id="lillesoster"]){
+  --subject-troll-sole-pad:.1009;
+  --subject-troll-sole-center:48.3%;
+  --subject-troll-shadow-width:50%;
+}
+:is(#eggenipa-world .eg-companion-actor,#tallvika-world .tv-actor,
+    #kinnaklova-world .ki-companion-actor,#laria-geography-world .gv-troll):is([data-troll="lillebror"],[data-troll-id="lillebror"]){
+  --subject-troll-sole-pad:.1313;
+  --subject-troll-sole-center:47%;
+  --subject-troll-shadow-width:66%;
+}
+:is(#eggenipa-world .eg-hero .eg-companion-actor[data-eg="troll"],
+    #tallvika-world .tv-scene .tv-actor[data-troll-id],
+    #kinnaklova-world[data-ki-premium-art="approved"] .ki-stage .ki-companion-actor[data-ki="troll"],
+    #laria-geography-world .gv-scene .gv-troll[data-gv="troll"])::before{
+  content:"";
+  position:absolute;
+  left:var(--subject-troll-sole-center,54.5%);
+  bottom:var(--subject-troll-foot-offset);
+  width:var(--subject-troll-shadow-width,64%);
+  height:clamp(7px,calc(var(--subject-troll-frame-height,var(--laria-front-troll-height)) * .042),17px);
+  transform:translate(-50%,43%);
+  background:radial-gradient(ellipse at center,var(--subject-troll-shadow-ink,#26271769),transparent 72%);
+  pointer-events:none;
+  z-index:-1;
+}
+
+/* In Nordlysleiren, use the trail before the tent, not the fire or rocks. */
+#laria-geography-world .gv-scene .gv-troll[data-gv="troll"]{
+  --subject-troll-ground:10%;
+  --subject-troll-shadow-ink:#29222278;
+}
+#laria-geography-world .gv-scene.laria-reference-layout-v1 .gv-troll[data-gv="troll"]{
+  left:calc(63% - var(--laria-front-troll-width) / 2)!important;
+  right:auto!important;
+}
+
+@media(orientation:portrait){
+  /* The center-cropped Eggenipa foreground is a stream. The deck of
+     the bridge stays in shot, to the right of the activity signs. */
+  #eggenipa-world .eg-hero.laria-reference-layout-v1 .eg-companion-actor[data-eg="troll"]{
+    --subject-troll-ground:15.5%;
+    --subject-troll-shadow-ink:#34221478;
+    left:calc(59% - var(--laria-front-troll-width) / 2)!important;
+    right:auto!important;
+  }
+  /* The Tallvika portrait is top-aligned cover. Project the grassy
+     headland (about 74.5% down the 720 × 1280 art) at both crop ratios. */
+  #tallvika-world .tv-scene .tv-actor[data-troll-id]{
+    --subject-troll-ground:max(10%,calc(100% - max(74.5%,132.4vw)));
+  }
+}
+@media(orientation:portrait) and (max-width:767px){
+  #eggenipa-world .eg-hero .eg-companion-actor[data-eg="troll"],
+  #eggenipa-world .eg-hero.laria-reference-layout-v1 .eg-companion-actor[data-eg="troll"]{
+    --subject-troll-ground:15.5%;
+    --subject-troll-shadow-ink:#34221478;
+    left:calc(64% - var(--laria-front-troll-width) / 2)!important;
+    right:auto!important;
+  }
+  #laria-geography-world .gv-scene.laria-reference-layout-v1 .gv-troll[data-gv="troll"]{
+    left:calc(66% - var(--laria-front-troll-width) / 2)!important;
+  }
+}
+/* The widest short crops cut away the near right bank at Tallvika;
+   put the troll beside the waterfall instead, beyond the sign rail.
+   In Kinnaklova, the foreground field is left of the red building. */
+@media(orientation:landscape) and (min-width:740px) and (max-height:520px){
+  #tallvika-world .tv-scene.laria-reference-layout-v1 .tv-actor[data-troll-id]{
+    --subject-troll-ground:7.5%;
+    left:max(calc(34% - var(--laria-front-troll-width) / 2),
+             calc(var(--ref-left) + var(--ref-menu-width) + 12px))!important;
+    right:auto!important;
+  }
+  #tallvika-world .tv-scene.laria-reference-layout-v1 .tv-actor-speech{
+    left:calc(100% + 8px)!important;right:auto!important;bottom:56%!important;
+  }
+  #tallvika-world .tv-scene.laria-reference-layout-v1 .tv-actor-speech::after{
+    left:-8px!important;right:auto!important;top:42%!important;bottom:auto!important;transform:rotate(135deg)!important;
+  }
+  #kinnaklova-world[data-ki-premium-art="approved"] .ki-stage.laria-reference-layout-v1 .ki-companion-actor[data-ki="troll"]{
+    --subject-troll-ground:7.5%;
+    left:calc(51% - var(--laria-front-troll-width) / 2)!important;
+    right:auto!important;
+  }
+}
+
+/* The compact English facade has a smaller live sprite by design. */
+@media(orientation:portrait) and (max-width:767px) and (max-height:599px){
+  #kinnaklova-world[data-ki-art="ready"][data-ki-premium-art="approved"]
+    .ki-stage[data-laria-artwork-ui="separate"]:not(.laria-reference-layout-v1) .ki-companion-actor[data-ki="troll"]{
+    --subject-troll-frame-height:36vw;
+    --subject-troll-ground:calc(max(14px,env(safe-area-inset-bottom,0px)) + 1.9872vw);
+    bottom:max(0px,calc(var(--subject-troll-ground) - var(--subject-troll-foot-offset)))!important;
+  }
+}

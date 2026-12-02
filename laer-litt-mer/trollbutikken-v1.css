@@ -617,6 +617,16 @@
  }
 }
 
+/* The welcome helper is behind the counter, on the shop floor. In the
+   wide artwork the counter starts at 79% of the room, so its edge occludes
+   the feet instead of leaving a full-body cutout suspended above the wood. */
+@media(min-width:980px) and (min-height:650px) and (min-aspect-ratio:4/3){
+ #trollbutikken-screen .tb-room[data-tb-mode=entry] .tb-helper>.tb-actor{
+  transform:translateY(8dvh);
+  clip-path:inset(0 0 11.5dvh 0);
+ }
+}
+
 @media(min-width:980px) and (max-width:1120px) and (min-height:650px){
  #trollbutikken-screen .tb-room:is([data-tb-mode=owner],[data-tb-mode=free],[data-tb-mode=trip][data-tb-phase=pick]) .tb-basket{
    left:37%;right:5%;grid-template-columns:18% minmax(0,1fr);gap:12px;

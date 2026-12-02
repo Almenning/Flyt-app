@@ -13,6 +13,26 @@ const seed={version:7,progressSchemaVersion:3,
  masteryEvidence:{},skillEvidence:{},preferences:{sound:false,autoRead:false},
  recentCountryWin:null,lastMilestone:null,lastActivity:null,journey:{nodes:{},gradeWins:{},viewGrades:{}},
  answerLog:[],sessionLog:[],activeSession:null};
+async function visibleSole(actor){
+ return await actor.locator('img').evaluate(async img=>{
+  await img.decode();
+  const canvas=document.createElement('canvas');
+  canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
+  const ctx=canvas.getContext('2d');
+  ctx.drawImage(img,0,0);
+  const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+  const rect=img.getBoundingClientRect();
+  const paintedH=Math.min(rect.height,rect.width*img.naturalHeight/img.naturalWidth);
+  // Work from actual raster alpha, not the positioning constants.
+  for(let i=pixels.length-1;i>=3;i-=4){
+   if(pixels[i]>90){
+    const row=Math.floor((i-3)/4/canvas.width);
+    return rect.bottom-paintedH*(1-(row+1)/canvas.height);
+   }
+  }
+  throw new Error('Empty TrollActor image');
+ });
+}
 async function run(engine,name,viewport,corrupt=false,desktop=false,wideOptOut=false,invalidWing=false){
  const browser=await engine.launch({headless:true,args:engine===chromium?['--no-sandbox']:[]});
  try{
@@ -148,6 +168,17 @@ async function run(engine,name,viewport,corrupt=false,desktop=false,wideOptOut=f
    assert(troll.decoded&&troll.visible&&troll.width>=44&&troll.height>=44,
     'TrollActor must be a decoded visible separate image: '+JSON.stringify(troll));
    assert(troll.bottom<=troll.navTop+4,'the actor cannot overlap the footer: '+JSON.stringify(troll));
+   const initialSole=await visibleSole(actor);
+   const overlap=await actor.evaluate(el=>{
+    const a=el.getBoundingClientRect();
+    const controls=el.closest('.bc12').querySelectorAll(
+     '.bc15-v16-sign,.bc15-v16-reisen,.bc12-journey,.bc12-nav,.bc12-adult-entry');
+    return [...controls].filter(control=>{
+     const r=control.getBoundingClientRect();
+     return r.width>0&&r.height>0&&a.left<r.right&&a.right>r.left&&a.top<r.bottom&&a.bottom>r.top;
+    }).map(control=>control.className);
+   });
+   assert.deepEqual(overlap,[],'the troll must not cover any Home control');
    const fname=name+'-v16-'+orientation+(corrupt?'-sha-fallback':'')+'.png';
    if(!corrupt)await page.screenshot({path:path.join(folder,fname),fullPage:true});
    await home.locator('.bc15-v16-reisen').click();
@@ -158,13 +189,16 @@ async function run(engine,name,viewport,corrupt=false,desktop=false,wideOptOut=f
    assert.equal(await dialog.isVisible(),false);
    await actor.click();
    assert.equal(await actor.getAttribute('data-laria-troll-mood'),'wave','TrollActor tap must wave');
-   await home.locator('.bc12-nav [data-camp="wardrobe"]').click();
    const chooser=page.locator('#laria-premium-troll-dialog');
-   await chooser.waitFor({state:'visible',timeout:10000});
-   await chooser.locator('[data-troll-choice="lillesoster"]').click();
-   await page.waitForFunction(()=>document.querySelector('.bc15-v16-troll')?.dataset.troll==='lillesoster');
-   assert.match(await actor.locator('img').getAttribute('src'),/lillesoster\.webp$/);
-   await chooser.waitFor({state:'hidden',timeout:10000});
+   for(const id of ['lillebror','lillesoster']){
+    await home.locator('.bc12-nav [data-camp="wardrobe"]').click();
+    await chooser.waitFor({state:'visible',timeout:10000});
+    await chooser.locator('[data-troll-choice="'+id+'"]').click();
+    await page.waitForFunction(id=>document.querySelector('.bc15-v16-troll')?.dataset.troll===id,id);
+    assert.ok((await actor.locator('img').getAttribute('src')).endsWith('/'+id+'.webp'));
+    assert(Math.abs(await visibleSole(actor)-initialSole)<2,id+' must stand on the same ground');
+    await chooser.waitFor({state:'hidden',timeout:10000});
+   }
    const norwegian=home.locator('.bc15-v16-sign[data-bc15-subject="norwegian"]');
    if(desktop){
     await norwegian.focus();
