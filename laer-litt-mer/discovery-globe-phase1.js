@@ -1,4 +1,5 @@
 (()=>{'use strict';
+if(window.LARIA_KLODEN_PREVIEW)return;
 /*
  * Independent geographic paint layer for Enkel | Oppdag.
  * ?discovery-globe-preview=1 still selects the QA preview without a user tap.

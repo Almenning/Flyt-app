@@ -42,7 +42,7 @@ async function server(){
     app.once('error',reject);
     app.listen(0,'127.0.0.1',resolve);
   });
-  return {app,url:'http://127.0.0.1:'+app.address().port+'/?app=laria'};
+  return {app,url:'http://127.0.0.1:'+app.address().port+'/?app=laria&kloden=classic'};
 }
 async function run(engine,label,viewport,url,avatar='girl'){
   const browser=await engine.launch({headless:true,args:engine===chromium?['--no-sandbox']:[]});

@@ -17,10 +17,15 @@
       file:'./assets/country-stories/egypt-nile-v2.svg',
       title:'Nilen og pyramidene i Giza'
     }),
+    no:Object.freeze({file:'./assets/nordlysleiren/nordlysleiren-bluehour-landscape-v1.webp',title:'Nordlys ved en norsk fjord',candidateOnly:true}),
     td:Object.freeze({
       file:'./assets/country-stories/chad-sahel-ennedi-v2.svg',
       title:'Sahel og Ennedi'
     })
+  });
+  const PREVIEW_SCENES=Object.freeze({
+    eg:{file:'./assets/country-stories/egypt-nile-story-candidate.webp',credit:'Illustrasjon inspirert av Nilen'},
+    td:{file:'./assets/country-stories/chad-ennedi-story-candidate.webp',credit:'Illustrasjon inspirert av Ennedi'}
   });
   let paintFrame=0,lastCountry=null,lastId=null;
   function sceneFor(country){
@@ -110,7 +115,8 @@
     root.LARIA_COUNTRY_DISCOVERY_UI?.stopReading?.();
     lastCountry=country;lastId=id;
     const scene=sceneFor(country);
-    const featured=FEATURED_SCENES[id]||null;
+    const expedition=root.LARIA_KLODEN_PREVIEW===true;
+    const art=(expedition&&PREVIEW_SCENES[id])||FEATURED_SCENES[id];const featured=art&&(!art.candidateOnly||expedition)?art:null;
     const trollSrc=root.LARIA_TROLL_ACTOR?.selected?.()?.src||
       root.LARIA_FOX?.worldSource?.(root.LARIA_FOX?.choice?.()||'boy')||'';
     const foxMarkup=trollSrc?
@@ -127,14 +133,14 @@
     const note=country.note?
       '<p class="country-story-note">'+esc(country.note)+'</p>':'';
     target.innerHTML=
-      '<article class="country-story'+(country.name.length>18?' is-long-name':'')+'" data-country-detail="'+esc(id)+
+      '<article class="country-story'+(country.name.length>18?' is-long-name':'')+(expedition?' country-expedition':'')+'" data-country-detail="'+esc(id)+
       '" data-tone="'+esc(scene.tone)+'" aria-label="'+esc('Oppdag '+country.name)+'">'+
         '<div class="country-story-board">'+
           (featured?'<img class="country-story-hero-art" src="'+esc(featured.file)+
             '" alt="" aria-hidden="true" decoding="async" draggable="false">':'')+
           '<canvas aria-hidden="true"></canvas>'+
           '<div class="country-story-topline">'+
-            '<span class="country-story-kicker">✦ Lærias verdensreise</span>'+
+            '<span class="country-story-kicker">'+(expedition&&featured?.credit?esc(featured.credit):'✦ Lærias verdensreise')+'</span>'+
             '<span class="country-story-status">'+esc(statusLabel)+'</span>'+
           '</div>'+
           '<div class="country-story-title">'+
@@ -143,7 +149,7 @@
             '<h1>'+esc(country.name)+'</h1>'+
             '<p class="country-story-tagline">'+esc(scene.tag)+'</p>'+
           '</div>'+
-          foxMarkup+
+          (expedition&&featured?'':foxMarkup)+
         '</div>'+
         '<div class="country-story-main">'+
           (root.LARIA_COUNTRY_DISCOVERY_UI?.intro(id,country)||'<header><h2>Kort om '+esc(country.name)+'</h2></header>')+
@@ -163,6 +169,15 @@
           '</div>'+
         '</div>'+
       '</article>';
+    if(expedition){
+      const status=target.querySelector('.country-story-status');
+      if(status?.textContent==='Ikke startet')status.hidden=true;
+      const practice=target.querySelector('.country-story-practice');
+      const title=target.querySelector('.country-story-title');
+      if(practice&&title)title.appendChild(practice);
+      const back=byId('detail-back');
+      if(back){back.textContent='← Tilbake';back.setAttribute('aria-label','Tilbake')}
+    }
     root.LARIA_COUNTRY_DISCOVERY_UI?.mount(target,id);
     // Paint the silhouette before the page becomes visible, avoiding an empty
     // parchment panel on first paint in WebKit. Redraw at full size next frame.
