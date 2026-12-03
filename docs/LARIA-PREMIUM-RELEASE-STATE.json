@@ -63,59 +63,59 @@
   },
   "devices": {
     "ipadLandscape": {
-      "prHead": "5bf89c11e0a6564f68885b0ab4dbb43775f82526",
-      "actionsRun": 46905108198,
+      "prHead": "9b8fb418ee46f1fcffc70017704d1cb317a21cc8",
+      "actionsRun": 46949953465,
       "chromiumAndWebkit": true,
       "ownerApproved": true,
-      "screenshotArtifactId": 15619003068,
-      "ownerReviewScope": "2026-12-01, #296: exact-tree browser screenshots refreshed for the approved Trollbutikken delta. Earlier owner visual acceptance of unchanged screens is retained. New owner approval applies to the shown Trollbutikken update; the Actions run is browser emulation and not a new physical-device or child test. 2026-12-02, #297: Tore approved the shown Kloden v4 for publishing. Only that visible feature is covered by the new product approval; the narrow 320px title repair is compatibility-only. Browser evidence refreshed on the verified tree, not a new physical device or child usability test."
+      "screenshotArtifactId": 15644032843,
+      "ownerReviewScope": "2026-12-01, #296: exact-tree browser screenshots refreshed for the approved Trollbutikken delta. Earlier owner visual acceptance of unchanged screens is retained. New owner approval applies to the shown Trollbutikken update; the Actions run is browser emulation and not a new physical-device or child test. 2026-12-02, #297: Tore approved the shown Kloden v4 for publishing. Only that visible feature is covered by the new product approval; the narrow 320px title repair is compatibility-only. Browser evidence refreshed on the verified tree, not a new physical device or child usability test. 2026-12-02, #298: Tore approved the shown grounded troll placement on Home and the subject scenes, including the scoped Trollbutikken welcome. The iPad adjustment preserves the shared scale. Unchanged prior design approvals remain scoped. New screenshots and runs are browser emulation, not a new physical-device or child usability test."
     },
     "ipadPortrait": {
-      "prHead": "5bf89c11e0a6564f68885b0ab4dbb43775f82526",
-      "actionsRun": 46905108198,
+      "prHead": "9b8fb418ee46f1fcffc70017704d1cb317a21cc8",
+      "actionsRun": 46949953465,
       "chromiumAndWebkit": true,
       "ownerApproved": true,
-      "screenshotArtifactId": 15619003068,
-      "ownerReviewScope": "2026-12-01, #296: exact-tree browser screenshots refreshed for the approved Trollbutikken delta. Earlier owner visual acceptance of unchanged screens is retained. New owner approval applies to the shown Trollbutikken update; the Actions run is browser emulation and not a new physical-device or child test. 2026-12-02, #297: Tore approved the shown Kloden v4 for publishing. Only that visible feature is covered by the new product approval; the narrow 320px title repair is compatibility-only. Browser evidence refreshed on the verified tree, not a new physical device or child usability test."
+      "screenshotArtifactId": 15644032843,
+      "ownerReviewScope": "2026-12-01, #296: exact-tree browser screenshots refreshed for the approved Trollbutikken delta. Earlier owner visual acceptance of unchanged screens is retained. New owner approval applies to the shown Trollbutikken update; the Actions run is browser emulation and not a new physical-device or child test. 2026-12-02, #297: Tore approved the shown Kloden v4 for publishing. Only that visible feature is covered by the new product approval; the narrow 320px title repair is compatibility-only. Browser evidence refreshed on the verified tree, not a new physical device or child usability test. 2026-12-02, #298: Tore approved the shown grounded troll placement on Home and the subject scenes, including the scoped Trollbutikken welcome. The iPad adjustment preserves the shared scale. Unchanged prior design approvals remain scoped. New screenshots and runs are browser emulation, not a new physical-device or child usability test."
     },
     "iphonePortrait": {
-      "prHead": "5bf89c11e0a6564f68885b0ab4dbb43775f82526",
-      "actionsRun": 46905108029,
+      "prHead": "9b8fb418ee46f1fcffc70017704d1cb317a21cc8",
+      "actionsRun": 46949953514,
       "chromiumAndWebkit": true,
       "ownerApproved": true,
-      "screenshotArtifactId": 15617521833,
-      "ownerReviewScope": "2026-11-28: Sheet A: A2–A6 in original review; replacement A1 in second review. Hjem approved separately earlier. See LARIA-VISUAL-APPROVAL-2026-11-28.md. Not approval of Kinnaklova artwork, Trollvekten or child test. 2026-12-01, #296: exact-tree browser screenshots refreshed for the approved Trollbutikken delta. Earlier owner visual acceptance of unchanged screens is retained. New owner approval applies to the shown Trollbutikken update; the Actions run is browser emulation and not a new physical-device or child test. 2026-12-02, #297: Tore approved the shown Kloden v4 for publishing. Only that visible feature is covered by the new product approval; the narrow 320px title repair is compatibility-only. Browser evidence refreshed on the verified tree, not a new physical device or child usability test.",
-      "webkitScreenshotArtifactId": 15618841459
+      "screenshotArtifactId": 15644110350,
+      "ownerReviewScope": "2026-11-28: Sheet A: A2–A6 in original review; replacement A1 in second review. Hjem approved separately earlier. See LARIA-VISUAL-APPROVAL-2026-11-28.md. Not approval of Kinnaklova artwork, Trollvekten or child test. 2026-12-01, #296: exact-tree browser screenshots refreshed for the approved Trollbutikken delta. Earlier owner visual acceptance of unchanged screens is retained. New owner approval applies to the shown Trollbutikken update; the Actions run is browser emulation and not a new physical-device or child test. 2026-12-02, #297: Tore approved the shown Kloden v4 for publishing. Only that visible feature is covered by the new product approval; the narrow 320px title repair is compatibility-only. Browser evidence refreshed on the verified tree, not a new physical device or child usability test. 2026-12-02, #298: Tore approved the shown grounded troll placement on Home and the subject scenes, including the scoped Trollbutikken welcome. The iPad adjustment preserves the shared scale. Unchanged prior design approvals remain scoped. New screenshots and runs are browser emulation, not a new physical-device or child usability test.",
+      "webkitScreenshotArtifactId": 15643786124
     },
     "iphoneLandscape": {
-      "prHead": "5bf89c11e0a6564f68885b0ab4dbb43775f82526",
-      "actionsRun": 46905108029,
+      "prHead": "9b8fb418ee46f1fcffc70017704d1cb317a21cc8",
+      "actionsRun": 46949953514,
       "chromiumAndWebkit": true,
       "ownerApproved": true,
-      "screenshotArtifactId": 15618886283,
-      "ownerReviewScope": "2026-11-28: Sheet B: B1/B3/B4/B6 in original review; replacements B2/B5 in second review. Hjem approved separately earlier. See LARIA-VISUAL-APPROVAL-2026-11-28.md. Not approval of Kinnaklova artwork, Trollvekten or child test. 2026-12-01, #296: exact-tree browser screenshots refreshed for the approved Trollbutikken delta. Earlier owner visual acceptance of unchanged screens is retained. New owner approval applies to the shown Trollbutikken update; the Actions run is browser emulation and not a new physical-device or child test. 2026-12-02, #297: Tore approved the shown Kloden v4 for publishing. Only that visible feature is covered by the new product approval; the narrow 320px title repair is compatibility-only. Browser evidence refreshed on the verified tree, not a new physical device or child usability test.",
-      "webkitScreenshotArtifactId": 15618830722
+      "screenshotArtifactId": 15644685101,
+      "ownerReviewScope": "2026-11-28: Sheet B: B1/B3/B4/B6 in original review; replacements B2/B5 in second review. Hjem approved separately earlier. See LARIA-VISUAL-APPROVAL-2026-11-28.md. Not approval of Kinnaklova artwork, Trollvekten or child test. 2026-12-01, #296: exact-tree browser screenshots refreshed for the approved Trollbutikken delta. Earlier owner visual acceptance of unchanged screens is retained. New owner approval applies to the shown Trollbutikken update; the Actions run is browser emulation and not a new physical-device or child test. 2026-12-02, #297: Tore approved the shown Kloden v4 for publishing. Only that visible feature is covered by the new product approval; the narrow 320px title repair is compatibility-only. Browser evidence refreshed on the verified tree, not a new physical device or child usability test. 2026-12-02, #298: Tore approved the shown grounded troll placement on Home and the subject scenes, including the scoped Trollbutikken welcome. The iPad adjustment preserves the shared scale. Unchanged prior design approvals remain scoped. New screenshots and runs are browser emulation, not a new physical-device or child usability test.",
+      "webkitScreenshotArtifactId": 15641489726
     },
     "desktop": {
-      "prHead": "5bf89c11e0a6564f68885b0ab4dbb43775f82526",
-      "actionsRun": 46905108029,
+      "prHead": "9b8fb418ee46f1fcffc70017704d1cb317a21cc8",
+      "actionsRun": 46949953514,
       "chromiumAndWebkit": true,
       "ownerApproved": true,
-      "screenshotArtifactId": 15618536513,
-      "ownerReviewScope": "2026-11-28: Sheet C: C1–C6 in original review. Hjem approved separately earlier. See LARIA-VISUAL-APPROVAL-2026-11-28.md. Not approval of Kinnaklova artwork, Trollvekten or child test. 2026-12-01, #296: exact-tree browser screenshots refreshed for the approved Trollbutikken delta. Earlier owner visual acceptance of unchanged screens is retained. New owner approval applies to the shown Trollbutikken update; the Actions run is browser emulation and not a new physical-device or child test. 2026-12-02, #297: Tore approved the shown Kloden v4 for publishing. Only that visible feature is covered by the new product approval; the narrow 320px title repair is compatibility-only. Browser evidence refreshed on the verified tree, not a new physical device or child usability test.",
-      "webkitScreenshotArtifactId": 15618131832
+      "screenshotArtifactId": 15641604857,
+      "ownerReviewScope": "2026-11-28: Sheet C: C1–C6 in original review. Hjem approved separately earlier. See LARIA-VISUAL-APPROVAL-2026-11-28.md. Not approval of Kinnaklova artwork, Trollvekten or child test. 2026-12-01, #296: exact-tree browser screenshots refreshed for the approved Trollbutikken delta. Earlier owner visual acceptance of unchanged screens is retained. New owner approval applies to the shown Trollbutikken update; the Actions run is browser emulation and not a new physical-device or child test. 2026-12-02, #297: Tore approved the shown Kloden v4 for publishing. Only that visible feature is covered by the new product approval; the narrow 320px title repair is compatibility-only. Browser evidence refreshed on the verified tree, not a new physical device or child usability test. 2026-12-02, #298: Tore approved the shown grounded troll placement on Home and the subject scenes, including the scoped Trollbutikken welcome. The iPad adjustment preserves the shared scale. Unchanged prior design approvals remain scoped. New screenshots and runs are browser emulation, not a new physical-device or child usability test.",
+      "webkitScreenshotArtifactId": 15641789746
     }
   },
   "regression": {
-    "greenOnPrHead": "5bf89c11e0a6564f68885b0ab4dbb43775f82526",
-    "fullWorkflowRun": 46905107663,
-    "fullWorkflowMergeRef": "cc1211a2880f0fd8ce75acfe4525434402aac16c",
-    "fullWorkflowTree": "9536cb8440d41ca7a4f1c6c7bc13f56d1714d38e",
-    "ipadGreenOnPrHead": "5bf89c11e0a6564f68885b0ab4dbb43775f82526",
-    "ipadGreenRun": 46905108198,
-    "demoGreenRun": 46905108029,
-    "continuousSmokeGreenRun": 46905108423,
-    "iosBuildGreenRun": 46905108284
+    "greenOnPrHead": "9b8fb418ee46f1fcffc70017704d1cb317a21cc8",
+    "fullWorkflowRun": 46949953487,
+    "fullWorkflowMergeRef": "74f3a355e2aef3d6a43bf192da47762662b12a32",
+    "fullWorkflowTree": "c3e7a08fde401ede6f4bad1c41254ebccec6c1b1",
+    "ipadGreenOnPrHead": "9b8fb418ee46f1fcffc70017704d1cb317a21cc8",
+    "ipadGreenRun": 46949953465,
+    "demoGreenRun": 46949953514,
+    "continuousSmokeGreenRun": 46949953812,
+    "iosBuildGreenRun": 46949954161
   },
   "childUsabilityTest": true,
   "childUsabilityEvidence": {

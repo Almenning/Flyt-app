@@ -307,6 +307,43 @@ function syncGreeting(host){
  }
 }
 
+// Transparent padding below the visible soles in the approved 887×1774 B sprites.
+const SOLE_INSET={storesoster:98/1774,lillesoster:179/1774,lillebror:233/1774};
+function groundTroll(host,actor,box,portrait,phone){
+ // Coordinates in the original artwork, not the viewport. Keep the full
+ // character clear of the two journey boards and the bottom navigation.
+ const [x,y]=portrait?(phone?[.685,.675]:[.866,.834]):[.833,.769];
+ const home=host.getBoundingClientRect();
+ const rect=actor.getBoundingClientRect();
+ const nav=host.querySelector('.bc12-nav')?.getBoundingClientRect();
+ const journey=host.querySelector('.bc12-journey')?.getBoundingClientRect();
+ const extra=phone?4:6;
+ const {width:w,height:h}=rect;
+ const spriteHeight=Math.min(h,w*2);
+ const center=box.left+box.width*x;
+ const minLeft=portrait&&!phone&&journey?journey.right-home.left+extra:extra;
+ // At the narrow iPad aspect ratio, use the edge gutter rather than shrinking
+ // this actor relative to the four subject fronts. Keep its transparent
+ // edge outside the journey hitbox without changing the sprite scale.
+ const rightGutter=portrait&&!phone&&minLeft+w+extra>box.viewW?0:extra;
+ const left=Math.min(box.viewW-w-rightGutter,Math.max(minLeft,center-w/2));
+ let limit=nav?nav.top-home.top:box.viewH;
+ if(phone&&portrait){
+  // Compact iPhones bring the centered Reisen plank closer to this patch
+  // of grass. Keep even the transparent part of the actor out of its hit area.
+  const reisen=host.querySelector('.bc15-v16-reisen')?.getBoundingClientRect();
+  if(reisen&&home.left+left<reisen.right&&home.left+left+w>reisen.left)
+   limit=Math.min(limit,reisen.top-home.top);
+ }
+ const ground=Math.min(box.top+box.height*y,limit-extra-spriteHeight*SOLE_INSET.lillebror);
+ const inset=portrait&&!phone&&journey?Math.max(0,journey.right-home.left-left):0;
+ if(inset>0)actor.style.setProperty('clip-path','inset(-8px -8px -10px '+inset+'px)');
+ else actor.style.removeProperty('clip-path');
+ actor.style.setProperty('left',left+'px','important');
+ actor.style.setProperty('--bc15-troll-ground',ground+'px');
+ actor.style.setProperty('--bc15-troll-height',h+'px');
+ actor.style.setProperty('--bc15-troll-sprite-height',spriteHeight+'px');
+}
 function syncTroll(host){
  const actor=host?.querySelector('.bc15-v16-troll');
  if(!actor)return;
@@ -316,6 +353,7 @@ function syncTroll(host){
  const label=companion?.label?.(id)||'Storesøster';
  const img=actor.querySelector('img');
  actor.dataset.troll=id;
+ actor.style.setProperty('--bc15-troll-sole',String(SOLE_INSET[id]??SOLE_INSET.storesoster));
  actor.setAttribute('aria-label',label+' er med deg. Trykk for å si hei.');
  if(img&&img.getAttribute('src')!==src)img.setAttribute('src',src);
  if(img)img.dataset.troll=id;
@@ -449,19 +487,7 @@ async function activate(host,{portrait,isCurrent}){
  place(greeting,box,v.ui.greeting);
  syncGreeting(host);
  const troll=ensureTroll(host);
- if(desktop||phone){
-  // Troll is a separate live DOM actor. Anchor it to the visible scene
-  // above the illustrated footer, not to the desktop browser window.
-  const [x,ground]=phone&&portrait?[.574,.628]:portrait?[.745,.82]:[.765,.79];
-  const anchorX=box.left+box.width*x;
-  const anchorY=box.top+box.height*ground;
-  // The minimum live touch width can extend the art-derived anchor past
-  // the right edge on 320px phones. Contain it without moving the approved
-  // 390px composition or changing any illustrated pixels.
-  const trollLeft=phone&&portrait?'min('+anchorX+'px, calc(100% - var(--laria-front-troll-width)))':anchorX+'px';
-  troll.style.setProperty('left',trollLeft,'important');
-  troll.style.setProperty('top','calc('+anchorY+'px - var(--laria-front-troll-height))','important');
- }
+ groundTroll(host,troll,box,portrait,phone);
  if(old&&old!==activeUrl)URL.revokeObjectURL(old);
  return true;
 }
