@@ -109,8 +109,15 @@ assert.match(kinnaklova,/PREMIUM_CLEAN_ART_APPROVED\?UI_FREE_ART:LOCKED_ART/,
  'Unapproved English must keep its original landscape');
 assert.match(refLayout,/english:'Kinnaklova'/,
  'Engelsk must share the same reference heading as Norsk and Matte');
-assert.match(refLayout,/english:\{words:'words',sentences:'sentences',reading:'reading','word-games':'words'\}/,
- 'Engelsk must keep original destinations and add the live Word Games route');
+assert.match(refLayout,/english:\{words:'words',sentences:'sentences',reading:'reading','word-games':'words','picture-hunt':'pictureHunt','word-hunt':'table'\}/,
+ 'Engelsk must keep original destinations and use distinct icons for both direct games');
+const sceneUI=file('laria-scene-ui-v1.js');
+assert.match(sceneUI, /'words,sentences,reading,picture-hunt,word-hunt'/,
+ 'The direct English rail must expose exactly five destinations');
+assert.match(kinnaklova, /LARIA_BILDEJAKT_PILOT\?\.open\(\{lang:'en',origin:button\}\)/,
+ 'Find the Words must open directly in the English picture game');
+assert.match(kinnaklova, /LARIA_ENGLISH_WORD_GAMES\?\.open\?\.\(button,'grid'\)/,
+ 'Word Hunt must open directly on the letter grid');
 assert.match(refLayout,/scene\.closest\('#kinnaklova-world'\)\?\.dataset\.kiPremiumArt!=='approved'/,
  'Kinnaklova cannot gain duplicate signs while its painting contains signs');
 assert.match(kinnStyle,/--ref-menu-width:/,

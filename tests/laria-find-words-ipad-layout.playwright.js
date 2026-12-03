@@ -43,7 +43,7 @@ function serve() {
     });
     server.once('error', reject);
     server.listen(0, '127.0.0.1', () => resolve({
-      server, url: 'http://127.0.0.1:' + server.address().port + '/laer-litt-mer/?app=laria'
+      server, url: 'http://127.0.0.1:' + server.address().port + '/laer-litt-mer/?app=laria&bildejakt=classic'
     }));
   });
 }

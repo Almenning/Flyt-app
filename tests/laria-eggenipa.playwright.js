@@ -5,7 +5,9 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const {chromium,webkit}=require('playwright');
-const url=process.env.QA_URL||'http://127.0.0.1:8765/laer-litt-mer/?app=laria';
+// Explicitly exercise the legacy route; the new default entry has its own browser matrix.
+const url=new URL(process.env.QA_URL||'http://127.0.0.1:8765/laer-litt-mer/?app=laria');
+url.searchParams.set('bildejakt','classic');
 const out=process.env.LARIA_EGGENIPA_SCREENSHOTS;
 const state={
  version:7,progressSchemaVersion:3,profile:{grade:2,onboarded:true,name:'Eggenipa QA',avatar:'girl',setupVersion:2,tallvikaTroll:'lillesoster'},
@@ -51,7 +53,7 @@ async function run(engine,browserType,view,viewport){
   page.on('pageerror',e=>errors.push(e.message));
   await page.route('https://raw.githubusercontent.com/**',r=>r.abort());
   await page.route('https://api.worldbank.org/**',r=>r.abort());
-  await page.goto(url,{waitUntil:'domcontentloaded',timeout:80000});
+  await page.goto(url.toString(),{waitUntil:'domcontentloaded',timeout:80000});
   await openHomeSubject(page,'norwegian');
   await page.locator('#eggenipa-world:visible').waitFor({timeout:16000});
   const label=engine+'-'+view;

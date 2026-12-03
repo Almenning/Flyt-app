@@ -99,9 +99,9 @@ async function run(browserType,name,viewport){
   await page.goto(url,{waitUntil:'domcontentloaded',timeout:90000});
   await visitEnglish(page);
   const world=page.locator('#kinnaklova-world');
-  assert.equal(await world.locator('.ki-card').count(),3,name+' missing three direct English places');
+  assert.deepEqual(await world.locator('.ki-card').evaluateAll(cards=>cards.map(card=>card.dataset.ki)),['words','sentences','reading','picture-hunt','word-hunt'],name+' missing five direct English places');
   assert.deepEqual(await world.locator('.ki-painted-hit').evaluateAll(nodes=>nodes.map(node=>node.dataset.ki)),
-    ['home','words','sentences','reading','word-games'],name+' missing or duplicated Home or English activity sign');
+    ['home','words','sentences','reading','picture-hunt','word-hunt'],name+' missing or duplicated Home or English activity sign');
   assert.equal(await world.locator('.ki-master').getAttribute('width'),'1672',name+' wrong art width');
   assert.equal(await world.locator('.ki-master').getAttribute('height'),'941',name+' wrong art height');
   assert.equal(await page.locator('#subject-screen.locked-journey-active').count(),0,name+' old map still active');
@@ -322,7 +322,7 @@ async function rejectPoisonedSameSizeArt(){
    'A SHA-rejected Kinnaklova must hide live sign touch targets: '+JSON.stringify(poisonedSign));
   assert.equal(poisonedSign.visibility,'hidden',
    'A SHA-rejected Kinnaklova sign is painted: '+JSON.stringify(poisonedSign));
-  assert.equal(await page.locator('#kinnaklova-world .ki-card').count(),3,
+  assert.deepEqual(await page.locator('#kinnaklova-world .ki-card').evaluateAll(cards=>cards.map(card=>card.dataset.ki)),['words','sentences','reading','picture-hunt','word-hunt'],
    'Even with incorrect art, real English activities must remain reachable');
   console.log('[KINNAKLOVA] missing or poisoned art correctly blocked in Chromium');
   await context.close();

@@ -23,6 +23,7 @@
   multiply:'<path d="M5 5 19 19M19 5 5 19"/><circle cx="12" cy="12" r="10"/>',
   fraction:'<circle cx="12" cy="12" r="10"/><path d="M12 2v10h10M5 19l7-7"/>',
   table:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>',
+  pictureHunt:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m4 17 5-5 3 3 4-5 4 5"/>',
   shop:'<path d="M4 11h16l-2 10H6zm3 0 3-7m7 7-3-7M9 15v3m6-3v3"/>',
   journey:'<path d="m4 20 8-16 8 16-8-4-8 4z"/><circle cx="12" cy="12" r="2"/>',
   globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2c6 5 6 15 0 20M12 2c-6 5-6 15 0 20"/>',
@@ -137,7 +138,7 @@
   const activitiesByWorld={
    norwegian:{words:'words',find:'find',reading:'reading'},
    math:{multiply:'multiply',fraction:'fraction',table:'table',shop:'shop'},
-   english:{words:'words',sentences:'sentences',reading:'reading','word-games':'words'},
+   english:{words:'words',sentences:'sentences',reading:'reading','word-games':'words','picture-hunt':'pictureHunt','word-hunt':'table'},
    geography:{journey:'journey',globe:'globe',country:'country'}
   };
   for(const button of rail.querySelectorAll('.laria-wayfinder')){

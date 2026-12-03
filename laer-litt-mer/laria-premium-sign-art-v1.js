@@ -22,6 +22,8 @@
   'tv:shop':enamel('<path d="M4 14h24l-3.5 13h-17z" fill="#ffb171"/><path d="m9 14 4-8m10 8-4-8M11 18v5m5-5v5m5-5v5" fill="none"/>'+twinkle),
   'ki:words':enamel('<rect x="4" y="5" width="15" height="15" rx="3" transform="rotate(-8 11 12)" fill="#a9d49c"/><rect x="15" y="14" width="14" height="14" rx="3" transform="rotate(7 21 21)" fill="#f49b9f"/><path d="m7 15 3-7 3 7m-5-2h4m6 11v-7h3q4 1 1 3 4 2 0 4z" fill="none" stroke-width="1.8"/>'),
   'ki:sentences':enamel('<path d="M13 14h12q4 0 4 4v6l-4-2H13q-3 0-3-3v-2q0-3 3-3z" fill="#f2ad81"/><path d="M6 5h15q4 0 4 4v4q0 4-4 4H11l-7 5v-5q-2-1-2-4V9q0-4 4-4z" fill="#93d4e3"/><path d="M8 11h1m4 0h1m4 0h1" fill="none" stroke-width="2.3"/>'),
+  'ki:picture-hunt':enamel('<rect x="3" y="5" width="26" height="22" rx="2.5" fill="#f2bd69"/><rect x="6" y="8" width="20" height="16" rx="1" fill="#9ad5ea"/><circle cx="20" cy="12" r="2" fill="#ffdd87"/><path d="m6 23 7-10 5 6 3-3 5 7z" fill="#79ae7a"/>'),
+  'ki:word-hunt':enamel('<rect x="5" y="5" width="22" height="22" rx="4" fill="#ffcc83"/><path d="M12 7v18m8-18v18M7 12h18M7 20h18" fill="none"/><path d="m8 23 15-15" stroke="#bb4d38" stroke-width="2.3"/>'+twinkle),
   'ki:word-games':enamel('<rect x="5" y="5" width="22" height="22" rx="4" fill="#ffcc83"/><path d="M12 7v18m8-18v18M7 12h18M7 20h18" fill="none"/><circle cx="16" cy="16" r="3.3" fill="#f492a1"/>'+twinkle),
   'ki:reading':enamel(book('#8fd4ce')+twinkle),
   'gv:journey':enamel('<path d="M3 26 16 8l13 18z" fill="#f1ad72"/><path d="m13 26 4-10 4 10" fill="#724110"/>'+twinkle),
@@ -31,7 +33,7 @@
  const labels={
   eg:{words:'Ordjakt',find:'Finn ordene',reading:'Lesekroken'},
   tv:{multiply:'Gangemagi',fraction:'Brøklab',table:'Gangetabellen',shop:'Trollbutikken'},
-  ki:{words:'Ord',sentences:'Setninger',reading:'Lesing','word-games':'Ordlek'},
+  ki:{words:'Ord',sentences:'Setninger',reading:'Lesing','word-games':'Ordlek','picture-hunt':'Find the Words','word-hunt':'Word Hunt'},
   gv:{globe:'Kloden',country:'Land og flagg'}
  };
  const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n));

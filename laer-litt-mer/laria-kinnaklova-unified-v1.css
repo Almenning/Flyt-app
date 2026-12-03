@@ -316,3 +316,22 @@
   inset:auto 8% max(14px,env(safe-area-inset-bottom,0px)) auto!important;
  }
 }
+
+/* The five approved destinations are one left-hand rail, not two menus.
+   Short viewports keep the same hit target and put the height into spacing. */
+@media (max-width:767px) and (orientation:portrait){
+ #kinnaklova-world[data-ki-premium-art="approved"] .ki-stage[data-ki-split-word-games][data-laria-reference-mode="activities"]
+ > nav.laria-scene-navigation.laria-premium-sign-rail[data-laria-premium-sign-art]{
+  width:clamp(153px,43vw,186px)!important;
+ }
+}
+@media (orientation:landscape) and (max-height:420px){
+ #kinnaklova-world[data-ki-premium-art="approved"] .ki-stage[data-ki-split-word-games]
+ > nav.laria-scene-navigation{
+  gap:3px!important;
+ }
+ #kinnaklova-world[data-ki-premium-art="approved"] .ki-stage[data-ki-split-word-games]
+ > nav.laria-scene-navigation > button.ki-painted-hit{
+  min-height:44px!important;max-height:46px!important;
+ }
+}

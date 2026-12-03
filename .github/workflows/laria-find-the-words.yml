@@ -5,6 +5,14 @@ on:
     branches: [main]
     paths:
       - 'laer-litt-mer/find-the-words*'
+      - 'laer-litt-mer/laria-bildejakt-pilot.*'
+      - 'laer-litt-mer/assets/bildejakt-pilot/**'
+      - 'laer-litt-mer/eggenipa.*'
+      - 'laer-litt-mer/kinnaklova.*'
+      - 'laer-litt-mer/english-word-games-v1.*'
+      - 'laer-litt-mer/index.html'
+      - 'tests/laria-bildejakt-direct.playwright.js'
+      - 'tests/helpers/laria-home-open-subject.cjs'
       - 'laer-litt-mer/laria-navigation-v13.*'
       - 'tests/laria-find-the-words.playwright.js'
       - 'tests/laria-find-words-ipad-layout.playwright.js'
@@ -13,6 +21,14 @@ on:
     branches: [main]
     paths:
       - 'laer-litt-mer/find-the-words*'
+      - 'laer-litt-mer/laria-bildejakt-pilot.*'
+      - 'laer-litt-mer/assets/bildejakt-pilot/**'
+      - 'laer-litt-mer/eggenipa.*'
+      - 'laer-litt-mer/kinnaklova.*'
+      - 'laer-litt-mer/english-word-games-v1.*'
+      - 'laer-litt-mer/index.html'
+      - 'tests/laria-bildejakt-direct.playwright.js'
+      - 'tests/helpers/laria-home-open-subject.cjs'
       - 'laer-litt-mer/laria-navigation-v13.*'
       - 'tests/laria-find-the-words.playwright.js'
       - 'tests/laria-find-words-ipad-layout.playwright.js'
@@ -53,6 +69,13 @@ jobs:
         run: |
           node --check tests/laria-find-words-ipad-layout.playwright.js
           node tests/laria-find-words-ipad-layout.playwright.js
+      - name: Play the two new direct-entry routes on iPhone, iPad and desktop
+        env:
+          FIND_WORDS_SCREENSHOTS: /tmp/laria-find-words/direct
+        run: |
+          node --check laer-litt-mer/laria-bildejakt-pilot.js
+          node --check tests/laria-bildejakt-direct.playwright.js
+          node tests/laria-bildejakt-direct.playwright.js
       - name: Preserve screenshot evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -96,6 +119,16 @@ jobs:
           # Compare live bytes to the checked-out main commit instead of stale
           # hard-coded asset version strings, which caused a false failure.
           base="https://almenning.github.io/Flyt-app/laer-litt-mer"
+          verify_direct_assets() {
+            local file
+            for file in laria-bildejakt-pilot.js laria-bildejakt-pilot.css \
+              kinnaklova.js english-word-games-v1.js \
+              assets/bildejakt-pilot/putehytta.webp assets/bildejakt-pilot/bursdagsfesten.webp \
+              assets/bildejakt-pilot/gaardstunet.png; do
+              curl -fsSL --max-time 15 "$base/$file?revision=$GITHUB_SHA" -o /tmp/laria-direct-live &&
+                cmp -s /tmp/laria-direct-live "laer-litt-mer/$file" || return 1
+            done
+          }
           for attempt in $(seq 1 42); do
             if curl -fsSL --max-time 15 -H "Cache-Control: no-cache" "$base/find-the-words.js?revision=$GITHUB_SHA" -o /tmp/find-words-live.js &&
                curl -fsSL --max-time 15 "$base/find-the-words.css?revision=$GITHUB_SHA" -o /tmp/find-words-live.css &&
@@ -116,7 +149,8 @@ jobs:
                cmp -s /tmp/find-words-live-painting.webp laer-litt-mer/bokskogen-reference-bg.webp &&
                cmp -s /tmp/find-words-live-sw.js laer-litt-mer/sw.js &&
                test -s /tmp/find-words-live-navigation.css &&
-               test "$(wc -c < /tmp/find-words-live-painting.webp)" -gt 8000; then
+               test "$(wc -c < /tmp/find-words-live-painting.webp)" -gt 8000 &&
+               verify_direct_assets; then
               echo "PASS: GitHub Pages serves exact published source bytes for Finn ordene and Læria HTML."
               exit 0
             fi

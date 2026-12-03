@@ -111,7 +111,7 @@ async function check(engine,label,viewport){
       'storesoster',label+' selected English TrollActor differs from saved default');
     assert.match(await world.locator('.ki-companion-actor img.laria-premium-troll-art').getAttribute('src'),
       /\/storesoster\.webp$/,label+' English scene is using a retired character');
-    assert.equal(await world.locator('.ki-card').count(),3,
+    assert.deepEqual(await world.locator('.ki-card').evaluateAll(cards=>cards.map(card=>card.dataset.ki)),['words','sentences','reading','picture-hunt','word-hunt'],
       label+' three direct English activities are required');
     // The premium scene hides the retired utility header after the clean art
     // passes integrity. Click the child's actual round Home button instead.

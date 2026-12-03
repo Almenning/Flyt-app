@@ -40,6 +40,10 @@
     {id:'reading',name:'Reading',description:'Les og forstå små tekster',module:'reading',icon:'📖'}
   ]);
   const WORD_GAMES=Object.freeze({id:'word-games',name:'Ordlek',description:'Find the Words og Word Hunt',icon:'ABC'});
+  const SPLIT_GAMES=Object.freeze([
+    {id:'picture-hunt',name:'Find the Words',description:'Finn ord i bildet',icon:'▧'},
+    {id:'word-hunt',name:'Word Hunt',description:'Finn ord i bokstavrutenettet',icon:'▦'}
+  ]);
   const bridge=()=>window.LARIA_TALLVIKA_BRIDGE;
   const isActive=()=>screen.classList.contains('active')&&screen.dataset.subject==='english';
   const escapeText=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -144,12 +148,13 @@
     }
     renderKey=key;
     const wordGames=PREMIUM_CLEAN_ART_APPROVED&&!!window.LARIA_ENGLISH_WORD_GAMES;
-    const actions=wordGames?[...ACTIONS,WORD_GAMES]:ACTIONS;
+    const split=wordGames&&!!window.LARIA_BILDEJAKT_PILOT?.enabled();
+    const actions=split?[...ACTIONS,...SPLIT_GAMES]:wordGames?[...ACTIONS,WORD_GAMES]:ACTIONS;
     host.innerHTML=
       '<header class="ki-utility"><button type="button" data-ki="home" aria-label="Tilbake til Hjem">‹ Hjem</button>'+
       '<span>ENGELSK · KINNAKLOVA</span><span class="ki-grade">'+grade+'. klasse</span>'+
       '<button type="button" class="ki-utility-choose" data-ki="choose" aria-label="Mine troll, velg følgesvenn">Mine troll</button></header>'+
-      '<div class="ki-stage" role="group" aria-label="Engelske aktiviteter på Kinnaklova"'+(wordGames?' data-ki-word-games-enabled':'')+'>'+
+      '<div class="ki-stage" role="group" aria-label="Engelske aktiviteter på Kinnaklova"'+(split?' data-ki-split-word-games':wordGames?' data-ki-word-games-enabled':'')+'>'+
       (PREMIUM_CLEAN_ART_APPROVED?'<div class="ki-world-brand" aria-label="Læria, Engelsk ved Kinnaklova"><strong>Læria</strong><span>Kinnaklova</span></div>':'')+
       '<span class="ki-stage-grade" aria-hidden="true">'+grade+'. klasse</span>'+
       '<button type="button" class="ki-stage-choose" data-ki="choose" aria-label="Mine troll, velg følgesvenn">Mine troll</button>'+
@@ -166,7 +171,7 @@
       '</div>'+
       '<div class="ki-intro"><div><small>ENGELSK · VELG DET DU LIKER</small><h2>Hva vil du oppdage?</h2></div>'+
       '<p>'+(name?'Hei, '+escapeText(name)+'! ':'')+'Utforsk ordene, lek med setninger, eller les en historie.</p></div>'+
-      '<nav class="ki-actions" aria-label="Velg engelskaktivitet">'+ACTIONS.map(portal).join('')+'</nav>'+
+      '<nav class="ki-actions" aria-label="Velg engelskaktivitet">'+(split?actions:ACTIONS).map(portal).join('')+'</nav>'+
       (resume?'<aside class="ki-resume" aria-label="Pågående Engelsk-økt"><p>Du har en engelskøkt du kan fortsette.</p>'+
         '<button type="button" data-ki="resume">Fortsett økten ›</button></aside>':'');
     // The complete Premium UI adapter supports both iPad and phone.
@@ -197,6 +202,10 @@
       const actor=root?.querySelector('.ki-companion-actor');
       if(actor&&root?.dataset.kiArt==='ready')
         window.LARIA_TROLL_ACTOR?.mood?.(actor,'curious',{say:'Ready to learn some English?'});
+    }else if(action==='picture-hunt'){
+      window.LARIA_BILDEJAKT_PILOT?.open({lang:'en',origin:button});
+    }else if(action==='word-hunt'){
+      window.LARIA_ENGLISH_WORD_GAMES?.open?.(button,'grid');
     }else if(action==='word-games'){
       window.LARIA_ENGLISH_WORD_GAMES?.open?.(button);
     }else if(action==='resume'){

@@ -8,7 +8,7 @@ const {chromium,webkit}=require('playwright');
 const URL=(process.env.QA_URL||'http://127.0.0.1:8765/laer-litt-mer/?app=laria')+'&lariaPremiumSignArt=0'; // exact legacy paint contract
 const OUT=process.env.LARIA_IDENTITY_SCREENSHOTS||'/tmp/laria-visual-identity';
 const seed={version:7,progressSchemaVersion:3,profile:{grade:2,onboarded:true,name:'Identitet QA',avatar:'girl',setupVersion:2,tallvikaTroll:'lillesoster'},mastery:{},mistakes:{},skillMastery:{},skillMistakes:{},skillLastSeen:{},masteryEvidence:{},preferences:{sound:false,autoRead:false},journey:{nodes:{},gradeWins:{},viewGrades:{}},answerLog:[],sessionLog:[],activeSession:null};
-const englishDestinations=['words','sentences','reading','word-games'];
+const englishDestinations=['words','sentences','reading','picture-hunt','word-hunt'];
 const worlds=[
  {id:'norwegian',root:'#eggenipa-world',brand:'.eg-world-brand',home:'.eg-scene-home',sign:'.eg-scene-hit.laria-wayfinder',plate:'.eg-scene-hit.laria-wayfinder > span',post:'::before',troll:'.eg-companion-actor[data-eg="troll"]'},
  {id:'math',root:'#tallvika-world',brand:'.tv-world-brand',home:'.tv-scene-home',sign:'.tv-sign.laria-wayfinder',plate:'.tv-sign.laria-wayfinder',post:'::after',troll:'.tv-actor-touch[data-tv="troll"]'},

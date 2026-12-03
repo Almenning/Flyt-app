@@ -146,7 +146,7 @@
    if(mode==='menu'){
     dialog.innerHTML=header()+'<div class="ewg-menu-art"><div class="ewg-menu-copy"><span class="ewg-kicker">ORDLANDSBYEN</span>'+
      '<p>Finn stedet. Hør ordet. Ta med deg et nytt engelsk ord.</p></div></div><div class="ewg-choices">'+
-     press('picture',icon('picture')+'<span><strong lang="en">Find the Words</strong><small>Finn engelske ord i Kinnaklova-bildet.</small></span>')+
+     press('picture',icon('picture')+'<span><strong lang="en">Find the Words</strong><small>Finn engelske ord i bildet.</small></span>')+
      press('grid',icon('grid')+'<span><strong lang="en">Word Hunt</strong><small>Jakt på ord mellom bokstavene.</small></span>')+
      '</div>'+companion();
     dialog.querySelector('.ewg-menu-art').style.backgroundImage='url("'+win.LARIA_KINNAKLOVA.art+'")';
@@ -184,7 +184,10 @@
    const btn=event.target.closest('button');
    if(!btn||!dialog.contains(btn))return;
    const action=btn.dataset.ewg,word=btn.dataset.ewgWord,object=btn.dataset.ewgObject;
-   if(action==='back'){if(mode==='menu')dialog.close();else choose('menu');return}
+   if(action==='back'){if(mode==='menu'||direct)dialog.close();else choose('menu');return}
+   if(action==='picture'&&mode==='menu'&&win.LARIA_BILDEJAKT_PILOT?.enabled()){
+    win.LARIA_BILDEJAKT_PILOT.open({lang:'en',origin:btn});return;
+   }
    if(MODES.includes(action)){choose(action);return}
    if(mode==='menu')return;
    if(action==='listen'){if(selected||activeTarget())listen(selected||activeTarget());else feedback('Velg et ord for å høre det.');return}
@@ -240,7 +243,8 @@
    if(d.start.join()!==d.end.join())cell(d.start,d.end,null);
    else d.board.querySelectorAll('.is-preview').forEach(el=>el.classList.remove('is-preview'));
   }
-  function open(button){
+  let direct=false;
+  function open(button,entry){
    if(!win.LARIA_KINNAKLOVA?.ready()||dialog?.open)return false;
    try{progress=clean(JSON.parse(win.localStorage.getItem(KEY)||'null'))}catch(_){progress=clean(null)}
    if(!dialog){
@@ -250,11 +254,11 @@
     dialog.addEventListener('pointermove',onMove);
     dialog.addEventListener('pointerup',onUp);
     dialog.addEventListener('pointercancel',()=>{drag?.board.querySelectorAll('.is-preview').forEach(el=>el.classList.remove('is-preview'));drag=null});
-    dialog.addEventListener('cancel',event=>{if(mode!=='menu'){event.preventDefault();choose('menu')}});
+    dialog.addEventListener('cancel',event=>{if(mode!=='menu'&&!direct){event.preventDefault();choose('menu')}});
     dialog.addEventListener('close',()=>{stopAudio();resetTransient();origin?.focus({preventScroll:true});origin=null});
     doc.body.append(dialog);
    }
-   origin=button||doc.activeElement;mode='menu';resetTransient();render();
+   origin=button||doc.activeElement;direct=entry==='grid';mode=direct?'grid':'menu';resetTransient();render();
    dialog.showModal();dialog.scrollTop=0;dialog.querySelector('.ewg-back').focus({preventScroll:true});
    return true;
   }

@@ -74,7 +74,7 @@ async function run(engine,label,viewport){
      // intact, but the map must no longer be a required screen in this QA.
      const ki=page.locator('#subject-screen.active #kinnaklova-world');
      await ki.waitFor({state:'visible',timeout:16000});
-     assert.equal(await ki.locator('.ki-card').count(),3,label+' English direct activities missing');
+     assert.deepEqual(await ki.locator('.ki-card').evaluateAll(cards=>cards.map(card=>card.dataset.ki)),['words','sentences','reading','picture-hunt','word-hunt'],label+' English direct activities missing');
      assert.equal(await page.locator('#subject-screen.locked-journey-active').count(),0,
        label+' English retained the retired map layout class');
      const before=await page.evaluate(()=>JSON.stringify(window.LARIA_TALLVIKA_BRIDGE.state().journey?.nodes||{}));

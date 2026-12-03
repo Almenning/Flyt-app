@@ -179,17 +179,17 @@ async function run(browserType,engine,name,viewport){
      assert.equal(frame.paintedArtReady,'ready',engine+' '+name+' English art integrity must remain ready');
      assert.equal(await stage.locator('.laria-reference-heading:visible').count(),1,
        engine+' '+name+' English needs the shared live heading');
-     assert.equal(await stage.locator('nav.laria-scene-navigation .ki-painted-hit:visible').count(),4,
+     assert.equal(await stage.locator('nav.laria-scene-navigation .ki-painted-hit:visible').count(),5,
        engine+' '+name+' all English wooden activities must remain available');
      // A phone keeps exactly one visible activity rail through rotation.
      const learningBefore=await page.evaluate(()=>localStorage.getItem('laerlittmer-v2'));
      await page.setViewportSize({width:844,height:390});
      await stage.locator('nav.laria-scene-navigation:visible').waitFor({timeout:16000});
-     assert.equal(await stage.locator('nav.laria-scene-navigation .ki-painted-hit:visible').count(),4);
+     assert.equal(await stage.locator('nav.laria-scene-navigation .ki-painted-hit:visible').count(),5);
      assert.equal(await stage.locator('nav.laria-reference-subject-nav').count(),1);
      await page.setViewportSize(viewport);
      await stage.waitFor({state:'visible',timeout:16000});
-     assert.equal(await stage.locator('nav.laria-scene-navigation .ki-painted-hit:visible').count(),4,
+     assert.equal(await stage.locator('nav.laria-scene-navigation .ki-painted-hit:visible').count(),5,
        engine+' English failed to restore all four activities');
      assert.equal(await stage.locator('nav.laria-reference-subject-nav').count(),1,
        engine+' English duplicated or lost its subject rail on rotate-back');
@@ -203,12 +203,12 @@ async function run(browserType,engine,name,viewport){
      const learningBefore=await page.evaluate(()=>localStorage.getItem('laerlittmer-v2'));
      await page.setViewportSize({width:390,height:844});
      await scene.locator('nav.laria-reference-subject-nav').waitFor({state:'attached',timeout:16000});
-     assert.equal(await scene.locator('nav.laria-scene-navigation .ki-painted-hit:visible').count(),4,
+     assert.equal(await scene.locator('nav.laria-scene-navigation .ki-painted-hit:visible').count(),5,
        engine+' landscape-first English failed to mount portrait navigation');
      await page.setViewportSize(viewport);
      await scene.locator('nav.laria-scene-navigation:visible').waitFor({timeout:16000});
      assert.equal(await scene.locator('nav.laria-reference-subject-nav').count(),1);
-     assert.equal(await scene.locator('nav.laria-scene-navigation .ki-painted-hit:visible').count(),4);
+     assert.equal(await scene.locator('nav.laria-scene-navigation .ki-painted-hit:visible').count(),5);
      assert.equal(await page.evaluate(()=>localStorage.getItem('laerlittmer-v2')),learningBefore,
        engine+' landscape-first English rotation rewrote saved progress');
    }
@@ -247,8 +247,8 @@ async function run(browserType,engine,name,viewport){
      assert.equal(await leftRail.count(),1,engine+' '+name+' requires a single English rail');
      const boxes=await leftRail.locator('.ki-painted-hit.laria-wayfinder:visible').evaluateAll(nodes=>
        nodes.map(el=>{const r=el.getBoundingClientRect();return {id:el.dataset.ki,left:r.left,right:r.right,top:r.top,bottom:r.bottom}}));
-     assert.deepEqual(boxes.map(x=>x.id),['words','sentences','reading','word-games'],
-       engine+' '+name+' requires all four approved English activities, including Ordlek');
+     assert.deepEqual(boxes.map(x=>x.id),['words','sentences','reading','picture-hunt','word-hunt'],
+       engine+' '+name+' requires the five distinct English activities, including the two games');
      assert.ok(boxes.every((x,i)=>x.left>=0&&x.right<viewport.width*(compactEnglish?.65:.40)&&
        x.top>=0&&x.bottom<=viewport.height&&Math.abs(x.left-boxes[0].left)<3&&(!i||x.top>=boxes[i-1].bottom-1)),
        engine+' '+name+' English activity signs escaped or overlapped in the left rail: '+JSON.stringify(boxes));

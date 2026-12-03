@@ -12,18 +12,20 @@
  const icons={
   words:'<path d="M4 20l6-16 6 16M6 15h8M19 5v15M16 9h6"/>',
   sentences:'<path d="M3 5h18v12H9l-5 4v-4H3zM7 9h10M7 13h7"/>',
+  'picture-hunt':'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m4 17 5-5 3 3 4-5 4 5"/>',
+  'word-hunt':'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>',
   'word-games':'<circle cx="10" cy="10" r="6"/><path d="m15 15 6 6M7 9h6M8 12h4"/>',
   reading:'<path d="M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1zM12 6v14"/>'
  };
  const order=['words','sentences','reading'];
- const labels={words:'Words',sentences:'Sentences',reading:'Reading','word-games':'Ordlek'};
+ const labels={words:'Words',sentences:'Sentences',reading:'Reading','word-games':'Ordlek','picture-hunt':'Find the Words','word-hunt':'Word Hunt'};
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function enhance(world){
   if(!world||world.dataset.kiPremiumArt!=='approved')return false;
   const stage=world.querySelector('.ki-stage');
   if(!stage)return false;
   if(stage.dataset.lariaReferenceLayout==='v1')return true;
-  const liveOrder=stage.hasAttribute('data-ki-word-games-enabled')?[...order,'word-games']:order;
+  const liveOrder=stage.hasAttribute('data-ki-split-word-games')?[...order,'picture-hunt','word-hunt']:stage.hasAttribute('data-ki-word-games-enabled')?[...order,'word-games']:order;
   const signs=liveOrder.map(id=>stage.querySelector('.ki-painted-hit[data-ki="'+id+'"]'));
   if(signs.some(el=>!el))return false;
   const nav=document.createElement('nav');

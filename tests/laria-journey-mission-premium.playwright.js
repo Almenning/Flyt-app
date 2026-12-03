@@ -123,7 +123,7 @@ async function run(engine,label,viewport,url){
      // not the retired Ordlandsbyen mission sheet.
      const world=page.locator('#subject-screen.active #kinnaklova-world');
      await world.waitFor({state:'visible',timeout:16000});
-     assert.equal(await world.locator('.ki-card').count(),3,
+     assert.deepEqual(await world.locator('.ki-card').evaluateAll(cards=>cards.map(card=>card.dataset.ki)),['words','sentences','reading','picture-hunt','word-hunt'],
        label+' Kinnaklova must offer Words, Sentences and Reading');
      assert.equal(await page.locator('#subject-screen.active .locked-journey-map:visible').count(),0,
        label+' English unexpectedly reopened the retired map');
