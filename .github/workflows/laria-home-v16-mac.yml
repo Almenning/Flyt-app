@@ -6,8 +6,10 @@ on:
       - 'laer-litt-mer/home-kjosnes-v15.js'
       - 'laer-litt-mer/laria-grovanova-v16.js'
       - 'laer-litt-mer/laria-grovanova-v16.css'
+      - 'laer-litt-mer/laria-subject-troll-ground-v1.css'
       - 'laer-litt-mer/assets/home-v16/**'
       - 'tests/laria-grovanova-v16.playwright.js'
+      - 'tests/laria-subject-troll-ground.playwright.js'
       - 'tests/laria-grovanova-v16-approved.test.cjs'
       - '.github/workflows/laria-home-v16-mac.yml'
   workflow_dispatch:
@@ -40,6 +42,10 @@ jobs:
           QA_URL: http://127.0.0.1:8765/laer-litt-mer/?app=laria
           HOME_V15_SCREENSHOTS: /tmp/laria-home-v16-mac
         run: node tests/laria-grovanova-v16.playwright.js
+      - name: Check all four subjects and all three grounded trolls
+        env:
+          QA_URL: http://127.0.0.1:8765/laer-litt-mer/?app=laria
+        run: node tests/laria-subject-troll-ground.playwright.js
       - name: Store actual browser screenshots
         if: always()
         uses: actions/upload-artifact@v4
