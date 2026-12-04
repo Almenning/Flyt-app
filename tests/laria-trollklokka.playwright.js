@@ -122,11 +122,38 @@ async function checkUnlinked(browser,label,width,height){
   console.log('PASS Trollklokka modes',label,width,height);
  }finally{await c.close();}
 }
+async function checkRollover(browser,label){
+ const c=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'block',reducedMotion:'reduce'});
+ try{
+  const p=await c.newPage();
+  await p.route('https://**/*',r=>r.abort());
+  await p.addInitScript(()=>{if(!localStorage.getItem('laerlittmer-v2'))localStorage.setItem('laerlittmer-v2',JSON.stringify({
+   version:7,progressSchemaVersion:3,profile:{name:'Test',grade:2,onboarded:true,avatar:'girl',setupVersion:2,trollklokka:{id:'read-eight',time:715,done:false}},
+   preferences:{sound:false,autoRead:false}
+  }));});
+  await p.goto(base,{waitUntil:'domcontentloaded'});
+  await openSubject(p,'math');
+  await p.locator('[data-tv=clock]:visible').tap();
+  const game=p.locator('#trollklokka-screen.active'), shown=game.locator('.tk-digital');
+  const analog=game.locator('[data-part=minute]'), reel=game.locator('[data-wheel=minute]'), hour=game.locator('[data-wheel=hour]');
+  for(const [before,after] of [['11:55','12:00'],['23:55','00:00']]){
+   assert.equal(await shown.innerText(),before);
+   await analog.press('ArrowUp');assert.equal(await shown.innerText(),after);
+   await analog.press('ArrowDown');assert.equal(await shown.innerText(),before);
+   await reel.press('ArrowUp');assert.equal(await shown.innerText(),after);
+   await reel.press('ArrowDown');assert.equal(await shown.innerText(),before);
+   if(before==='11:55')for(let i=0;i<12;i++)await hour.press('ArrowUp');
+  }
+  console.log('PASS Trollklokka 24-hour rollover',label);
+ }finally{await c.close();}
+}
 (async()=>{
  for(const [name,engine] of [['webkit',webkit],['chromium',chromium]]){
   if(process.env.LARIA_CLOCK_BROWSER&&process.env.LARIA_CLOCK_BROWSER!==name)continue;
   const b=await engine.launch({executablePath:name==='chromium'?process.env.LARIA_CHROMIUM_PATH:undefined,args:name==='chromium'?['--no-sandbox']:[]});
   try{
+   await checkRollover(b,name);
+   if(process.env.LARIA_ROLLOVER_ONLY)continue;
    if(!process.env.LARIA_MODES_ONLY)for(const viewport of [[390,660],[820,1180],[1180,820]])await check(b,name,...viewport);
    for(const viewport of [[320,568],[568,320],[390,844],[820,1180],[1180,820]])await checkUnlinked(b,name,...viewport);
   }

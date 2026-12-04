@@ -27,6 +27,7 @@
     }
     if(part==='hour'){
       const next=wrap(Math.round((angle-min/2)/30),12);
+      if(continuous)return wrap(t+60*(wrap(next-h%12+6,12)-6));
       return (Math.floor(h/12)*12+next)*60+min;
     }
     return t;
@@ -86,9 +87,11 @@
       digitalEditable:!single||mission.mode==='toDigital'
     };
   }
-  function analogTime(mission,time,changed,style){
-    const half=style==='single'?mission.goal:time;
-    return wrap(changed,720)+Math.floor(wrap(half)/720)*720;
+  function analogTime(mission,changed,style){
+    // Linked experiments retain the complete 24-hour result from each
+    // control. Only a fixed analog-answer ticket supplies the half-day.
+    if(style!=='single')return wrap(changed);
+    return wrap(changed,720)+Math.floor(wrap(mission.goal)/720)*720;
   }
   function restore(value){
     const index=lesson.findIndex(item=>item.id===value?.id);

@@ -174,7 +174,7 @@
     if(b===nodes.troll||b.dataset.action==='hint')giveHint(true);
     if(b.dataset.styleChoice&&b.dataset.styleChoice!==style){
       style=b.dataset.styleChoice;attempts=0;
-      if(!done&&!panel().digitalEditable)time=E.analogTime(mission(),time,time,style);
+      if(!done&&!panel().digitalEditable)time=E.analogTime(mission(),time,style);
       save();render();
       if(!done)nodes.status.textContent=style==='single'?'Bare svarklokka kan stilles.':'Visere og tall følger hverandre.';
     }
@@ -188,7 +188,7 @@
   function step(hand,delta){
     const digital=panel().digitalEditable;
     const next=E.step(time,hand,delta);
-    update(digital?next:E.analogTime(mission(),time,next,style));
+    update(digital?next:E.analogTime(mission(),next,style));
     if(digital){
       const reel=nodes.controls.querySelector('[data-wheel='+hand+'] strong');
       if(typeof reel.animate==='function'&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -203,7 +203,7 @@
     if(Math.hypot(dx,dy)<r.width*.12)return;
     const angle=Math.atan2(dx,-dy)*180/Math.PI;
     const changed=E.setHand(time,part,angle,continuous);
-    update(E.analogTime(mission(),time,changed,style));
+    update(E.analogTime(mission(),changed,style));
   }
   // Chromium can suppress the synthetic click immediately after dragging a
   // clock hand. A validated touch release on the submit button still counts.
@@ -253,7 +253,7 @@
     const delta={ArrowLeft:-1,ArrowDown:-1,ArrowUp:1,ArrowRight:1}[event.key];
     if(!delta)return;
     event.preventDefault();part=hand;
-    update(E.analogTime(mission(),time,E.step(time,hand,delta),style));
+    update(E.analogTime(mission(),E.step(time,hand,delta),style));
   });
   new MutationObserver(()=>{if(!screen.classList.contains('active')){drag=null;wheel=null;submitPress=null;stopSpeech();}})
     .observe(screen,{attributes:true,attributeFilter:['class']});
