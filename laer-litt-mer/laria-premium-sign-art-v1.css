@@ -292,3 +292,17 @@
  > nav.laria-scene-navigation.laria-premium-sign-rail[data-laria-premium-sign-art]{gap:5px!important}
 
 }
+
+/* Keep the English picture hunt clear of the right-hand brass rivet.
+   On iPad the locked plank is only 176px wide, so use the vertical room
+   rather than squeezing the name or growing this one hit target. */
+@media (min-width:768px) and (max-width:1366px) and (min-height:650px){
+ #kinnaklova-world nav[data-laria-premium-sign-art="ready"]
+ > button[data-ki="picture-hunt"] .laria-premium-sign-label{
+  inset:5px 15% 5px 41%;
+  font-size:clamp(14px,9cqw,18px);
+  white-space:normal;
+  text-wrap:balance;
+  line-height:1.02;
+ }
+}
