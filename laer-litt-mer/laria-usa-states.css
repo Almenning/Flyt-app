@@ -1,0 +1,91 @@
+/* A separate Kloden expedition. Do not restyle the atlas, world canvas or other countries. */
+#world-screen.active #globe-status button.usa-states-launch,
+#detail-content button.usa-states-launch{
+ display:flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;
+ width:100%;padding:7px 10px;border:1px solid #ac8a56;border-radius:11px;
+ background:#f5ebcd;color:#382e20;box-shadow:0 3px 8px #372d1a48;
+ font:800 13px/1.15 system-ui,sans-serif;cursor:pointer;text-align:center;touch-action:manipulation
+}
+#world-screen.active #globe-status button.usa-states-launch{margin-top:6px;flex:1 0 100%}
+#detail-content button.usa-states-launch{margin:12px 0}
+#world-screen.active #globe-status button.usa-states-launch:hover,
+#detail-content button.usa-states-launch:hover{background:#fff3d5}
+.usa-states[open]{
+ display:flex;flex-direction:column;width:min(1080px,calc(100vw - max(12px,env(safe-area-inset-left)) - max(12px,env(safe-area-inset-right))));
+ max-width:none;max-height:calc(100dvh - max(12px,env(safe-area-inset-top)) - max(12px,env(safe-area-inset-bottom)));
+ padding:clamp(10px,2vw,24px);border:2px solid #b58c51;border-radius:22px;box-shadow:0 16px 64px #112b2d90;
+ background:linear-gradient(145deg,#fff8e4,#f5e7c5);color:#3d3021;box-sizing:border-box;
+ font-family:system-ui,sans-serif;overscroll-behavior:contain;overflow:auto;
+}
+.usa-states::backdrop{background:#142f31b8}
+.usa-states [hidden]{display:none!important}
+.usa-states-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.usa-states-kicker{margin:0 0 3px;font-size:10px;font-weight:850;letter-spacing:.14em;color:#705229}
+.usa-states-head h1{margin:0;font:800 clamp(21px,3.6vw,37px)/1.05 Georgia,serif;color:#3d3021}
+.usa-states button{min-height:44px;cursor:pointer;touch-action:manipulation}
+.usa-states button:focus-visible,.usa-states input:focus-visible,.usa-states-launch:focus-visible{outline:3px solid #166378;outline-offset:2px}
+.usa-states-close{padding-inline:12px;border:1px solid #997744;border-radius:10px;background:#f7ebc9;color:#392b18;font:800 13px/1 system-ui;white-space:nowrap}
+.usa-states-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(168px,26%);gap:14px;min-height:0}
+.usa-states-maps,.usa-states-side{min-width:0}
+.usa-states-regions{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px}
+.usa-states-region{flex:1 1 max-content;padding:5px 8px;border:1px solid #a77e49;border-radius:10px;background:#fff4da;color:#49361d;font:780 12px/1.17 system-ui,sans-serif}
+.usa-states-region[aria-pressed="true"]{background:#34584f;color:#fff8e8;border-color:#34584f}
+.usa-states-frame{position:relative;overflow:hidden;border:1px solid #66918b;border-radius:12px;background:radial-gradient(ellipse at 47% 39%,#c7e6d6,#84b6b3);line-height:0}
+.usa-states-map{width:100%;height:auto;display:block;aspect-ratio:760 / 475;touch-action:manipulation}
+.usa-states-shapes path{
+ stroke:#604933;stroke-width:1.25;vector-effect:non-scaling-stroke;stroke-linejoin:round;cursor:pointer
+}
+.usa-states-shapes path:hover{filter:brightness(.94)}
+.usa-states-shapes path.is-selected{fill:#e7894b;stroke:#552e19;stroke-width:2.5}
+.usa-states-dc{cursor:pointer}
+.usa-states-dc-dot{fill:#523c2f;stroke:#fff6cf;stroke-width:1.6;vector-effect:non-scaling-stroke}
+.usa-states-dc.is-selected .usa-states-dc-dot{fill:#a62e14}
+.usa-states-map-hint,.usa-states-note{margin:6px 0 0;color:#564837;font-size:11px;line-height:1.35}
+.usa-states-selection{
+ display:flex;flex-wrap:wrap;align-items:center;gap:4px 9px;min-height:48px;padding:7px 9px;margin-top:7px;
+ border:1px solid #d7b985;border-radius:9px;background:#fff3d8;font-size:13px;line-height:1.3
+}
+.usa-states-selection strong{font-size:16px;color:#332416}
+.usa-states-side{display:flex;flex-direction:column;min-height:0;align-self:stretch}
+.usa-states-side label{margin:0 0 4px;font-size:13px;font-weight:900}
+.usa-states-search{box-sizing:border-box;width:100%;min-height:44px;padding:6px 9px;border:1px solid #ac8a56;border-radius:9px;background:#fffaf0;color:#3d3021;font:600 16px/1 system-ui}
+.usa-states-count{margin:6px 0;color:#51402e;font-size:11px;font-weight:750}
+.usa-states-list{list-style:none;display:block;min-height:0;max-height:430px;margin:0;padding:3px;overflow:auto;overscroll-behavior:contain}
+.usa-states-list li{margin:0 0 4px}
+.usa-states-choice{
+ display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:6px 8px;
+ border:1px solid #ccb38a;border-radius:8px;background:#fff5dc;color:#3a2c1c;font:740 13px/1.2 system-ui;text-align:left
+}
+.usa-states-choice small{flex:none;color:#574330;font-weight:700;font-size:10px}
+.usa-states-choice[aria-pressed="true"]{background:#f5cd9c;border-color:#a55b27}
+.usa-states-choice:hover{border-color:#9b754a}
+.usa-states-load{margin:15px 0}
+@media(max-width:620px){
+ .usa-states-panel{grid-template-columns:1fr;min-height:auto;gap:10px}
+ .usa-states-list{max-height:180px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+ .usa-states-list li{margin:0}
+}
+@media(orientation:landscape) and (max-height:540px){
+ .usa-states[open]{padding:8px 10px}
+ .usa-states-head{margin-bottom:5px}
+ .usa-states-kicker{font-size:9px}
+ .usa-states-panel{gap:8px;min-height:auto;grid-template-columns:minmax(0,1fr) minmax(175px,34%)}
+ .usa-states-map{max-height:max(120px,calc(100dvh - 195px))}
+ .usa-states-list{max-height:max(88px,calc(100dvh - 164px))}
+}
+.usa-states-labels{pointer-events:none;fill:#422f20;font:800 15px/1 system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
+@media(max-width:380px) and (orientation:portrait){.usa-states-labels{font-size:18px}}
+/* USA can use two actions on the short atlas footer without making that footer
+   a second row. The regular country ticket keeps the same reading target. */
+@media(orientation:landscape) and (min-width:540px) and (max-height:520px){
+ #world-screen.active.globe-v30.atlas-perspective-on[data-kloden-premium] #globe-status.kloden-ticket-shell:has(> .usa-states-launch){
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(76px,.65fr);align-items:stretch;gap:5px!important
+ }
+ #world-screen.active.globe-v30.atlas-perspective-on #globe-status.kloden-ticket-shell > .usa-states-launch{
+  margin:0;padding:5px 6px;font-size:12px
+ }
+ .usa-states-map-hint{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+}
+/* Selection already has a purpose-built fill and outline. Avoid Safari's
+   rectangular tap flash extending outside notably irregular state shapes. */
+.usa-states-map [data-map-state]{-webkit-tap-highlight-color:transparent}

@@ -1,0 +1,34 @@
+name: Læria USA state map QA
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'laer-litt-mer/laria-usa-states.*'
+      - 'laer-litt-mer/assets/geography/usa-state-boundaries-2025.json'
+      - 'laer-litt-mer/globe-v25-renderer.js'
+      - 'laer-litt-mer/index.html'
+      - 'tests/laria-usa-states.playwright.js'
+      - '.github/workflows/laria-usa-states.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container: mcr.microsoft.com/playwright:v1.62.1-noble
+    env:
+      LARIA_TEST_URL: http://127.0.0.1:18802/laer-litt-mer/?app=laria
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Verify state selection in Kloden and Atlas
+        run: |
+          python3 -m http.server 18802 --bind 127.0.0.1 >/tmp/laria-usa-server.log 2>&1 &
+          node tests/laria-usa-states.playwright.js
