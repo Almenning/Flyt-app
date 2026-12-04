@@ -86,7 +86,7 @@ async function run(type,browser,[name,width,height,hasTouch,troll]){
     await nav.locator('[data-tv="shop"].laria-premium-sign .laria-premium-sign-face').waitFor({timeout:25000});
    const rects=await nav.getByRole('button').evaluateAll(items=>items.map(i=>{
      const {x,y,width,height}=i.getBoundingClientRect();return {id:i.dataset.tv,x,y,width,height};}));
-   assert.deepEqual(rects.filter(r=>r.id!=='next').map(r=>r.id),['multiply','fraction','table','shop']);
+   assert.deepEqual(rects.filter(r=>r.id!=='next').map(r=>r.id),['multiply','fraction','table','shop','clock']);
    assert.ok(rects.every((r,i)=>r.width>=44&&r.height>=44&&(!i||r.y>=rects[i-1].y+rects[i-1].height-1)),JSON.stringify(rects));
    await shot('00-tallvika');
    const shopSign=nav.locator('[data-tv="shop"]');
@@ -216,14 +216,14 @@ async function run(type,browser,[name,width,height,hasTouch,troll]){
   if(name==='ipad-wide'&&process.env.TB_LAYOUT_ONLY!=='1'&&!process.env.TB_DEMO_CUT){
    const world=page.locator('#subject-screen.active #tallvika-world');
    const destinations=()=>world.locator('.tv-sign').evaluateAll(els=>els.map(e=>e.dataset.tv));
-   const original=['multiply','fraction','table'];
+   const original=['multiply','fraction','table','clock'];
    const chooseGrade=async n=>{
     await world.locator('[data-tv="grade"]').click();
     await world.locator('[data-tv-grade="'+n+'"]').click();
    };
    const gradeStatus=()=>page.evaluate(()=>[window.LARIA_TALLVIKA_BRIDGE.currentGrade(),window.LARIA_TALLVIKA_BRIDGE.journeyViewGrade('math')]);
    await openHomeSubject(page,'math');
-   assert.deepEqual(await destinations(),[...original,'shop'],'2nd grade must show the standard game entrance');
+   assert.deepEqual(await destinations(),[...original.slice(0,-1),'shop','clock'],'2nd grade must show the standard game entrance');
    for(const outside of [1,3]){
     await chooseGrade(outside);
     assert.deepEqual(await destinations(),original);
@@ -235,7 +235,7 @@ async function run(type,browser,[name,width,height,hasTouch,troll]){
    await page.goto(optin.href,{waitUntil:'domcontentloaded',timeout:90000});
    await openHomeSubject(page,'math');
    assert.deepEqual(await gradeStatus(),[2,3]);
-   assert.deepEqual(await destinations(),[...original,'shop'],'explicit preview still works when 3rd grade is shown');
+   assert.deepEqual(await destinations(),[...original.slice(0,-1),'shop','clock'],'explicit preview still works when 3rd grade is shown');
    await chooseGrade(2);
    const optout=new URL(url);optout.searchParams.set('lariaTrollbutikk','0');
    await page.goto(optout.href,{waitUntil:'domcontentloaded',timeout:90000});

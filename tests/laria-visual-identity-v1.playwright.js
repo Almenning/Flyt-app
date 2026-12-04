@@ -152,7 +152,7 @@ async function run(engine,name,layout,viewport){
    assert.equal(await shell.count(),1,spec.id+' must mount the common scene component');
    const sharedNav=shell.locator('nav.laria-scene-navigation[data-laria-component="sign-rail"]');
    assert.equal(await sharedNav.count(),1,spec.id+' needs exactly one semantic activity rail');
-   const signCount=spec.id==='geography'?2:spec.id==='math'?4:spec.id==='english'?englishDestinations.length:3;
+   const signCount=spec.id==='geography'?2:spec.id==='math'?5:spec.id==='english'?englishDestinations.length:3;
    const sharedSigns=sharedNav.locator('.laria-wayfinder[data-laria-component="sign"]');
    assert.equal(await sharedSigns.count(),signCount,
      spec.id+' must not clone or lose activity actions during common-shell enhancement');

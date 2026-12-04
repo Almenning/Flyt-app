@@ -11,7 +11,7 @@ const out=process.env.LARIA_REFERENCE_SCREENSHOTS||'/tmp/laria-reference-layout'
 const seed={version:7,progressSchemaVersion:3,profile:{grade:2,onboarded:true,name:'Referanse QA',avatar:'girl',setupVersion:2,tallvikaTroll:'lillesoster'},mastery:{},mistakes:{},skillMastery:{},skillMistakes:{},skillLastSeen:{},masteryEvidence:{},preferences:{sound:false,autoRead:false},journey:{nodes:{},gradeWins:{},viewGrades:{}},answerLog:[],sessionLog:[],activeSession:null};
 const activityRoutes={
  norwegian:{attribute:'eg',ids:['words','find','reading']},
- math:{attribute:'tv',ids:['multiply','fraction','table','shop'],extra:['next']},
+ math:{attribute:'tv',ids:['multiply','fraction','table','shop','clock'],extra:['next']},
  geography:{attribute:'gv',ids:['globe','country']}
 };
 const worlds=[
@@ -71,7 +71,7 @@ async function testEngine(engine,name,device,viewport){
    // Approved scene opens with the real activity signs, not an extra back sign.
    const entryTitle=scene.locator('button.laria-reference-heading');
    assert.equal(await scene.getAttribute('data-laria-reference-mode'),'activities');
-   assert.equal(await scene.locator('nav.laria-scene-navigation .laria-wayfinder:visible').count(),world.id==='geography'?2:world.id==='math'?4:3);
+   assert.equal(await scene.locator('nav.laria-scene-navigation .laria-wayfinder:visible').count(),world.id==='geography'?2:world.id==='math'?5:3);
    assert.equal(await scene.locator('nav.laria-reference-subject-nav').isVisible(),false);
    assert.equal(await scene.locator('button.laria-reference-place').count(),0);
    assert.equal(await scene.locator('.laria-reference-activities-back').count(),0);
@@ -150,7 +150,7 @@ async function testEngine(engine,name,device,viewport){
       hiddenActions:[...el.querySelectorAll('.laria-scene-navigation > .laria-wayfinder')].length
     };
    });
-   assert.equal(boxes.hiddenActions,world.id==='geography'?2:world.id==='math'?4:3,world.id+' did not retain real original learning buttons');
+   assert.equal(boxes.hiddenActions,world.id==='geography'?2:world.id==='math'?5:3,world.id+' did not retain real original learning buttons');
    for(const box of boxes.menu){
     assert.ok(box.l>=0&&box.t>=0&&box.r<=viewport.width+3&&box.b<=viewport.height+3,
       world.id+' left sign clipped: '+JSON.stringify(box));
@@ -290,7 +290,7 @@ async function testEngine(engine,name,device,viewport){
    assert.match(sameArrow,/laria-light-arrow-sign\.svg/,
      world.id+' activity menu uses a different arrow board');
    assert.equal(await plaque.getAttribute('aria-expanded'),'false');
-   assert.equal(await activities.locator('.laria-wayfinder').count(),world.id==='geography'?2:world.id==='math'?4:3,
+   assert.equal(await activities.locator('.laria-wayfinder').count(),world.id==='geography'?2:world.id==='math'?5:3,
      world.id+' must preserve its live activity controls');
    const allVisibleActions=scene.locator('.laria-wayfinder:visible, .tv-next-sign:visible');
    const {attribute,ids,extra=[]}=activityRoutes[world.id];
@@ -303,7 +303,7 @@ async function testEngine(engine,name,device,viewport){
      world.id+' has an extra activity sign outside the single left rail: '+JSON.stringify(visibleXs));
    if(world.id==='math'){
     assert.deepEqual(await activities.locator('.laria-wayfinder').evaluateAll(nodes=>nodes.map(x=>x.dataset.tv)),
-      ['multiply','fraction','table','shop'],'Grade 2 Tallvika destinations changed');
+      ['multiply','fraction','table','shop','clock'],'Grade 2 Tallvika destinations changed');
     const next=activities.locator('button.tv-next-sign.laria-reference-next');
     assert.equal(await next.count(),1,'original Next adventure route was not moved');
     assert.equal(await next.isVisible(),true,'Next adventure not shown in the sole rail');
@@ -325,7 +325,7 @@ async function testEngine(engine,name,device,viewport){
    assert.ok(activityBoxes.every(r=>Math.abs(r.h-boxes.menu[0].h)<=3),
      world.id+' activity planks differ in height from Home-style subject planks: '+
      JSON.stringify({subject:boxes.menu[0],activities:activityBoxes}));
-   assert.equal(await activities.locator('.laria-reference-activity-icon').count(),world.id==='geography'?2:world.id==='math'?4:3,
+   assert.equal(await activities.locator('.laria-reference-activity-icon').count(),world.id==='geography'?2:world.id==='math'?5:3,
      world.id+' learning buttons lack matching subject-style pictograms');
    const icons=await activities.locator('.laria-reference-activity-icon').evaluateAll(nodes=>nodes.map(node=>{
      const style=getComputedStyle(node),r=node.getBoundingClientRect();

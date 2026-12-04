@@ -1,0 +1,31 @@
+name: Læria Trollklokka QA
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'laer-litt-mer/trollklokka-*'
+      - 'laer-litt-mer/assets/trollklokka/**'
+      - 'laer-litt-mer/tallvika.js'
+      - 'laer-litt-mer/index.html'
+      - 'tests/laria-trollklokka*'
+      - '.github/workflows/laria-trollklokka.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container: mcr.microsoft.com/playwright:v1.62.1-noble
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node --test tests/laria-trollklokka-engine.test.cjs
+      - name: Play all nine lessons on mobile and tablet
+        run: |
+          python3 -m http.server 8798 --bind 127.0.0.1 >/tmp/trollklokka-server.log 2>&1 &
+          node tests/laria-trollklokka.playwright.js

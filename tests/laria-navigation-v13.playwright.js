@@ -85,7 +85,7 @@ async function run(engine,label,viewport){
      const tallvika=page.locator('#subject-screen.active #tallvika-world');
      await tallvika.waitFor({state:'visible',timeout:16000});
      assert.deepEqual(await tallvika.locator('.tv-sign').evaluateAll(signs=>signs.map(s=>s.dataset.tv)),
-       ['multiply','fraction','table','shop'],label+' second-grade Tallvika activity signs');
+       ['multiply','fraction','table','shop','clock'],label+' second-grade Tallvika activity signs');
      const back=tallvika.locator('[data-tv="back"]');
      // The world container can become visible before WebKit has finished the
      // subject-mode transition and exposed its header. Wait for the *real*

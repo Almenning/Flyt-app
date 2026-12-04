@@ -1,0 +1,75 @@
+/* Trollklokka: integer minute arithmetic, independent of the browser clock. */
+(function(root){
+  'use strict';
+  const day=24*60, hours=['tolv','ett','to','tre','fire','fem','seks','sju','åtte','ni','ti','elleve'];
+  function wrap(value,size=day){return ((value%size)+size)%size;}
+  function format(time){
+    const t=wrap(time);
+    return [Math.floor(t/60),t%60].map(value=>String(value).padStart(2,'0')).join(':');
+  }
+  function words(time){
+    const t=wrap(time), h=Math.floor(t/60)%12, min=t%60;
+    if(min===0)return 'klokka '+hours[h];
+    if(min===30)return 'halv '+hours[(h+1)%12];
+    return format(t);
+  }
+  function angles(time){return {hour:wrap(time,720)/2,minute:wrap(time,60)*6};}
+  function setHand(time,part,angle,continuous=false){
+    const t=wrap(time), min=t%60, h=Math.floor(t/60);
+    if(!Number.isFinite(angle))return t;
+    if(part==='minute'){
+      const next=wrap(Math.round(angle/30)*5,60);
+      // A tap places the hand; a continuous turn carries the hour at 12.
+      const signed=wrap(next-min+30,60)-30;
+      return continuous?wrap(t+signed):h*60+next;
+    }
+    if(part==='hour'){
+      const next=wrap(Math.round((angle-min/2)/30),12);
+      return (Math.floor(h/12)*12+next)*60+min;
+    }
+    return t;
+  }
+  function step(time,part,delta){
+    const t=wrap(time), min=t%60, h=Math.floor(t/60);
+    if(part==='minute')return wrap(t+5*delta);
+    if(part==='hour')return wrap(t+60*delta);
+    return t;
+  }
+  const lesson=Object.freeze([
+    {id:'morning-seven',goal:420,start:480,mode:'hands'},
+    {id:'morning-nine',goal:540,start:600,mode:'hands'},
+    {id:'morning-half-ten',goal:570,start:540,mode:'hands'},
+    {id:'afternoon-half-four',goal:930,start:840,mode:'hands'},
+    {id:'ticket-two',goal:840,start:960,mode:'toAnalog'},
+    {id:'ticket-half-five',goal:990,start:960,mode:'toAnalog'},
+    {id:'read-eight',goal:480,start:420,mode:'toDigital'},
+    {id:'read-half-three',goal:870,start:780,mode:'toDigital'},
+    {id:'last-half-seven',goal:1110,start:1080,mode:'hands'}
+  ].map(Object.freeze));
+  // A clock face cannot distinguish 03:30 from 15:30; the ticket must.
+  function matches(mission,time){
+    return mission.mode==='toAnalog'?wrap(time,720)===wrap(mission.goal,720):wrap(time)===mission.goal;
+  }
+  function hint(mission,time,detail=false){
+    const min=mission.goal%60, passing=wrap(time,720)===wrap(mission.goal,720);
+    if(mission.mode==='toDigital'){
+      if(passing)return 'På ettermiddagen bruker vi tall fra 12 og oppover på den digitale klokka.';
+      return detail?(min===0?'Den lange viseren peker på 12. Da slutter tiden på :00.':'Den lange viseren peker på 6. Da slutter tiden på :30.'):
+        'Se på den lange viseren først. Den forteller hvor mange minutter som har gått.';
+    }
+    if(wrap(time,60)!==min||!detail)
+      return min===0?'Når klokka er hel, skal den lange viseren peke på 12.':'Når klokka er halv, skal den lange viseren peke på 6.';
+    return min===30?'Den korte viseren står midt mellom to tall. Det neste tallet forteller hva klokka er halv.':
+      'Den korte viseren peker på timen båten skal gå.';
+  }
+  function restore(value){
+    const index=lesson.findIndex(item=>item.id===value?.id);
+    if(index<0)return {index:0,time:lesson[0].start,done:false};
+    const mission=lesson[index];
+    const time=Number.isInteger(value.time)&&value.time>=0&&value.time<day&&value.time%5===0?value.time:mission.start;
+    return {index,time,done:value.done===true&&matches(mission,time)};
+  }
+  const api=Object.freeze({lesson,format,words,angles,setHand,step,matches,hint,restore});
+  if(typeof module==='object'&&module.exports)module.exports=api;
+  else root.LARIA_TROLLKLOKKA_ENGINE=api;
+})(typeof window==='undefined'?globalThis:window);

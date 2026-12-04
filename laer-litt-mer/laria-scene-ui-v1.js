@@ -36,8 +36,10 @@
  // Tallvika's fourth destination exists only when enabled for the current
  // grade. All three presentation layers use the same exact live rail contract.
  function validTallvikaRail(scene,signs){
-   const expected=scene.hasAttribute('data-tv-shop-enabled')?'multiply,fraction,table,shop':'multiply,fraction,table';
-   return signs.map(sign=>sign.dataset.tv).join(',')===expected;
+   const expected=['multiply','fraction','table'];
+   if(scene.hasAttribute('data-tv-shop-enabled'))expected.push('shop');
+   if(scene.hasAttribute('data-tv-clock-enabled'))expected.push('clock');
+   return signs.map(sign=>sign.dataset.tv).join(',')===expected.join(',');
  }
  function validKinnaklovaRail(scene,signs){
    const expected=scene?.hasAttribute('data-ki-split-word-games')

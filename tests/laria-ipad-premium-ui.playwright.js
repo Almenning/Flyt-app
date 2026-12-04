@@ -101,7 +101,7 @@ async function run(engine,engineName,label,viewport){
    if(spec.id==='math'){
     assert.equal(await world.locator('.tv-scene-grade').innerText(),'2. klasse');
     assert.deepEqual(await visibleSigns.evaluateAll(items=>items.map(x=>x.dataset.tv)),
-     ['multiply','fraction','table','shop'],label+' Grade 2 Tallvika must expose the four approved destinations in order');
+     ['multiply','fraction','table','shop','clock'],label+' Grade 2 Tallvika must expose the five approved destinations in order');
    }else assert.equal(await visibleSigns.count(),spec.id==='geography'?2:spec.id==='english'?englishDestinations.length:3,label+' '+spec.id+' has unexpected destinations');
    const actor=world.locator(spec.actor);
    await actor.waitFor({state:'visible',timeout:14000});

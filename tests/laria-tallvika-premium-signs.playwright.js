@@ -83,7 +83,7 @@ async function collect(page){
 
 function assertPremium(a,label){
   assert.ok(!a.error,label+' '+a.error);
-  assert.deepEqual(a.actions.map(x=>x.key),['multiply','fraction','table','shop'],label+' second-grade activity order');
+  assert.deepEqual(a.actions.map(x=>x.key),['multiply','fraction','table','shop','clock'],label+' second-grade activity order');
   for(const x of a.actions){
     assert.equal(x.count,1,label+' duplicate/missing '+x.key);
     assert.ok(x.width>=44&&x.height>=44,label+' inaccessible '+x.key);

@@ -19,6 +19,7 @@
   'tv:multiply':enamel('<path d="m6 25 11-13 4 3-11 13z" fill="#e6a46b"/><path d="m22 3 2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ffe083"/><path d="M7 6v7m-3.5-3.5h7" fill="none" stroke="#a2e3d0" stroke-width="2"/><circle cx="25.5" cy="22.5" r="2" fill="#f4a0a9" stroke="none"/>'),
   'tv:fraction':enamel('<path d="M16 7a11 11 0 1 0 11 11H16z" fill="#ffbc73"/><path d="M20 3a11 11 0 0 1 9 10h-9z" fill="#ff8a80"/><path d="M7 23a10 10 0 0 0 15 2" fill="none" stroke="#d1794d"/><circle cx="10.5" cy="15" r="2" fill="#e47664" stroke="none"/><circle cx="16" cy="23" r="2" fill="#e47664" stroke="none"/>'),
   'tv:table':enamel('<rect x="4" y="4" width="24" height="24" rx="4" fill="#9dddc9"/><path d="M5 8a3 3 0 0 1 3-3h16a3 3 0 0 1 3 3v4H5z" fill="#ffb971" stroke="none"/><path d="M12 6v20m8-20v20M6 12h20M6 20h20" fill="none"/><path d="M8.5 15.5h1m7 8h1" stroke="#3d6f6a" stroke-width="2.4"/>'),
+  'tv:clock':enamel('<circle cx="16" cy="16" r="11" fill="#ffe083"/><path d="M16 8v8l5 3" fill="none"/>'+twinkle),
   'tv:shop':enamel('<path d="M4 14h24l-3.5 13h-17z" fill="#ffb171"/><path d="m9 14 4-8m10 8-4-8M11 18v5m5-5v5m5-5v5" fill="none"/>'+twinkle),
   'ki:words':enamel('<rect x="4" y="5" width="15" height="15" rx="3" transform="rotate(-8 11 12)" fill="#a9d49c"/><rect x="15" y="14" width="14" height="14" rx="3" transform="rotate(7 21 21)" fill="#f49b9f"/><path d="m7 15 3-7 3 7m-5-2h4m6 11v-7h3q4 1 1 3 4 2 0 4z" fill="none" stroke-width="1.8"/>'),
   'ki:sentences':enamel('<path d="M13 14h12q4 0 4 4v6l-4-2H13q-3 0-3-3v-2q0-3 3-3z" fill="#f2ad81"/><path d="M6 5h15q4 0 4 4v4q0 4-4 4H11l-7 5v-5q-2-1-2-4V9q0-4 4-4z" fill="#93d4e3"/><path d="M8 11h1m4 0h1m4 0h1" fill="none" stroke-width="2.3"/>'),
@@ -32,7 +33,7 @@
  };
  const labels={
   eg:{words:'Ordjakt',find:'Finn ordene',reading:'Lesekroken'},
-  tv:{multiply:'Gangemagi',fraction:'Brøklab',table:'Gangetabellen',shop:'Trollbutikken'},
+  tv:{multiply:'Gangemagi',fraction:'Brøklab',table:'Gangetabellen',shop:'Trollbutikken',clock:'Trollklokka'},
   ki:{words:'Ord',sentences:'Setninger',reading:'Lesing','word-games':'Ordlek','picture-hunt':'Find the Words','word-hunt':'Word Hunt'},
   gv:{globe:'Kloden',country:'Land og flagg'}
  };

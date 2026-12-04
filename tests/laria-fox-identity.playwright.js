@@ -95,7 +95,7 @@ async function run(engine,label,viewport,avatar){
    if(spec.subject==='math'){
     assert.equal(await world.locator('.tv-scene-grade').innerText(),'2. klasse');
     assert.deepEqual(await controls.evaluateAll(nodes=>nodes.map(x=>x.dataset.tv)),
-     ['multiply','fraction','table','shop'],label+' Grade 2 Tallvika must offer its four approved activity signs');
+     ['multiply','fraction','table','shop','clock'],label+' Grade 2 Tallvika must offer its five approved activity signs');
    }else if(spec.subject==='english'){
     assert.deepEqual(await controls.evaluateAll(nodes=>nodes.map(x=>x.dataset.ki)),
      ['words','sentences','reading','picture-hunt','word-hunt'],label+' Kinnaklova must retain both games and its other three activities');

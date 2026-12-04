@@ -85,11 +85,11 @@ async function visit(engine,engineName,viewName,viewport,hasTouch){
     assert.ok(data.footY>=.83&&data.footY<=.97,'Tallvika supports must reach the foreground bank: '+data.footY);
     assert.equal(data.nextFeet,'none','Next adventure duplicated the shared supports');
    }
-   const expected=id==='geography'?2:id==='english'?5:id==='math'?4:3;
+   const expected=id==='geography'?2:id==='english'?5:id==='math'?5:3;
    if(id==='math'){
     assert.equal(await scene.locator('.tv-scene-grade').innerText(),'2. klasse');
     assert.deepEqual(await nav.locator('button.laria-premium-sign').evaluateAll(buttons=>buttons.map(b=>b.dataset.tv)),
-     ['multiply','fraction','table','shop'],'Grade 2 Tallvika signs must preserve all four ordered destinations');
+     ['multiply','fraction','table','shop','clock'],'Grade 2 Tallvika signs must preserve all five ordered destinations');
    }
    if(id==='english'){
     assert.deepEqual(await nav.locator('button.laria-premium-sign').evaluateAll(buttons=>buttons.map(b=>b.dataset.ki)),
