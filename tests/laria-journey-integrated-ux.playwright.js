@@ -54,7 +54,7 @@ async function run(engine,label,viewport){
      const tv=page.locator('#subject-screen.active #tallvika-world');
      await tv.waitFor({state:'visible',timeout:16000});
      assert.deepEqual(await tv.locator('.tv-sign').evaluateAll(signs=>signs.map(s=>s.dataset.tv)),
-       ['multiply','fraction','table','shop'],label+' second-grade Tallvika activity signs');
+       ['multiply','fraction','table','shop','clock'],label+' second-grade Tallvika activity signs');
      const next=tv.locator('[data-tv="next"]');
      assert.equal(await next.isEnabled(),true,label+' next math mission must remain reachable');
      await next.click();

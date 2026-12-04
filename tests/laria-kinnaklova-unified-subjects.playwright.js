@@ -95,7 +95,7 @@ async function verify(type,name,width,height,url){
 
   await visit(page,url,'math');
   await page.locator('#tallvika-world .tv-sign-nav:visible').waitFor({timeout:20000});
-  await checkNav(page,'#tallvika-world .tv-sign:visible',v,tag+' Matte','tv',['multiply','fraction','table','shop']);
+  await checkNav(page,'#tallvika-world .tv-sign:visible',v,tag+' Matte','tv',['multiply','fraction','table','shop','clock']);
   assert.equal(await page.locator('#tallvika-world .tv-scene-home:visible').count(),1,'Math home missing');
   const menuBackground=await page.locator('#tallvika-world .tv-sign-nav').evaluate(el=>getComputedStyle(el).backgroundImage);
   assert.equal(menuBackground,'none','Old stacked Tallvika signpost still rendered');

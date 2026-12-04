@@ -18,7 +18,7 @@ async function assertScene(page,label,withShop){
   const hotspots=await page.locator('#tallvika-world .tv-sign').evaluateAll(nodes=>nodes.map(node=>{
     const r=node.getBoundingClientRect();return {id:node.dataset.tv,w:r.width,h:r.height,aria:node.getAttribute('aria-label')};
   }));
-  assert.deepEqual(hotspots.map(x=>x.id).sort(),withShop?['fraction','multiply','shop','table']:['fraction','multiply','table'],label+' exact activity signs for the selected grade');
+  assert.deepEqual(hotspots.map(x=>x.id).sort(),withShop?['clock','fraction','multiply','shop','table']:['clock','fraction','multiply','table'],label+' exact activity signs for the selected grade');
   assert.ok(hotspots.every(x=>x.w>=44&&x.h>=44&&x.aria?.startsWith('Åpne ')),label+' has an inaccessible sign destination '+JSON.stringify(hotspots));
   const audit=await scene.evaluate(el=>{const r=el.getBoundingClientRect();return {w:r.width,h:r.height,scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth,bg:getComputedStyle(el).backgroundImage};});
   assert.ok(audit.w>250&&audit.h>140,label+' has no substantial illustration');

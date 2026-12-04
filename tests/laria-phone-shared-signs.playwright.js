@@ -8,7 +8,7 @@ const base=process.env.QA_URL||'http://127.0.0.1:8765/laer-litt-mer/?app=laria';
 const out=process.env.LARIA_PHONE_SIGN_SHOTS;
 const worlds=[
  ['norwegian','#eggenipa-world .eg-hero','eg',['words','find','reading']],
- ['math','#tallvika-world .tv-scene','tv',['multiply','fraction','table','shop']],
+ ['math','#tallvika-world .tv-scene','tv',['multiply','fraction','table','shop','clock']],
  ['english','#kinnaklova-world .ki-stage','ki',['words','sentences','reading','picture-hunt','word-hunt']],
  ['geography','#laria-geography-world .gv-scene','gv',['globe','country']]
 ];
