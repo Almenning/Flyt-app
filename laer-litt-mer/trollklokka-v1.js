@@ -157,12 +157,13 @@
       update(mission().mode==='toDigital'?changed:changed%720+Math.floor(mission().goal/720)*720);
     }
   });
-  function move(event){
+  function move(event,continuous=false){
     const r=nodes.face.getBoundingClientRect();
     const dx=event.clientX-r.left-r.width/2,dy=event.clientY-r.top-r.height/2;
     if(Math.hypot(dx,dy)<r.width*.12)return;
     const angle=Math.atan2(dx,-dy)*180/Math.PI;
-    update(E.setHand(time,part,angle));
+    const changed=E.setHand(time,part,angle,continuous);
+    update(changed%720+Math.floor(mission().goal/720)*720);
   }
   // Chromium can suppress the synthetic click immediately after dragging a
   // clock hand. A validated touch release on the submit button still counts.
@@ -177,7 +178,7 @@
   });
   screen.addEventListener('pointermove',event=>{
     if(submitPress?.id===event.pointerId&&Math.hypot(submitPress.x-event.clientX,submitPress.y-event.clientY)>12)submitPress=null;
-    if(drag?.id===event.pointerId)move(event);
+    if(drag?.id===event.pointerId)move(event,true);
   });
   screen.addEventListener('pointerup',event=>{
     if(submitPress?.id!==event.pointerId)return;

@@ -835,7 +835,7 @@ async function finishSession(page){
     await tallvika.waitFor({state:'visible',timeout:16000});
     const tallvikaViewGrade=await page.evaluate(()=>journeyViewGrade('math'));
     assert.deepEqual(await tallvika.locator('.tv-sign').evaluateAll(signs=>signs.map(s=>s.dataset.tv)),
-      tallvikaViewGrade===2?['multiply','fraction','table','shop']:['multiply','fraction','table'],'Tallvika direct-play signs for the selected grade');
+      tallvikaViewGrade===2?['multiply','fraction','table','shop','clock']:['multiply','fraction','table','clock'],'Tallvika direct-play signs for the selected grade');
     assert.equal(await page.locator('#journey-map').isVisible(),false,'the retired Math journey artwork must stay hidden');
     const mathNextId=await page.evaluate(()=>journeyRecommendedNode('math',2)?.id);
     assert.ok(mathNextId,'Tallvika must preserve the existing recommended Math mission');

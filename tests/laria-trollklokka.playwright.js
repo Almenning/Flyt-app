@@ -23,6 +23,19 @@ async function check(browser,label,width,height){
     assert.equal(await stage.getAttribute('data-done'),'false');
     await game.locator('[data-action=hint]').tap();
     assert.ok((await game.locator('.tk-status').innerText()).trim());
+    const digital=game.locator('.tk-digital');
+    await game.locator('[data-step="minute,-1"]').tap();
+    assert.equal(await digital.innerText(),'07:55');
+    const hand=game.locator('[data-part=minute]');
+    const face=await game.locator('.tk-face').boundingBox();
+    const grip=await hand.boundingBox();
+    const up={x:face.x+face.width/2,y:face.y+face.height*.18};
+    await p.mouse.move(grip.x+grip.width/2,grip.y+grip.height/2);
+    await p.mouse.down();
+    await p.mouse.move(up.x,up.y,{steps:6});
+    await p.mouse.up();
+    assert.equal(await digital.innerText(),'08:00');
+
    }
    const move=async(part,delta)=>{for(let i=0;i<Math.abs(delta);i++)await game.locator('[data-step="'+part+','+Math.sign(delta)+'"]').tap()};
    await move('hour',Math.floor(m.goal/60)-Math.floor(m.start/60));

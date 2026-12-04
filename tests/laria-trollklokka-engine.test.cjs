@@ -21,6 +21,15 @@ test('analog hand round trip preserves the selected time at each five-minute sto
  assert.deepEqual(clock.angles(930),{hour:105,minute:180});
  assert.equal(clock.step(1435,'hour',1),55);
 });
+test('minute steps and continuous turns carry the hour in both directions',()=>{
+ for(const [start,next] of [[475,480],[715,720],[1435,0]]){
+  assert.equal(clock.step(start,'minute',1),next);
+  assert.equal(clock.step(next,'minute',-1),start);
+  assert.equal(clock.setHand(start,'minute',0,true),next);
+  assert.equal(clock.setHand(next,'minute',330,true),start);
+ }
+ assert.equal(clock.setHand(475,'minute',0),420,'a direct tap places the hand without winding it');
+});
 test('nine distinct missions start with an incorrect time and support a reachable goal',()=>{
  assert.equal(clock.lesson.length,9);
  assert.equal(new Set(clock.lesson.map(x=>x.id)).size,9);

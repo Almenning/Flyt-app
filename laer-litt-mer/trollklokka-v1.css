@@ -1,7 +1,7 @@
 /* Tallvika: the existing sign rail, only when the clock candidate is enabled. */
 #tallvika-world .tv-scene.laria-sign-rail-v2[data-tv-clock-enabled]:not(.laria-reference-layout-v1){
   --tk-sign-top:31%;
-  --tk-sign-pitch:clamp(49px,9dvh,81px);
+  --tk-sign-pitch:clamp(56px,9dvh,81px);
 }
 #tallvika-world .tv-scene.laria-sign-rail-v2[data-tv-clock-enabled]:not(.laria-reference-layout-v1) .tv-sign[data-tv]{top:calc(var(--tk-sign-top) + var(--tk-sign-i,0) * var(--tk-sign-pitch))!important;}
 [data-tv-clock-enabled] .tv-sign:nth-child(2){--tk-sign-i:1}
@@ -11,6 +11,9 @@
 @media(orientation:landscape) and (max-height:500px){
   #tallvika-world .tv-scene.laria-sign-rail-v2[data-tv-clock-enabled]:not(.laria-reference-layout-v1){
     --tk-sign-top:55px;--tk-sign-pitch:49px;
+  }
+  #tallvika-world .tv-scene.laria-sign-rail-v2[data-tv-clock-enabled]:not(.laria-reference-layout-v1) .tv-sign[data-tv]{
+    height:44px!important;min-height:44px!important;max-height:44px!important;
   }
 }
 #trollklokka-screen.active{

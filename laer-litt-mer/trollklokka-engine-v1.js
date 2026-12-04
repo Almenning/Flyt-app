@@ -14,12 +14,14 @@
     return format(t);
   }
   function angles(time){return {hour:wrap(time,720)/2,minute:wrap(time,60)*6};}
-  function setHand(time,part,angle){
+  function setHand(time,part,angle,continuous=false){
     const t=wrap(time), min=t%60, h=Math.floor(t/60);
     if(!Number.isFinite(angle))return t;
     if(part==='minute'){
       const next=wrap(Math.round(angle/30)*5,60);
-      return wrap(h*60+next);
+      // A tap places the hand; a continuous turn carries the hour at 12.
+      const signed=wrap(next-min+30,60)-30;
+      return continuous?wrap(t+signed):h*60+next;
     }
     if(part==='hour'){
       const next=wrap(Math.round((angle-min/2)/30),12);
@@ -29,8 +31,8 @@
   }
   function step(time,part,delta){
     const t=wrap(time), min=t%60, h=Math.floor(t/60);
-    if(part==='minute')return h*60+wrap(min+5*delta,60);
-    if(part==='hour')return wrap(h+delta)*60%day+min;
+    if(part==='minute')return wrap(t+5*delta);
+    if(part==='hour')return wrap(t+60*delta);
     return t;
   }
   const lesson=Object.freeze([
