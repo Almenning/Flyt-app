@@ -127,7 +127,11 @@
     }
     const clock = window.LARIA_TROLLKLOKKA?.enabled === true;
     const shop = window.LARIA_TROLLBUTIKKEN?.enabled === true;
-    const selected = selection(), troll = trolls[selected], name = (app()?.state()?.profile?.name || '').trim();
+    const companion=window.LARIA_TROLL_ACTOR?.selected?.();
+    const explorer=window.LARIA_TROLL_ACTOR?.isExplorer?.(companion?.id);
+    const selected=explorer?companion.id:selection();
+    const troll=explorer?{name:companion.label,src:companion.src}:trolls[selected];
+    const name=(app()?.state()?.profile?.name||'').trim();
     const {p,n,grade} = progress(), ownGrade = Number(app()?.currentGrade?.() || grade);
     let root = document.getElementById('tallvika-world');
     if (!root) { root = document.createElement('section'); root.id='tallvika-world'; root.setAttribute('aria-label','Tallvika, matematikkverden'); screen.insertBefore(root, screen.firstChild); }

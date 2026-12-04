@@ -308,7 +308,7 @@ function syncGreeting(host){
 }
 
 // Transparent padding below the visible soles in the approved 887×1774 B sprites.
-const SOLE_INSET={storesoster:98/1774,lillesoster:179/1774,lillebror:233/1774};
+const SOLE_INSET={storesoster:98/1774,lillesoster:179/1774,lillebror:233/1774,runa:27/1024,iver:27/1024};
 function groundTroll(host,actor,box,portrait,phone){
  // Coordinates in the original artwork, not the viewport. Keep the full
  // character clear of the two journey boards and the bottom navigation.

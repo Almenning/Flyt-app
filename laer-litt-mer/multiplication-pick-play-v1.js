@@ -165,7 +165,7 @@ function groups(){
 const trollSrc=()=>{
  const saved=typeof state!=='undefined'?state?.profile?.tallvikaTroll:null;
  const id=['storesoster','lillesoster','lillebror'].includes(saved)?saved:'storesoster';
- return window.LARIA_TROLL_ACTOR?.source?.(id)||'./assets/gangemagi-troll/'+id+'.webp';
+ return window.LARIA_TROLL_ACTOR?.selected?.()?.src||window.LARIA_TROLL_ACTOR?.source?.(id)||'./assets/gangemagi-troll/'+id+'.webp';
 };
 function missions(){
  return '<div class="mp-pick-mission-panel"><div class="mp-pick-mentor"><img src="'+trollSrc()+'" alt="" loading="lazy" aria-hidden="true"><span>'+ (state.success?'Du fant en løsning! Du kan alltid utforske mer.':'Prøv gjerne flere måter. Du bestemmer tempoet!')+'</span></div><div class="mp-pick-labelrow"><b>Små oppdrag</b><small>Ingen tidtaking eller feilstraff</small></div><div class="mp-pick-mission-grid" role="group" aria-label="Velg oppdrag">'+E.MISSIONS.map((m,i)=>'<button type="button" data-mp-action="pick-play" data-pick-action="mission" data-id="'+m.id+'" class="mp-pick-mission'+(state.mission===m.id?' selected':'')+'" aria-pressed="'+(state.mission===m.id)+'"><span aria-hidden="true">'+['✦','✧','★','✳'][i]+'</span>'+m.title+'</button>').join('')+'</div>'+

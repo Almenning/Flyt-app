@@ -31,7 +31,8 @@ for(const id of ['storesoster','lillesoster','lillebror']){
 }
 assert.doesNotMatch(index,/Velg reven din|aria-label="Velg rev"|>Revegutt<|>Revejente<|Reven er klar!/,
   'Visible fox-era onboarding copy returned');
-assert.match(index,/tallvikaTroll:selectedTroll/,'Onboarding must persist the same troll identity used in-world');
+assert.match(index,/tallvikaTroll:explorer\?'storesoster':selectedTroll/,'Onboarding must persist the same troll identity used in-world');
+assert.match(index,/fjelltroll:explorer\?selectedTroll:null/,'Fjelltroll must persist separately from the compatible classic identity');
 assert.match(runtime,/\.top \.avatar\.profile-fox-avatar > img/,'Visible header cameo must migrate to the selected troll');
 assert.match(runtime,/const MOODS=new Set\(\['idle','wave','walking','think','hint','celebrate','support','curious'\]\)/,
   'TrollActor reaction vocabulary changed');

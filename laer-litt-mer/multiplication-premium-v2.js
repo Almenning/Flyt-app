@@ -7,7 +7,7 @@ const ROOT='multiplication-lab-root',KEY='laria_mult_premium_v1',MAX=10;
 const foxSrc=()=>{
   const saved=typeof state!=='undefined'?state?.profile?.tallvikaTroll:null;
   const id=['storesoster','lillesoster','lillebror'].includes(saved)?saved:'storesoster';
-  return window.LARIA_TROLL_ACTOR?.source?.(id)||'./assets/gangemagi-troll/'+id+'.webp';
+  return window.LARIA_TROLL_ACTOR?.selected?.()?.src||window.LARIA_TROLL_ACTOR?.source?.(id)||'./assets/gangemagi-troll/'+id+'.webp';
 };
 let illustrationTheme='auto';
 const ILLUSTRATION_THEMES=['strawberry','bun','mushroom','apple'];

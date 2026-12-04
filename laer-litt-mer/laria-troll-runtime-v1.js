@@ -12,7 +12,14 @@
     lillesoster:Object.freeze({id:'lillesoster',label:'Lillesøster',src:'./assets/troll-b/gangemagi-troll/lillesoster.webp'}),
     lillebror:Object.freeze({id:'lillebror',label:'Lillebror',src:'./assets/troll-b/gangemagi-troll/lillebror.webp'})
   });
+  const EXPLORERS=Object.freeze({
+    runa:Object.freeze({id:'runa',label:'Runa',role:'Kartleser',src:'./assets/fjelltroll/runa-v1.webp'}),
+    iver:Object.freeze({id:'iver',label:'Iver',role:'Stifinner',src:'./assets/fjelltroll/iver-v1.webp'})
+  });
+  const isExplorer=id=>Object.hasOwn(EXPLORERS,id);
+  const older=grade=>[5,6,7].includes(Number(grade));
   const DEFAULT='storesoster';
+  const identity=id=>isExplorer(id)?EXPLORERS[id]:Object.hasOwn(TROLLS,id)?TROLLS[id]:TROLLS[DEFAULT];
   const MOODS=new Set(['idle','wave','walking','think','hint','celebrate','support','curious']);
   const MOOD_MS=Object.freeze({wave:1050,walking:1000,think:1250,hint:1800,celebrate:1250,support:1500,curious:1100});
   const LINES=Object.freeze({
@@ -27,6 +34,8 @@
     '.bc12-fox > img',
     '.dashboard-mascot[data-laria-legacy-troll] > img',
     '.top .avatar.profile-fox-avatar > img',
+    '.top .avatar.profile-fox-avatar .laria-companion-open > img',
+    '.top .avatar.profile-fox-avatar .laria-companion-open > img',
     '.locked-journey-profile > img',
     '.locked-journey-traveler > img',
     '.task-fox-companion > img',
@@ -67,16 +76,18 @@
     try{return root.LARIA_TALLVIKA_BRIDGE?.state?.()?.profile||{};}catch(_){return {};}
   }
   function choice(){
-    const id=profile()?.tallvikaTroll;
+    const id=profile()?.tallvikaTroll,p=profile();
+    if(older(p?.grade)&&isExplorer(p?.fjelltroll))return p.fjelltroll;
     return TROLLS[id]?id:DEFAULT;
   }
-  function selected(){return TROLLS[choice()];}
+  function selected(){return identity(choice());}
   function persistChoice(id){
-    if(!TROLLS[id])return false;
+    if(!Object.hasOwn(TROLLS,id)&&!(older(profile()?.grade)&&isExplorer(id)))return false;
+    const patch=isExplorer(id)?{fjelltroll:id}:{tallvikaTroll:id,fjelltroll:null};
     let saved=false;
     try{
       if(typeof state!=='undefined'&&state?.profile){
-        state.profile={...state.profile,tallvikaTroll:id};
+        state.profile={...state.profile,...patch};
         if(typeof saveState==='function')saveState();
         saved=true;
       }
@@ -84,12 +95,13 @@
     try{
       const bridge=root.LARIA_TALLVIKA_BRIDGE;
       const s=bridge?.state?.();
-      if(s?.profile){
-        s.profile={...s.profile,tallvikaTroll:id};
+      if(!saved&&s?.profile){
+        s.profile={...s.profile,...patch};
         bridge.save?.();
         saved=true;
       }
     }catch(_){}
+    if(!saved)return false;
     doc.dispatchEvent(new CustomEvent('laria:troll-changed',{detail:{id}}));
     refresh();
     return saved;
@@ -100,9 +112,10 @@
     d=doc.createElement('dialog');
     d.id='laria-premium-troll-dialog';
     d.className='laria-premium-troll-dialog';
+    d.setAttribute('aria-labelledby','laria-companion-title');
     d.innerHTML='<button type="button" class="laria-troll-dialog-close" aria-label="Lukk">×</button>'+
       '<span class="laria-troll-dialog-eyebrow">Lærias eventyrvenner</span>'+
-      '<h2>Mine troll</h2>'+
+      '<h2 id="laria-companion-title">Mine troll</h2>'+
       '<p class="laria-troll-dialog-lead">Velg hvem som skal bli med deg gjennom Læria.</p>'+
       '<div class="laria-troll-choices" role="group" aria-label="Velg troll"></div>'+
       '<p class="laria-troll-dialog-note">Valget følger deg i reiser, oppgaver og lek.</p>';
@@ -114,14 +127,16 @@
   function openChooser(){
     const d=ensureChooser(),active=choice();
     const choices=d.querySelector('.laria-troll-choices');
-    choices.innerHTML=Object.values(TROLLS).map(t=>
+    const showExplorers=older(profile()?.grade);
+    d.toggleAttribute('data-fjelltroll-options',showExplorers);
+    choices.innerHTML=[...Object.values(TROLLS),...(showExplorers?Object.values(EXPLORERS):[])].map(t=>
       '<button type="button" class="laria-troll-choice" data-troll-choice="'+t.id+'" aria-pressed="'+(t.id===active?'true':'false')+'">'+
       '<img src="'+t.src+'" alt="" aria-hidden="true"><strong>'+t.label+'</strong>'+
-      '<span>'+(t.id===active?'Valgt':'Velg')+'</span></button>'
+      '<span>'+(t.id===active?'Valgt':t.role||'Velg')+'</span></button>'
     ).join('');
     choices.querySelectorAll('[data-troll-choice]').forEach(button=>button.addEventListener('click',()=>{
       const id=button.dataset.trollChoice;
-      persistChoice(id);
+      if(!persistChoice(id))return;
       choices.querySelectorAll('[data-troll-choice]').forEach(b=>{
         const on=b.dataset.trollChoice===id;
         b.setAttribute('aria-pressed',on?'true':'false');
@@ -342,8 +357,9 @@
   root.LARIA_TROLL_ACTOR=Object.freeze({
     ids:Object.freeze(Object.keys(TROLLS)),
     choice,selected,
-    source:id=>(TROLLS[id]||TROLLS[DEFAULT]).src,
-    label:id=>(TROLLS[id]||TROLLS[DEFAULT]).label,
+    source:id=>identity(id).src,
+    label:id=>identity(id).label,
+    isExplorer,
     persistChoice,openChooser,refresh,mood
   });
   root.LARIA_TROLL=root.LARIA_TROLL_ACTOR;

@@ -1,0 +1,30 @@
+name: Læria Fjelltroll QA
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'laer-litt-mer/**'
+      - 'tests/laria-fjelltroll.playwright.js'
+      - '.github/workflows/laria-fjelltroll.yml'
+permissions:
+  contents: read
+jobs:
+  companions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container: mcr.microsoft.com/playwright:v1.62.1-noble
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: |
+          python3 -m http.server 8796 --bind 127.0.0.1 >/tmp/fjelltroll-server.log 2>&1 &
+          node tests/laria-fjelltroll.playwright.js
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fjelltroll-browser-evidence-${{ github.event.pull_request.head.sha }}
+          path: /tmp/laria-fjelltroll-shots

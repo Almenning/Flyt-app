@@ -22,8 +22,8 @@
     }
     const state=bridge()?.state?.();
     const grade=Number(bridge()?.currentGrade?.()||2);
-    const id=['storesoster','lillesoster','lillebror'].includes(state?.profile?.tallvikaTroll)
-      ?state.profile.tallvikaTroll:'storesoster';
+    const id=window.LARIA_TROLL_ACTOR?.choice?.()||(['storesoster','lillesoster','lillebror'].includes(state?.profile?.tallvikaTroll)
+      ?state.profile.tallvikaTroll:'storesoster');
     const src=window.LARIA_TROLL_ACTOR?.source?.(id)||'./assets/gangemagi-troll/'+id+'.webp';
     const next=JSON.stringify([grade,id]);
     if(key!==next||!root.firstElementChild){
