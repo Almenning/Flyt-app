@@ -40,7 +40,10 @@ async function testEngine(engine,name,device,viewport){
    const defaultGeography=page.locator('#laria-geography-world .gv-scene.laria-reference-layout-v1');
    await defaultGeography.waitFor({state:'visible',timeout:20000});
    assert.equal(await defaultGeography.locator('button.laria-reference-heading strong').textContent(),'Geografi');
-   assert.equal(await defaultGeography.locator('nav.laria-scene-navigation .laria-wayfinder:visible').count(),2);
+   assert.deepEqual(
+     await defaultGeography.locator('nav.laria-scene-navigation .laria-wayfinder:visible')
+       .evaluateAll(nodes=>nodes.map(button=>button.dataset.gv)),
+     activityRoutes.geography.ids,'Default Geografi must show Kloden and both hunts in order');
    assert.equal(await defaultGeography.locator('nav.laria-reference-subject-nav:visible').count(),0);
    await page.goto(normal+(normal.includes('?')?'&':'?')+'lariaReferenceLayout=0',{waitUntil:'domcontentloaded',timeout:90000});
    await page.locator('#home-screen.active .bc12.bc15-locked-home').waitFor({state:'visible',timeout:22000});
@@ -344,10 +347,10 @@ async function testEngine(engine,name,device,viewport){
            boardTop:board.top,boardBottom:board.bottom,
            transform:style.transform,border:style.borderTopWidth,color:style.color};
        }));
-     assert.equal(iconPlacement.length,2,'Geografi original activity buttons changed');
+     assert.equal(iconPlacement.length,ids.length,'Every Geography destination needs an in-board pictogram');
      const oldArrowStates=await activities.locator('button.gv-sign.laria-wayfinder > span[aria-hidden="true"]:not(.laria-reference-activity-icon)').evaluateAll(nodes=>
        nodes.map(node=>getComputedStyle(node).display));
-     assert.equal(oldArrowStates.length,2,'Geografi lost its two fallback icons');
+     assert.equal(oldArrowStates.length,ids.length,'Each Geography destination must retain its hidden fallback badge');
      assert.ok(oldArrowStates.every(display=>display==='none'),
        'Geografi still exposes legacy white arrow badges: '+JSON.stringify(oldArrowStates));
      assert.ok(iconPlacement.every(icon=>

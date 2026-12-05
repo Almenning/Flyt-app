@@ -8,10 +8,21 @@
   if(!screen)return;
   const LANDSCAPE='./assets/nordlysleiren/nordlysleiren-bluehour-landscape-v1.webp';
   const PORTRAIT='./assets/nordlysleiren/nordlysleiren-bluehour-portrait-v1.webp';
+  const portrait=window.matchMedia('(orientation: portrait)');
+  const artwork=()=>portrait.matches?PORTRAIT:LANDSCAPE;
   const bridge=()=>window.LARIA_TALLVIKA_BRIDGE;
   const safe=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const active=()=>screen.classList.contains('active');
   let root=null,key='',phase='landing';
+  // Some WebKit visits keep the old <picture> source after rotation even
+  // though the orientation query has changed. Swap only this locked image;
+  // do not rerender the facade, focused sign or game.
+  function syncArtwork(){
+    const image=root?.querySelector('.gv-landscape');
+    if(image&&image.getAttribute('src')!==artwork())image.setAttribute('src',artwork());
+  }
+  if(portrait.addEventListener)portrait.addEventListener('change',syncArtwork);
+  else portrait.addListener(syncArtwork);
   function landing(){
     if(!active()||phase!=='landing')return;
     if(!root||!root.isConnected){
@@ -30,7 +41,7 @@
       key=next;
       root.innerHTML=
         '<div class="gv-scene laria-sign-rail-v2" role="group" aria-label="Nordlysleiren med tre aktiviteter">'+
-        '<picture class="gv-landscape-art"><source srcset="'+PORTRAIT+'" media="(orientation: portrait)"><img class="gv-landscape" src="'+LANDSCAPE+'" alt="Nordlys over en fjord og en teltleir i Nord-Norge" width="1672" height="941" draggable="false" loading="eager" decoding="async"></picture>'+
+        '<div class="gv-landscape-art"><img class="gv-landscape" src="'+artwork()+'" alt="Nordlys over en fjord og en teltleir i Nord-Norge" width="1672" height="941" draggable="false" loading="eager" decoding="async"></div>'+
         '<button class="gv-home" type="button" data-gv="home" aria-label="Tilbake til Hjem">‹ Hjem</button>'+
         '<span class="gv-grade" aria-hidden="true">'+grade+'. klasse</span>'+
         '<button type="button" class="gv-choose" data-gv="choose" aria-label="Mine troll, velg følgesvenn">Mine troll</button>'+
@@ -47,6 +58,7 @@
         if(actor?.isConnected)window.LARIA_TROLL_ACTOR?.mood?.(actor,'wave',{say:false,duration:1050});
       });
     }
+    syncArtwork();
     root.hidden=false;
     if(!screen.classList.contains('gv-visible'))screen.classList.add('gv-visible');
   }

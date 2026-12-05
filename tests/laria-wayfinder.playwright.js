@@ -303,7 +303,14 @@ async function shortPortrait(engine,browserType){
     await page.waitForFunction(({selector,source})=>{
      const img=document.querySelector(selector);
      return img?.complete&&img.naturalWidth>0&&new RegExp(source).test(img.currentSrc);
-    },{selector:spec.scene+' '+spec.image,source:lockedArt.source},{timeout:14000});
+    },{selector:spec.scene+' '+spec.image,source:lockedArt.source},{timeout:14000}).catch(async cause=>{
+     const actual=await page.locator(spec.scene+' '+spec.image).evaluate(img=>({
+      src:img.currentSrc,complete:img.complete,width:img.naturalWidth,
+      portrait:matchMedia('(orientation: portrait)').matches
+     }));
+     throw new Error(engine+' '+spec.id+' '+viewport.width+'x'+viewport.height+
+      ' expected '+lockedArt+' but found '+JSON.stringify(actual),{cause});
+    });
     const geometry=await scene.evaluate((el,spec)=>{
      const img=el.querySelector(spec.image);
      const box=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};};
