@@ -79,9 +79,6 @@ body:has(#geography-screen.gv-visible){background:#e8eadc!important}
   border-radius:50%;display:grid;place-items:center;
   background:#467b4c;color:white;font-size:19px;line-height:1
 }
-#laria-geography-world .gv-sign-journey{left:10%;top:62%}
-#laria-geography-world .gv-sign-globe{left:40%;top:76%}
-#laria-geography-world .gv-sign-country{right:4%;top:57%}
 #laria-geography-world .gv-sign:focus-visible,
 #laria-geography-world .gv-home:focus-visible{outline:4px solid #fff7b9;outline-offset:3px}
 #laria-geography-world .gv-sign:hover{filter:brightness(1.07)}
@@ -100,9 +97,6 @@ body:has(#geography-screen.gv-visible){background:#e8eadc!important}
   #laria-geography-world .gv-sign{
     width:clamp(150px,43%,228px);font-size:clamp(14px,2.8vw,20px)
   }
-  #laria-geography-world .gv-sign-journey{left:6%;top:43%}
-  #laria-geography-world .gv-sign-globe{left:auto;right:4%;top:62%}
-  #laria-geography-world .gv-sign-country{left:40%;right:auto;top:79%}
   #laria-geography-world .gv-troll{left:2%;bottom:3%;width:clamp(84px,21%,130px);height:19%}
 }
 @media(max-width:700px){
@@ -110,12 +104,9 @@ body:has(#geography-screen.gv-visible){background:#e8eadc!important}
   #laria-geography-world .gv-brand strong{font-size:32px}
   #laria-geography-world .gv-brand span{font-size:11px}
   #laria-geography-world .gv-sign{width:clamp(155px,48%,197px);height:54px;font-size:14px}
-  #laria-geography-world .gv-sign-journey{left:5%;top:43%}
-  #laria-geography-world .gv-sign-globe{right:4%;top:62%}
-  #laria-geography-world .gv-sign-country{left:40%;right:auto;top:79%}
   #laria-geography-world .gv-troll{width:88px;height:19%;bottom:2%}
 }
-/* Short narrow phones fit the two signs without a scrollable landscape.
+/* Short narrow phones fit the signs without a scrollable landscape.
  * Keep Nordlysleiren's existing portrait fit and art unchanged. */
 @media(max-width:359px) and (max-height:589px) and (orientation:portrait){
   #laria-geography-world .gv-scene{min-height:0}
@@ -128,9 +119,6 @@ body:has(#geography-screen.gv-visible){background:#e8eadc!important}
   #laria-geography-world .gv-sign{
     width:clamp(130px,20%,185px);min-height:44px;font-size:13px;padding:6px 28px 6px 8px
   }
-  #laria-geography-world .gv-sign-journey{left:13%;top:51%}
-  #laria-geography-world .gv-sign-globe{left:40%;top:71%}
-  #laria-geography-world .gv-sign-country{right:5%;top:51%}
   #laria-geography-world .gv-troll{left:2%;bottom:1%;width:70px;height:29%}
 }
 @media(prefers-reduced-motion:reduce){
@@ -172,8 +160,56 @@ body:has(#geography-screen.gv-visible){background:#e8eadc!important}
 @media(min-width:768px) and (min-height:650px){
  #laria-geography-world .gv-scene.laria-reference-layout-v1
  > nav.laria-scene-navigation:not([data-laria-premium-sign-art="ready"])
- > button.gv-sign.laria-wayfinder[data-gv="country"]{
+ > button.gv-sign.laria-wayfinder[data-gv="capital-hunt"]{
   padding-inline:12px 16px!important;gap:6px!important;
-  font-size:clamp(13px,1.35vw,18px)!important;
+  font-size:clamp(12px,1.23vw,16px)!important;
  }
+}
+
+/* While the SHA-checked artwork loads (or if it cannot load), the long
+   title also fits the fallback plank instead of crossing the adjacent troll. */
+@media(max-width:767px), (max-height:600px){
+ #laria-geography-world .gv-scene.laria-reference-layout-v1[data-laria-reference-mode="activities"]
+ > nav.laria-scene-navigation:not([data-laria-premium-sign-art="ready"])
+ > button.gv-sign.laria-wayfinder:is([data-gv="flag-hunt"],[data-gv="capital-hunt"]){
+  padding-inline:6px 8px!important;gap:5px!important;
+  font-size:clamp(10px,3.05vw,12px)!important;
+  letter-spacing:-.025em;
+ }
+}
+
+/* The small phone scene has no subject-switcher rail, but its one activity
+   navigation landmark still uses the actual Grovanova boards and posts. */
+#laria-geography-world .gv-scene:not(.laria-reference-layout-v1){
+  --gv-rail-left:max(4%,env(safe-area-inset-left,0px));
+  --gv-rail-width:clamp(154px,44vw,245px);
+  --gv-rail-bottom:11%;
+  --gv-rail-tail:clamp(13px,4dvh,31px);
+}
+#laria-geography-world .gv-scene:not(.laria-reference-layout-v1) > nav.laria-scene-navigation{
+  position:absolute!important;z-index:7;display:grid!important;gap:5px;
+  isolation:isolate;left:var(--gv-rail-left)!important;right:auto!important;top:auto!important;
+  bottom:calc(var(--gv-rail-bottom) + var(--gv-rail-tail))!important;
+  width:var(--gv-rail-width)!important;
+}
+#laria-geography-world .gv-scene:not(.laria-reference-layout-v1) > nav.laria-scene-navigation::before{
+  content:"";position:absolute;z-index:-1;inset:calc(-.65 * var(--gv-rail-tail)) 0 calc(-1 * var(--gv-rail-tail));
+  background:url("./assets/ui/laria-grovanova-signposts.svg") center/100% 100% no-repeat;
+  pointer-events:none;
+}
+#laria-geography-world .gv-scene:not(.laria-reference-layout-v1) > nav.laria-scene-navigation > .gv-sign.laria-wayfinder{
+  position:relative!important;inset:auto!important;transform:none!important;margin:0!important;
+  width:100%!important;height:auto!important;min-height:44px!important;max-height:none!important;
+  aspect-ratio:315 / 90;
+}
+#laria-geography-world .gv-scene:not(.laria-reference-layout-v1) > nav.laria-scene-navigation > .gv-sign.laria-wayfinder[data-gv="capital-hunt"]:not(.laria-premium-sign){
+  font-size:clamp(10.5px,2.5vw,12px)!important;
+}
+#laria-geography-world .gv-scene:not(.laria-reference-layout-v1) > .gv-troll[data-gv="troll"]{
+  left:auto!important;right:max(7%,env(safe-area-inset-right,0px))!important;
+}
+@media(orientation:landscape) and (max-height:500px){
+  #laria-geography-world .gv-scene:not(.laria-reference-layout-v1){
+    --gv-rail-width:clamp(154px,25vw,190px);--gv-rail-bottom:10%;
+  }
 }

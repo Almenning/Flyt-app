@@ -1,0 +1,47 @@
+name: Læria Geo Hunts
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'laer-litt-mer/**'
+      - 'tests/laria-geo-hunt*'
+      - '.github/workflows/laria-geo-hunts.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container: mcr.microsoft.com/playwright:v1.62.1-noble
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm}
+      - run: npm ci
+      - run: node --test tests/laria-geo-hunt*.test.cjs
+      - name: Play both hunts through Nordlysleiren
+        env:
+          GEO_HUNT_ENGINE: ${{ matrix.engine }}
+          GEO_HUNT_SHOTS: /tmp/laria-geo-hunt-shots
+          QA_URL: http://127.0.0.1:8765/laer-litt-mer/?app=laria
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/laria-geo-hunt-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 20); do
+            if curl -fsS "$QA_URL" >/dev/null; then break; fi
+            sleep 1
+          done
+          node tests/laria-geo-hunt-integrated.playwright.js
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: geo-hunts-${{ matrix.engine }}-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            /tmp/laria-geo-hunt-shots
+            /tmp/laria-geo-hunt-server.log

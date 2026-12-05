@@ -291,8 +291,8 @@ async function shortPortrait(engine,browserType){
     data:'eg',routes:['words','find','reading'],art:/eggenipa-master-laast-20261025[.]png$/,
     target:'#session-screen.active'},
    {id:'geography',scene:'#laria-geography-world .gv-scene',image:'.gv-landscape',
-    data:'gv',routes:['globe','country'],art:/nordlysleiren-bluehour-portrait-v1[.]webp$/,
-    target:'#session-screen.active'}
+    data:'gv',routes:['globe','flag-hunt','capital-hunt'],art:/nordlysleiren-bluehour-portrait-v1[.]webp$/,
+    target:'dialog#laria-geo-hunt[open][data-mode="capital"]'}
   ]){
    await openHomeSubject(page,spec.id);
    const scene=page.locator(spec.scene+':visible');
@@ -303,7 +303,14 @@ async function shortPortrait(engine,browserType){
     await page.waitForFunction(({selector,source})=>{
      const img=document.querySelector(selector);
      return img?.complete&&img.naturalWidth>0&&new RegExp(source).test(img.currentSrc);
-    },{selector:spec.scene+' '+spec.image,source:lockedArt.source},{timeout:14000});
+    },{selector:spec.scene+' '+spec.image,source:lockedArt.source},{timeout:14000}).catch(async cause=>{
+     const actual=await page.locator(spec.scene+' '+spec.image).evaluate(img=>({
+      src:img.currentSrc,complete:img.complete,width:img.naturalWidth,
+      portrait:matchMedia('(orientation: portrait)').matches
+     }));
+     throw new Error(engine+' '+spec.id+' '+viewport.width+'x'+viewport.height+
+      ' expected '+lockedArt+' but found '+JSON.stringify(actual),{cause});
+    });
     const geometry=await scene.evaluate((el,spec)=>{
      const img=el.querySelector(spec.image);
      const box=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};};
@@ -349,7 +356,12 @@ async function shortPortrait(engine,browserType){
     const r=await activity.last().boundingBox();
     await page.touchscreen.tap(r.x+r.width/2,r.y+r.height/2);
    }
-   await page.locator(spec.target).waitFor({state:'visible',timeout:18000});
+   const target=page.locator(spec.target);
+   await target.waitFor({state:'visible',timeout:18000});
+   if(spec.id==='geography'){
+    await target.locator('[data-geo-hunt-action="close"]').tap();
+    await target.waitFor({state:'hidden',timeout:6000});
+   }
    await page.evaluate(()=>showScreen('home'));
    await home.waitFor({state:'visible',timeout:18000});
   }

@@ -99,7 +99,7 @@ async function run(engine,label,viewport,avatar){
    }else if(spec.subject==='english'){
     assert.deepEqual(await controls.evaluateAll(nodes=>nodes.map(x=>x.dataset.ki)),
      ['words','sentences','reading','picture-hunt','word-hunt'],label+' Kinnaklova must retain both games and its other three activities');
-   }else assert.equal(await controls.count(),spec.subject==='geography'?2:3,
+   }else assert.equal(await controls.count(),spec.subject==='geography'?3:3,
     label+' '+spec.subject+' must offer its approved real activity signs');
    assert.equal(await page.evaluate(()=>state.profile.avatar),avatar,
     label+' '+spec.subject+' changed historical profile state');

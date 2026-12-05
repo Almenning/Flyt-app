@@ -28,7 +28,8 @@
   shop:'<path d="M4 11h16l-2 10H6zm3 0 3-7m7 7-3-7M9 15v3m6-3v3"/>',
   journey:'<path d="m4 20 8-16 8 16-8-4-8 4z"/><circle cx="12" cy="12" r="2"/>',
   globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2c6 5 6 15 0 20M12 2c-6 5-6 15 0 20"/>',
-  country:'<path d="M5 22V2m0 2c6-3 8 3 15 0v12c-7 3-9-3-15 0"/>'
+  country:'<path d="M5 22V2m0 2c6-3 8 3 15 0v12c-7 3-9-3-15 0"/>',
+  capital:'<path d="m12 3 9 5H3l9-5zM4 21h16M7 19V9m5 10V9m5 10V9"/>'
  };
  const valid=Object.keys(names);
  const greetings=Object.freeze({norwegian:'Vil du finne ord eller lese et eventyr?',geography:'Skal vi oppdage verden sammen?'});
@@ -100,7 +101,7 @@
   if(!rail)return false;
   const activitySigns=[...rail.querySelectorAll('.laria-wayfinder')];
   if(subject==='geography'
-    ? activitySigns.map(sign=>sign.dataset.gv).join(',')!=='globe,country'
+    ? !root.LARIA_SCENE_UI?.validGeographyRail?.(activitySigns)
     : subject==='math'?!root.LARIA_SCENE_UI?.validTallvikaRail?.(scene,activitySigns)
     : subject==='english'?!root.LARIA_SCENE_UI?.validKinnaklovaRail?.(scene,activitySigns):activitySigns.length!==3)return false;
   // Preserve the real round Home action and its original click handler.
@@ -140,7 +141,7 @@
    norwegian:{words:'words',find:'find',reading:'reading'},
    math:{multiply:'multiply',fraction:'fraction',table:'table',shop:'shop',clock:'clock'},
    english:{words:'words',sentences:'sentences',reading:'reading','word-games':'words','picture-hunt':'pictureHunt','word-hunt':'table'},
-   geography:{journey:'journey',globe:'globe',country:'country'}
+   geography:{globe:'globe','flag-hunt':'country','capital-hunt':'capital'}
   };
   for(const button of rail.querySelectorAll('.laria-wayfinder')){
    const action=button.dataset.eg||button.dataset.tv||button.dataset.ki||button.dataset.gv;
@@ -258,7 +259,10 @@
   }
   const rail=scene.querySelector('nav.laria-scene-navigation[data-laria-component="sign-rail"]');
   if(rail){
-   root.LariaPremiumSignArt?.unmount?.(rail);
+   // Nordlysleiren’s compact activity-only rail shares the same checked wood.
+   // Rotating into it removes the subject switcher, not the sign faces.
+   if(!scene.closest('#laria-geography-world'))root.LariaPremiumSignArt?.unmount?.(rail);
+   else rail.setAttribute('aria-label','Velg aktivitet i Geografi');
    rail.inert=false;
    rail.removeAttribute('aria-hidden');
    // Unmount restores each original learning button without decoration.

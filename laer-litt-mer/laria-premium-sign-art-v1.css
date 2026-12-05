@@ -54,7 +54,7 @@
  font:900 clamp(13px,8cqw,22px)/1 Georgia,"Times New Roman",serif;
  letter-spacing:-.035em;
 }
-.laria-premium-sign:is([data-tv="table"],[data-tv="multiply"],[data-tv="shop"],[data-gv="journey"],[data-gv="country"]) .laria-premium-sign-label{
+.laria-premium-sign:is([data-tv="table"],[data-tv="multiply"],[data-tv="shop"],[data-gv="flag-hunt"]) .laria-premium-sign-label{
  font-size:clamp(12px,6.6cqw,19px);
 }
 .laria-premium-sign:focus-visible{outline:4px solid #fff6b4!important;outline-offset:3px!important}
@@ -291,4 +291,9 @@
      #kinnaklova-world[data-ki-premium-art="approved"] .ki-stage.laria-reference-layout-v1)[data-laria-reference-mode="activities"]
  > nav.laria-scene-navigation.laria-premium-sign-rail[data-laria-premium-sign-art]{gap:5px!important}
 
+}
+
+/* The new Geography labels stay inside the same unscaled board and badge. */
+#laria-geography-world .laria-premium-sign[data-gv="capital-hunt"] .laria-premium-sign-label{
+ font-size:clamp(9.5px,5.8cqw,18px);letter-spacing:-.045em;
 }

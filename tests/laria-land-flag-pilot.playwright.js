@@ -1,4 +1,5 @@
 'use strict';
+const openLegacyLandFlag=require('./helpers/laria-legacy-land-flag.cjs');
 const assert=require('node:assert/strict');
 const {mkdir}=require('node:fs/promises');
 const {chromium,webkit}=require('playwright');
@@ -87,8 +88,8 @@ async function verify(browser,kind,w,h,touch){
     }
     await openSubject(page,'geography');
     const geo=page.locator('#laria-geography-world:visible');
-    assert.deepEqual(await geo.locator('.gv-sign').evaluateAll(nodes=>nodes.map(e=>e.dataset.gv)),['globe','country']);
-    await activate(geo.locator('[data-gv="country"]'));
+    assert.deepEqual(await geo.locator('.gv-sign').evaluateAll(nodes=>nodes.map(e=>e.dataset.gv)),['globe','flag-hunt','capital-hunt']);
+    await openLegacyLandFlag(page);
     const game=page.locator('#session-screen.active[data-land-flag]');
     await game.waitFor({timeout:14000});
     assert.match(await game.evaluate(e=>getComputedStyle(e).getPropertyValue('--task-world')),new RegExp('nordlysleiren-bluehour-'+(h>w?'portrait':'landscape')));

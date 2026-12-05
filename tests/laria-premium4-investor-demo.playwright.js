@@ -1,4 +1,5 @@
 'use strict';
+const openLegacyLandFlag=require('./helpers/laria-legacy-land-flag.cjs');
 // Synthetic investor smoke + screenshot matrix. Does not seed progress, replace
 // scenes, or connect to actual profile data, accounts, purchases or telemetry.
 const assert=require('node:assert/strict');
@@ -224,8 +225,8 @@ async function verify(browser,kind,width,height,touch){
   await open('geography');
   const geo=loc('#laria-geography-world:visible');
   await shot('16-geografi','#laria-geography-world');
-  await geo.locator('[data-gv="country"]').click();
-  await shot('17-land-og-flagg','#session-screen.active[data-land-flag]');
+  await openLegacyLandFlag(page);
+  await shot('17-eldre-land-og-flagg','#session-screen.active[data-land-flag]');
   assert.match(await loc('#session-screen.active #session-count').innerText(),/Oppdrag 1 av 5/);
   for(let i=0;i<5;i++){
    const q=await page.evaluate(()=>({type:sessionQuestions[qIndex].type,answer:sessionQuestions[qIndex].answer,options:sessionQuestions[qIndex].options}));
