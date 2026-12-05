@@ -484,13 +484,18 @@
       readingStory
         ?passage+'<div class="question ki-reading-question" lang="en">'+text(prompt)+'</div>'+visualWithFox
         :authoredPassage?passage+question+visualWithFox:question+passage+visualWithFox;
+    const levelStory=authoredLang==='en'&&[3,4].includes(q.gradeFocus)&&authoredPassage;
+    // A separate, bounded column keeps the live companion off the new clues.
+    const levelQuestion=readingStory?question.replace('class="question"','class="question ki-reading-question"'):question;
+    const visibleQuestionScene=levelStory?
+      '<div class="task-level-story"><div class="task-level-copy">'+passage+levelQuestion+'</div>'+fox+'</div>':questionScene;
 
     wrap.innerHTML=
       '<article class="laria-task-card '+mode+' '+layout+' '+(inlineFox?'task-inline-fox ':'')+(subject==='norwegian'?'task-norsk-storybook ':'')+taskTypeClass(q)+'">'+
         (subject==='norwegian'?'<div class="task-norsk-bookmark" aria-hidden="true">✦ <span>LESEKROKEN</span> ✦</div>':'')+
         '<div class="task-world-chip">'+text(directKinnaklova?'Kinnaklova':sceneName(subject))+'</div>'+
         '<div class="task-card-head"><div class="qtype">'+(pilot?'LAND OG FLAGG':subjectName(subject))+' · '+text(String(gradeLabel).toUpperCase())+'</div>'+readButton+'</div>'+
-        questionScene+norskHelper+(pilot?'<details class="land-flag-hint"><summary>Hint</summary><p>'+text(landFlagHint(q))+'</p></details>':'')+
+        visibleQuestionScene+norskHelper+(pilot?'<details class="land-flag-hint"><summary>Hint</summary><p>'+text(landFlagHint(q))+'</p></details>':'')+
         '<div class="task-interaction"'+(answerLanguage?' lang="'+answerLanguage+'"':'')+'>'+(subject==='geography'?geographyInteractionMarkup(q):interactionMarkup(q))+'</div>'+
         '<div class="feedback" id="feedback" role="status" aria-live="polite" aria-atomic="true"><strong id="feedback-title"></strong><p id="feedback-copy"></p>'+(subject==='english'?'<button class="task-hear-word" id="task-hear-word" type="button" hidden aria-label="Hør engelsk uttale">🔊 Hør engelsk</button>':'')+'</div>'+
         '<button class="primary next" id="next-question" type="button" aria-label="'+(finalQuestion?'Fullfør oppdraget':'Neste oppgave')+'">'+(finalQuestion?'Fullfør':'Neste')+'</button>'+

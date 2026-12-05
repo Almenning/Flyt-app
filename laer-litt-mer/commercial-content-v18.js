@@ -29,6 +29,187 @@
     return Object.values(buckets).flat();
   }
 
+  // Editorial progress goals for Læria, not separate official annual targets.
+  // Shared material below remains available for spaced practice. This collection
+  // makes the first A/B encounters concrete on 3 and interpretive on 4.
+  const MIDDLE_YEARS={
+    norwegian:{
+      3:[
+        ['reading','reading-detail','nb','På døra til lesekroken står det: «Legg våte støvler på matta. Heng jakka på kroken.»',
+          'Hvor skal Ingrid legge støvlene?','På matta',['På kroken','Ved vinduet'],
+          'Matta er til støvlene. Kroken er til jakka.','Finn ordet «støvler» på skiltet. Hva står det rett etter?'],
+        ['reading','reading-detail','nb','Emil holder et kart og en lykt. På lappen står det: «Ta med lykta inn i hytta. La kartet ligge på benken.»',
+          'Hva skal Emil ta med inn?','Lykta',['Kartet','Benken'],
+          'Lappen sier at lykta skal inn i hytta. Kartet skal ligge igjen.','Les den første beskjeden på lappen.'],
+        ['reading','reading-comprehension','nb','Mina finner en lapp: «Gå forbi den store steinen. Stopp ved den røde postkassa.»',
+          'Hvor skal Mina stoppe?','Ved den røde postkassa',['Ved den store steinen','Ved siden av hytta'],
+          '«Forbi» betyr at hun skal gå videre. Hun skal stoppe ved postkassa.','Finn ordet «stopp». Hvilket sted står etter det?'],
+        ['reading','reading-comprehension','nb','Liv fyller en kopp med vann. Så gir hun koppen til Omar. Til slutt setter Omar den tomme koppen på bordet.',
+          'Hva gjør Liv rett etter at hun fyller koppen?','Hun gir koppen til Omar.',['Hun setter koppen på bordet.','Hun fyller en ny kopp.'],
+          'Ordet «så» forteller hva Liv gjør etter at hun fyller koppen.','Les setningen som begynner med «Så».'],
+        ['reading','reading-comprehension','nb','Et skilt viser en pil mot brygga. Under pila står det: «Til båtene. Sykler må stå her.»',
+          'Hva må du gjøre med sykkelen før du går til båtene?','La den stå ved skiltet.',['Ta den med på brygga.','Lene den mot en båt.'],
+          'Skiltet viser vei til båtene, men sykkelen skal bli igjen der skiltet står.','Se etter beskjeden som gjelder sykkelen.'],
+        ['reading','reading-main-idea','nb','I dag skal klassen rydde i skolegården. Noen plukker papir. Andre legger ballene i kassa.',
+          'Hva handler teksten mest om?','Klassen rydder i skolegården.',['Klassen spiller ball.','Klassen tegner på papir.'],
+          'Både å plukke papir og å legge bort baller er å rydde.','Hva har de to tingene barna gjør til felles?'],
+        ['reading','reading-detail','nn','På lappen står det: «Ta med ei raud bøtte til hagen.» Amina ser ei raud bøtte og ei blå bøtte ved døra.',
+          'Kva bøtte skal Amina ta med?','Den raude bøtta.',['Den blå bøtta.','Begge bøttene.'],
+          'Lappen seier at bøtta skal vere raud.','Kva farge står det på lappen?'],
+        ['reading','reading-inference','nn','Vinden bles hardt. Lua til Iben ligg ved kanten av bryggja. Iben skundar seg bort og tek henne opp.',
+          'Kvifor skundar Iben seg?','Lua kan blåse på sjøen.',['Lua kan bli for varm.','Iben skal leggje lua i vatnet.'],
+          'Lua ligg nær sjøen, og vinden kan blåse henne uti.','Kvar ligg lua, og korleis er vinden?'],
+        ['language','word-class','nb','Læreren skriver «Båten vugger ved brygga» på tavla.',
+          'Hvilket ord forteller hva båten gjør?','vugger',['båten','brygga'],
+          '«Vugger» forteller hva båten gjør. Det er et verb.','Spør: Hva gjør båten?'],
+        ['language','punctuation','nb','Liv vil vite om porten er åpen.',
+          'Hvilken setning passer?','Er porten åpen?',['Porten er åpen.','Porten er åpen!'],
+          'Liv stiller et spørsmål. Da avslutter hun med spørsmålstegn.','Vil Liv spørre om noe eller si at hun vet det?'],
+        ['language','synonyms','nb','Katten sniker seg stille over gulvet.',
+          'Hvilket uttrykk betyr omtrent det samme som «snike seg»?','Gå lydløst.',['Løpe fort.','Stå stille.'],
+          'Å snike seg betyr å bevege seg forsiktig, helst uten lyd.','Hva gjør katten mens den beveger seg?'],
+        ['spelling','double-consonant','nb','På kjøkkenet står det en kopp til hver.',
+          'Hvilket ord passer: «Jeg drikker av en …»?','kopp',['kop','kopppe'],
+          '«Kopp» har to p-er. Se etter samme ord i teksten.','Se på ordet etter «en» i den første setningen.'],
+        ['spelling','compound-words','nb','Kari setter fuglen i et bur.',
+          'Hva heter et bur for en fugl?','fuglebur',['fugl bur','burfugl'],
+          '«Fuglebur» settes sammen til ett ord. Det er en type bur.','Hvilket ord bør stå sist når det er en type bur?']
+      ],
+      4:[
+        ['reading','reading-inference','nb','Ida legger en lapp på bordet: «Vi møtes ute.» Da hun ser at greinene bøyer seg og skyene blir mørke, stryker hun over «ute» og skriver «i lesekroken». Hun lar tidspunktet stå.',
+          'Hva får trolig Ida til å endre lappen?','Hun tror været blir dårlig.',['Hun vil flytte tidspunktet.','Hun har glemt hvem som kommer.'],
+          'Greinene bøyer seg og skyene blir mørke. Det er spor om vind og mulig regn.','Sammenlign det Ida ser ute med det hun endrer på lappen.'],
+        ['reading','reading-comprehension','nb','Før Ingrid slipper båten i bekken, binder hun en tråd fast i den. Båten driver raskere enn hun trodde. Ingrid holder i den andre enden og drar båten tilbake.',
+          'Hvilken rekkefølge passer med teksten?','Binder tråden, slipper båten, drar den tilbake.',['Slipper båten, binder tråden, drar den tilbake.','Binder tråden, drar båten tilbake, slipper den.'],
+          '«Før» setter tråden først. Hun slipper så båten og trekker den til slutt tilbake.','Hva sier den første setningen at Ingrid gjorde før hun slapp båten?'],
+        ['reading','reading-detail','nb','Emil trodde glasset lakk fordi det var vått utenpå. Han tørket glasset. Kort tid etter var det små dråper også på utsiden av en kald, uåpnet flaske.',
+          'Hvilket spor svekker forklaringen om at glasset lekker?','En kald, uåpnet flaske får også dråper utenpå.',['Emil tørker av glasset.','Glasset er vått utenpå.'],
+          'Dråpene på den uåpnede flasken viser at det kan bli vått utenpå uten hull eller sprekk.','Hvilket annet forsøk gir dråper uten at beholderen er åpnet?'],
+        ['reading','reading-main-idea','nb','Klassen vil lage et sted for sommerfugler i skolegården. De planter blomster som blomstrer til ulike tider. Slik finner sommerfuglene mat både tidlig og sent på sommeren.',
+          'Hvilken oppsummering får med både hva klassen gjør og hvorfor?','De planter ulike blomster så det finnes mat lenge.',['De planter blomster bare tidlig på sommeren.','Sommerfuglene finner den samme blomsten hele sommeren.'],
+          'Oppsummeringen kobler ulike blomstringstider til målet om mat gjennom sommeren.','Les «slik» i siste setning. Hva bygger den setningen på?'],
+        ['reading','reading-inference','nb','Sander kommer tidlig og setter to kopper på benken. Vennen sender en melding om at bussen er forsinket. Sander legger et lokk på den ene koppen og setter seg for å vente.',
+          'Hvorfor legger han trolig lokket på den ene koppen?','For at drikken til vennen skal holde seg varm.',['For at vennen ikke skal finne koppen.','Fordi benken må vaskes før bussen kommer.'],
+          'De to koppene, forsinkelsen og ventingen gir til sammen et spor om hvorfor Sander bruker lokket.','Koble antallet kopper til meldingen fra vennen.'],
+        ['reading','reading-comprehension','nb','Elevrådet vil flytte fotballmålene fordi bakken er våt. Vaktmesteren vil vente til gresset er tørrere, for tunge mål kan lage dype spor. De avtaler å se på bakken igjen på fredag.',
+          'Hvorfor sjekker de bakken på nytt i stedet for å flytte målene nå?','De vil se om bakken tåler de tunge målene.',['De vil finne ut hvem som skal spille.','De må først velge hvilke mål de vil ha.'],
+          'Elevrådet vil flytte målene, men vaktmesteren vil unngå spor. En ny sjekk kan vise om bakken er klar.','Hva kan skje hvis de flytter tunge mål mens bakken fortsatt er våt?'],
+        ['reading','reading-inference','nn','Amina finn døra til skuret på gløtt. På det støvete golvet går ei rad med våte fotspor inn til benken. Regnet har nett slutta.',
+          'Kva tyder fotspora på?','Nokon gjekk inn i skuret med våte sko.',['Benken vart flytta ut før regnet.','Ingen har vore inne i skuret.'],
+          'Spora går innover frå døra, og dei er våte etter regnet. Dei to spora støttar tolkinga.','Tenk på kvar spora går, og kvifor dei kan vere våte.'],
+        ['reading','reading-main-idea','nn','Dei første dagane gløymde klassen ofte å vatne plantane. Dei laga ei liste og gav to elevar ansvar kvar dag. Etter ei veke var jorda framleis fuktig.',
+          'Kva er den beste oppsummeringa?','Ein plan med delt ansvar hjelpte klassen å hugse vatninga.',['Plantane trong ikkje vatn etter ei veke.','Berre to elevar trong å vatne heile veka.'],
+          'Lista gav elevane ansvar på ulike dagar og løyste problemet med gløymd vatning.','Kva problem hadde dei først, og kva gjorde dei med det?'],
+        ['language','word-class','nb','Sander leser rolig. Etterpå leter han etter en rolig plass.',
+          'I hvilken del beskriver «rolig» hvordan noen gjør noe?','Sander leser rolig.',['Han leter etter en rolig plass.','I begge delene beskriver det en plass.'],
+          'I den første setningen beskriver «rolig» måten Sander leser på. I den andre beskriver ordet plassen.','Spør hva «rolig» beskriver i hver setning: lesingen eller plassen?'],
+        ['language','punctuation','nb','Ingrid vil vise at de snudde på grunn av regnet.',
+          'Hvilken setning gjør årsaken tydeligst?','Vi snudde fordi det begynte å regne.',['Vi snudde, og så begynte det å regne.','Vi snudde? Det begynte å regne!'],
+          '«Fordi» knytter snuingen til årsaken. «Så» sier bare hva som kommer etter.','Hvilket ord viser hvorfor, ikke bare når noe hendte?'],
+        ['language','synonyms','nb','Det var ikke lett å se stien i tåka. Likevel skimtet Emil et rødt skilt.',
+          'Hvilket uttrykk passer best for «skimtet» i denne teksten?','Så så vidt.',['Så helt tydelig.','Hørte svakt.'],
+          'Emil kunne så vidt se skiltet. Tåka gjorde det vanskelig å se det klart.','Bruk opplysningen om tåka når du velger.'],
+        ['spelling','compound-words','nb','På turen spiser de fisk i en suppe. Ved siden av brygga står det en båt til å fiske med.',
+          'Hvilket ord setter navnet på suppa sammen riktig?','fiskesuppe',['fiskesuppebåt','fiske suppe'],
+          '«Fiskesuppe» skrives i ett ord. Siste del forteller at det er en type suppe.','Hva er maten en type av? Det ordet skal stå sist.'],
+        ['spelling','spelling','nb','Ingrid skriver på plakaten at neste øving er dagen etter i dag.',
+          'Hvordan skal hun skrive «i morgen»?','i morgen',['imorgen','i-morgen'],
+          'I uttrykket «i morgen» står «i» og «morgen» som to ord.','Tenk på hvordan vi skriver «i dag».']
+      ]
+    },
+    english:{
+      3:[
+        ['words','vocabulary','en','The note says: “Put the book on the shelf.”',
+          'Where should the book go?','On the shelf',['Under the shelf','Next to the door'],
+          '«On the shelf» betyr «på hylla».','Finn ordet «on» i beskjeden.'],
+        ['words','vocabulary','en','The bell rings before lunch.',
+          'When does the bell ring?','Before lunch',['After lunch','During lunch'],
+          '«Before» betyr «før». Først ringer det, så er det lunsj.','Legg merke til ordet «before».'],
+        ['words','vocabulary','en','A sign says: “Keep the door open.”',
+          'What should you do?','Leave the door open.',['Shut the door.','Lock the door.'],
+          '«Keep the door open» betyr “la døra stå åpen”.','Se hva skiltet sier om døra: «open» eller «closed»?'],
+        ['sentences','phrases','en','Mia asks: “Where are the pencils?” They are in a blue box.',
+          'What can you say to Mia?','They are in the blue box.',['They are on the table.','They are under the chair.'],
+          'Svaret forteller hvor blyantene ligger. «In» betyr «i».','Spørsmålet begynner med «Where». Svar med et sted.'],
+        ['sentences','sentence','en','Your note says: “Bring a hat and a coat.” Your friend brings only the coat.',
+          'What can you say to your friend?','Please bring a hat, too.',['Please leave the hat at home.','Please bring another coat.'],
+          'Vennen har jakka. Beskjeden ber om en lue i tillegg.','Finn den andre tingen på lappen.'],
+        ['grammar','pronouns','en','Ava and Ben are by the gate.',
+          'Complete the sentence: “___ are by the gate.”','They',['She','He'],
+          '«They» viser til to eller flere personer her: Ava og Ben.','Gjelder setningen én person eller begge?'],
+        ['grammar','verbs','en','Lily carries a bag to the bus.',
+          'Which word tells you what Lily does?','carries',['bag','bus'],
+          '«Carries» forteller hva Lily gjør. Hun bærer sekken.','Se etter handlingen, ikke tingen hun bærer.'],
+        ['reading','reading','en','The map says: “Walk past the shop. Stop at the bridge.” Tom follows the map.',
+          'Where does Tom stop?','At the bridge.',['At the shop.','At the park.'],
+          '«Walk past» betyr «gå forbi». Stedet han skal stoppe, kommer etter «stop».','Les setningen som begynner med «Stop».'],
+        ['reading','reading','en','Nora opens a small box. Then she takes out a key.',
+          'What does Nora do first?','She opens the box.',['She takes out a key.','She locks the box.'],
+          '«Then» viser at hun tar ut nøkkelen etter at hun åpner boksen.','Hvilken handling kommer før «Then»?'],
+        ['reading','reading','en','A sign says: “Leave wet boots by the door.” Sam takes off his wet boots.',
+          'Where should Sam leave the boots?','By the door.',['Under his bed.','On the desk.'],
+          '«By the door» betyr «ved døra».','Se etter «by» på skiltet. Hvilket sted står etterpå?'],
+        ['reading','reading','en','Ella needs a rope. The box near the boat is empty. A rope hangs on the wall.',
+          'Where can Ella find a rope?','On the wall.',['In the box.','In the boat.'],
+          'Den siste setningen sier hvor tauet henger.','Sjekk først hva som står om boksen. Les så siste setning.'],
+        ['reading','reading','en','Leo checks his list: “Take a pencil and a notebook.” There is a pencil in his bag.',
+          'What else does Leo need?','A notebook.',['A pencil.','A ruler.'],
+          'Leo har blyanten. På lista står det at han også skal ha en skrivebok.','Kryss av det Leo allerede har. Hva er igjen på lista?'],
+        ['reading','reading','en','On Fridays the library closes at three. Eva wants to go there at four this Friday.',
+          'What should Eva do?','Go before three.',['Go at four.','Go after four.'],
+          'Eva må komme før biblioteket stenger klokka tre.','Sammenlign klokkeslettet Eva vil komme med når biblioteket stenger.']
+      ],
+      4:[
+        ['words','vocabulary','en','Mina leaves bread outside at dusk. The next morning it is gone.',
+          'What time of day is “dusk”?','When daylight is fading.',['When the sun is rising.','When the sun is highest.'],
+          '«Dusk» betyr skumring, når dagslyset er på vei bort før natta.','Hva kommer mellom «dusk» og «the next morning»?'],
+        ['words','vocabulary','en','Leo spots a red boat far out at sea. It is so far away that he can hardly see it.',
+          'What does “spots” mean here?','Notices something by looking.',['Paints something with dots.','Hears something far away.'],
+          'Her betyr «spots» at Leo får øye på båten. «Can hardly see it» er et spor.','Den neste setningen sier hvilken sans Leo bruker.'],
+        ['words','vocabulary','en','Ava tells her brother to mind the gap. He looks at the space and steps over it.',
+          'What does “mind” mean here?','Pay attention to.',['Try to remember.','Talk about.'],
+          '«Mind the gap» vil si «pass på åpningen». Broren ser ned for å gå trygt over.','Hva gjør broren rett etter beskjeden?'],
+        ['sentences','sentence','en','You promised to meet Sam outside. It starts to rain, so you decide to wait by the school door instead.',
+          'Which message explains the change best?','I’ll wait by the door because it’s raining.',['I’ll wait outside until the rain starts.','I’ll wait by the door when the rain stops.'],
+          'Dette svaret forteller både hvor du venter og grunnen til endringen.','Let etter både det nye stedet og et ord som forklarer hvorfor.'],
+        ['sentences','phrases','en','Your friend missed the bus and will be late for your game. You still want to play together.',
+          'Which reply is most helpful?','We can wait for you before we start.',['You can tell me about the game later.','I’ll be late for the bus, too.'],
+          'Dette svaret tar hensyn til forsinkelsen og lar vennen bli med.','Tenk på hva vennen trenger for å rekke å bli med.'],
+        ['grammar','past-tense','en','Before Mia went home, she put the book back on the shelf.',
+          'Which sentence keeps the same order of events?','Mia put the book back, then went home.',['Mia went home, then put the book back.','Mia put the book back after she went home.'],
+          '«Before» setter boka først. I svaret viser «then» at hun går hjem etterpå.','Hvilken handling skjer før Mia går hjem?'],
+        ['grammar','pronouns','en','Max lent Ava his map because she had lost hers.',
+          'Whose map had been lost?','Ava’s map.',['Max’s map.','Both maps.'],
+          '«She» og «hers» viser til Ava. Max har fortsatt kartet sitt og låner det til Ava.','Finn ut hvem «she» viser til. Hvem trenger å låne et kart?'],
+        ['reading','reading','en','Mia hears thunder while she puts out chairs for the party. She moves the chairs inside but leaves the invitation time the same.',
+          'What probably made Mia change the plan?','She thinks a storm is coming.',['She wants the party to start later.','She thinks there are too many chairs.'],
+          'Torden er sporet. Mia endrer sted, men ikke tidspunkt.','Sammenlign det hun hører med det hun flytter.'],
+        ['reading','reading','en','Before he opens the gate, Sam ties the dog’s lead to a post. He carries in the shopping, then unties the lead.',
+          'What does Sam do just after opening the gate?','He carries in the shopping.',['He ties the lead to the post.','He unties the lead.'],
+          '«Before» viser at båndet festes først. Sam bærer inn varene før han løsner båndet.','Finn handlingen etter at porten åpnes, men før «then».'],
+        ['reading','reading','en','Ella thinks the library door is locked. A librarian pushes the same door open. Ella had been pulling it.',
+          'Which detail shows that the door was not locked?','The librarian pushes it open.',['Ella pulls the door.','Ella cannot get in at first.'],
+          'Bibliotekaren får opp døra ved å dytte. Det gir en forklaring som passer bedre enn at døra var låst.','Hva gjør bibliotekaren som Ella ikke prøvde?'],
+        ['reading','reading','en','Lily puts out two cups. Her brother texts that he will miss the first bus. Lily covers one of the cups while she waits.',
+          'Why does Lily probably cover one cup?','To keep her brother’s drink warm.',['To hide the cup from her brother.','To show that the bus is full.'],
+          'To kopper, en forsinkelse og ventingen gir til sammen et spor om hvem drikken er til og hvorfor den dekkes til.','Koble de to koppene til meldingen om bussen.'],
+        ['reading','reading','en','The class grows beans in two pots. Both pots get the same water, but one is near the window. After a week, that plant is taller.',
+          'What is one difference that might explain the result?','One pot gets more light.',['One pot gets more water.','One pot has been growing for longer.'],
+          'Vann og tid er like. Plasseringen ved vinduet gir mer lys og kan forklare forskjellen.','Hva er likt for plantene, og hva er ulikt?'],
+        ['reading','reading','en','The footpath is muddy after rain. The walkers take the longer road instead, so their shoes stay dry.',
+          'Which sentence best sums up their choice?','They take a longer route to avoid the mud.',['They follow the muddy path to save time.','They stop walking because both routes are muddy.'],
+          'Den beste oppsummeringen får med valget av vei og hvorfor de tok den.','Koble problemet på stien til det gruppa gjør etterpå.']
+      ]
+    }
+  };
+
+  function addMiddleYears(buckets,subject,grade){
+    (MIDDLE_YEARS[subject][Number(grade)]||[]).forEach(([module,skill,passageLang,passage,prompt,answer,options,correct,retry],index)=>{
+      buckets[module].push(choice(subject,skill,prompt,answer,options,
+        {passage,passageLang,gradeFocus:Number(grade),learningFeedback:{correct,retry}},index%3));
+    });
+  }
+
   function norwegian(grade,module){
     const buckets={reading:[],spelling:[],language:[]};
     const addReading=(skill,passage,prompt,answer,options,extra={},answerSlot=0)=>buckets.reading.push(choice('norwegian',skill,prompt,answer,options,{passage,...extra},answerSlot));
@@ -92,6 +273,7 @@
         {passageLang,learningFeedback:{correct,retry}},(index+1)%3
       ));
     }
+    addMiddleYears(buckets,'norwegian',grade);
     return bucketed(module,buckets);
   }
 
@@ -482,6 +664,7 @@
         {passage:p,passageLang:'en',learningFeedback:{correct,retry}},(index+1)%3
       ));
     }
+    addMiddleYears(buckets,'english',grade);
     return bucketed(module,buckets);
   }
 
