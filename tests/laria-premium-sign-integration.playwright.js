@@ -85,7 +85,7 @@ async function visit(engine,engineName,viewName,viewport,hasTouch){
     assert.ok(data.footY>=.83&&data.footY<=.97,'Tallvika supports must reach the foreground bank: '+data.footY);
     assert.equal(data.nextFeet,'none','Next adventure duplicated the shared supports');
    }
-   const expected=id==='geography'?2:id==='english'?5:id==='math'?5:3;
+   const expected=id==='geography'?3:id==='english'?5:id==='math'?5:3;
    if(id==='math'){
     assert.equal(await scene.locator('.tv-scene-grade').innerText(),'2. klasse');
     assert.deepEqual(await nav.locator('button.laria-premium-sign').evaluateAll(buttons=>buttons.map(b=>b.dataset.tv)),
@@ -97,7 +97,7 @@ async function visit(engine,engineName,viewName,viewport,hasTouch){
    }
    assert.equal(data.signs.length,expected,id+' has unexpected primary activity actions');
    if(id==='geography'){
-    assert.deepEqual(await nav.locator('button.laria-wayfinder').evaluateAll(buttons=>buttons.map(b=>b.dataset.gv)),['globe','country']);
+    assert.deepEqual(await nav.locator('button.laria-wayfinder').evaluateAll(buttons=>buttons.map(b=>b.dataset.gv)),['globe','flag-hunt','capital-hunt']);
     assert.equal(await scene.locator('[data-gv="journey"]').count(),0,'Retired Geografireisen must not be focusable or present');
    }
    assert.ok(data.signs.every(s=>s.pictogram.includes('fill="#')),id+' activity badge must have a painted motif');
@@ -122,8 +122,16 @@ async function visit(engine,engineName,viewName,viewport,hasTouch){
    if(id==='geography'){
     await page.goto(url.href,{waitUntil:'domcontentloaded',timeout:90000});
     await openHomeSubject(page,id);
-    await scene.locator('nav.laria-scene-navigation [data-gv="country"]')[hasTouch?'tap':'click']();
-    await page.locator('#session-screen.active').waitFor({state:'visible',timeout:18000});
+    for(const [action,kind,title] of [['flag-hunt','flag','Flaggjakten'],['capital-hunt','capital','Hovedstadsjakten']]){
+     const opener=scene.locator('nav.laria-scene-navigation [data-gv="'+action+'"]');
+     await opener[hasTouch?'tap':'click']();
+     const hunt=page.locator('dialog#laria-geo-hunt[open][data-mode="'+kind+'"]');
+     await hunt.waitFor({state:'visible',timeout:18000});
+     assert.match(await hunt.innerText(),new RegExp(title));
+     await hunt.getByRole('button',{name:'Tilbake til Geografi'})[hasTouch?'tap':'click']();
+     await hunt.waitFor({state:'hidden'});
+     assert.equal(await opener.evaluate(el=>document.activeElement===el),true,'Hunt exit must restore focus to the sign');
+    }
    }
    // Use a fresh default app entry after smoke-testing each destination.
    if(id!=='geography')await page.goto(url.href,{waitUntil:'domcontentloaded',timeout:90000});
@@ -142,7 +150,7 @@ async function legacyGeography(engine,engineName){
   fallback.searchParams.set('lariaPremiumSignArt','0');
   await page.goto(fallback.href,{waitUntil:'domcontentloaded',timeout:90000});
   await openHomeSubject(page,'geography');
-  const sign=page.locator('#laria-geography-world .gv-sign[data-gv="country"]:visible');
+  const sign=page.locator('#laria-geography-world .gv-sign[data-gv="capital-hunt"]:visible');
   await sign.waitFor({state:'visible',timeout:20000});
   await page.evaluate(()=>document.fonts.ready.then(()=>true));
   const words=await sign.evaluate(el=>{
@@ -152,7 +160,7 @@ async function legacyGeography(engine,engineName){
    const b=el.getBoundingClientRect(),t=range.getBoundingClientRect(),icon=el.querySelector('.laria-reference-activity-icon').getBoundingClientRect();
    return {label:node.textContent.trim(),fits:t.left>=icon.right&&t.right<=b.right-b.width*.10};
   });
-  assert.deepEqual(words,{label:'Land og flagg',fits:true},'Geography fallback must contain its complete label');
+  assert.deepEqual(words,{label:'Hovedstadsjakten',fits:true},'Geography fallback must contain its complete label');
   await page.screenshot({path:path.join(out,`${engineName}-desktop-geography-fallback.png`),animations:'disabled'});
  }finally{await browser.close()}
 }

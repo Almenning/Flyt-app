@@ -291,8 +291,8 @@ async function shortPortrait(engine,browserType){
     data:'eg',routes:['words','find','reading'],art:/eggenipa-master-laast-20261025[.]png$/,
     target:'#session-screen.active'},
    {id:'geography',scene:'#laria-geography-world .gv-scene',image:'.gv-landscape',
-    data:'gv',routes:['globe','country'],art:/nordlysleiren-bluehour-portrait-v1[.]webp$/,
-    target:'#session-screen.active'}
+    data:'gv',routes:['globe','flag-hunt','capital-hunt'],art:/nordlysleiren-bluehour-portrait-v1[.]webp$/,
+    target:'dialog#laria-geo-hunt[open][data-mode="capital"]'}
   ]){
    await openHomeSubject(page,spec.id);
    const scene=page.locator(spec.scene+':visible');
@@ -349,7 +349,12 @@ async function shortPortrait(engine,browserType){
     const r=await activity.last().boundingBox();
     await page.touchscreen.tap(r.x+r.width/2,r.y+r.height/2);
    }
-   await page.locator(spec.target).waitFor({state:'visible',timeout:18000});
+   const target=page.locator(spec.target);
+   await target.waitFor({state:'visible',timeout:18000});
+   if(spec.id==='geography'){
+    await target.locator('[data-geo-hunt-action="close"]').tap();
+    await target.waitFor({state:'hidden',timeout:6000});
+   }
    await page.evaluate(()=>showScreen('home'));
    await home.waitFor({state:'visible',timeout:18000});
   }

@@ -133,7 +133,7 @@ async function check(engine,label,viewport){
    const landing=page.locator('#geography-screen.active #laria-geography-world');
    await landing.waitFor({state:'visible',timeout:16000});
    assert.deepEqual(await landing.locator('.gv-sign').evaluateAll(nodes=>nodes.map(x=>x.dataset.gv)),
-     ['globe','country'],label+' Geography landing lost its two real signs');
+     ['globe','flag-hunt','capital-hunt'],label+' Geography landing lost its three real signs');
    assert.equal(await landing.locator('.gv-troll[data-troll="storesoster"]').count(),1,
      label+' Geography must display one selected original TrollActor');
    assert.match(await landing.locator('.gv-troll img').getAttribute('src'),

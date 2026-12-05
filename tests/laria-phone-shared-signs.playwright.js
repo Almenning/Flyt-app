@@ -10,7 +10,7 @@ const worlds=[
  ['norwegian','#eggenipa-world .eg-hero','eg',['words','find','reading']],
  ['math','#tallvika-world .tv-scene','tv',['multiply','fraction','table','shop','clock']],
  ['english','#kinnaklova-world .ki-stage','ki',['words','sentences','reading','picture-hunt','word-hunt']],
- ['geography','#laria-geography-world .gv-scene','gv',['globe','country']]
+ ['geography','#laria-geography-world .gv-scene','gv',['globe','flag-hunt','capital-hunt']]
 ];
 const seed={version:7,progressSchemaVersion:3,profile:{grade:2,onboarded:true,name:'Test',avatar:'girl',setupVersion:2,tallvikaTroll:'lillesoster'},mastery:{},mistakes:{},skillMastery:{},skillMistakes:{},skillLastSeen:{},masteryEvidence:{},skillEvidence:{},preferences:{sound:false,autoRead:false},lastMilestone:null,recentCountryWin:null,lastActivity:null,journey:{nodes:{},gradeWins:{},viewGrades:{}},answerLog:[],sessionLog:[],activeSession:null};
 async function run(browser,engine,viewport){

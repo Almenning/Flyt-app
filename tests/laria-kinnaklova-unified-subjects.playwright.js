@@ -105,7 +105,7 @@ async function verify(type,name,width,height,url){
 
   await visit(page,url,'geography');
   await page.locator('#laria-geography-world .gv-brand:visible').waitFor({timeout:20000});
-  await checkNav(page,'#laria-geography-world .gv-sign:visible',v,tag+' Geografi','gv',['globe','country']);
+  await checkNav(page,'#laria-geography-world .gv-sign:visible',v,tag+' Geografi','gv',['globe','flag-hunt','capital-hunt']);
   assert.equal(await page.locator('#laria-geography-world .gv-home:visible').count(),1,'Geography home missing');
   await page.locator('#laria-geography-world .gv-landscape').evaluate(el=>el.decode());
   assert.ok(await page.locator('#laria-geography-world .gv-landscape').evaluate(el=>el.complete&&el.naturalWidth>900),

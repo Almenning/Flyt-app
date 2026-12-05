@@ -29,13 +29,14 @@
   'ki:reading':enamel(book('#8fd4ce')+twinkle),
   'gv:journey':enamel('<path d="M3 26 16 8l13 18z" fill="#f1ad72"/><path d="m13 26 4-10 4 10" fill="#724110"/>'+twinkle),
   'gv:globe':enamel('<circle cx="16" cy="16" r="12.5" fill="#82cee6"/><path d="m6 10 7-4 5 3-3 3 3 4-4 3-2 5-4-4v-5zm17 5 4 1-2 6-4-1z" fill="#9cd88c"/>'+twinkle),
-  'gv:country':enamel('<path d="M8 29V5m.5 1q6-3 11 .5t10-.5l-5 6.5 4 5q-4 2-11-.5t-9 1z" fill="#f38279"/><path d="M11 11q4-1 8 1t7-.3" fill="none" stroke="#ffdd99" stroke-width="2"/>'+twinkle)
+  'gv:flag-hunt':enamel('<path d="M8 29V5m.5 1q6-3 11 .5t10-.5l-5 6.5 4 5q-4 2-11-.5t-9 1z" fill="#f38279"/><path d="M11 11q4-1 8 1t7-.3" fill="none" stroke="#ffdd99" stroke-width="2"/>'+twinkle),
+  'gv:capital-hunt':enamel('<path d="m16 4 12 7H4z" fill="#fac573"/><rect x="4" y="24" width="24" height="4" rx="1" fill="#e99d73"/><path d="M8 13h4v10H8zm6 0h4v10h-4zm6 0h4v10h-4z" fill="#9ddbd6"/>'+twinkle)
  };
  const labels={
   eg:{words:'Ordjakt',find:'Finn ordene',reading:'Lesekroken'},
   tv:{multiply:'Gangemagi',fraction:'Brøklab',table:'Gangetabellen',shop:'Trollbutikken',clock:'Trollklokka'},
   ki:{words:'Ord',sentences:'Setninger',reading:'Lesing','word-games':'Ordlek','picture-hunt':'Find the Words','word-hunt':'Word Hunt'},
-  gv:{globe:'Kloden',country:'Land og flagg'}
+  gv:{globe:'Kloden','flag-hunt':'Flaggjakten','capital-hunt':'Hovedstadsjakten'}
  };
  const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n));
  const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
@@ -126,6 +127,9 @@
   const mode=params.get('lariaPremiumSignArt');
   if(mode==='0'||params.get('lariaReferenceLayout')==='0')return false;
   if(mode==='1')return true;
+  // The clean Nordlysleiren scene supports the same checked, native wood
+  // boards on the small phones that use its compact, subject-only rail.
+  if(nav.closest('#laria-geography-world'))return true;
   if(!nav.parentElement?.classList.contains('laria-reference-layout-v1'))return false;
   const tablet=matchMedia('(min-width:768px) and (max-width:1366px) and (min-height:650px)').matches &&
     (navigator.maxTouchPoints>0||matchMedia('(any-pointer:coarse)').matches);
@@ -142,7 +146,7 @@
   const geography=!!nav.closest('#laria-geography-world');
   const tallvika=nav.closest('#tallvika-world')&&nav.closest('.tv-scene');
   const kinnaklova=nav.closest('#kinnaklova-world')&&nav.closest('.ki-stage');
-  if(geography ? items.map(item=>item.world+':'+item.id).join(',')!=='gv:globe,gv:country'
+  if(geography ? !window.LARIA_SCENE_UI?.validGeographyRail?.(buttons)
     : tallvika?!window.LARIA_SCENE_UI?.validTallvikaRail?.(tallvika,buttons)
     : kinnaklova?!window.LARIA_SCENE_UI?.validKinnaklovaRail?.(kinnaklova,buttons):items.length!==3)return false;
   const token=Symbol();

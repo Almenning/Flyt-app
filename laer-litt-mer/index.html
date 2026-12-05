@@ -7278,6 +7278,44 @@ if(needsProfileSetup||!state.profile.onboarded||!state.profile.grade){
   setTab('home');
   renderHomeContinue();
 }
+// Geografijaktene share the current profile and geography entitlement. A
+// failed local write never looks saved and does not delete existing mastery.
+let lariaGeoHuntCountries;
+const lariaGeoHuntKinds=new Set(['flag','capital']);
+window.LARIA_GEO_HUNT_BRIDGE=Object.freeze({
+  allowed:()=>Boolean(window.LARIA_COMMERCE_V18?.requirePremium?.('geography')),
+  countries:()=>lariaGeoHuntCountries??=(window.LARIA_GEO_DATA?.from(countries)||[]),
+  grade:()=>currentGrade(),
+  selectedTroll:()=>window.LARIA_TROLL_ACTOR?.choice?.()||state.profile?.tallvikaTroll,
+  state:kind=>lariaGeoHuntKinds.has(kind)?state.geoHunts?.[kind]:undefined,
+  save:(kind,progress)=>{
+    if(!lariaGeoHuntKinds.has(kind)||!progress||typeof progress!=='object')return false;
+    const serialized=JSON.stringify(progress);
+    state.geoHunts={...state.geoHunts,[kind]:JSON.parse(serialized)};
+    // Verify browser storage, not the read-through in-memory copy. Do not
+    // write an empty fallback over data that the browser will not let us read.
+    try{
+      const durable=localStorage.getItem(STORAGE_KEY);
+      if(durable!==null)JSON.parse(durable);
+      if(saveState()===false)return false;
+      return JSON.stringify(JSON.parse(localStorage.getItem(STORAGE_KEY)||'null')?.geoHunts?.[kind])===serialized;
+    }catch(_){return false}
+  },
+  stopSpeech:()=>stopSpeech(),
+  speak:text=>{
+    const value=String(text||'').trim().slice(0,520);
+    if(!canSpeak()||!value)return false;
+    stopSpeech();
+    try{
+      const u=new SpeechSynthesisUtterance(value);
+      u.lang='nb-NO';u.rate=currentGrade()<=2?.88:.96;
+      const localVoice=window.speechSynthesis.getVoices?.().find(v=>v.localService&&/^(?:nb|no)(?:-|$)/i.test(v.lang));
+      if(localVoice)u.voice=localVoice;
+      window.speechSynthesis.speak(u);
+      return true;
+    }catch(_){return false}
+  }
+});
 // Narrow public bridge for Tallvika. The world is presentation-only and must
 // use the existing state and navigation functions rather than duplicate them.
 window.LARIA_TALLVIKA_BRIDGE={
@@ -7356,10 +7394,10 @@ window.LARIA_TALLVIKA_BRIDGE={
 <script src="./globe-v25-renderer.js?v=20261015-discoveries1-kloeden4e" defer></script>
 <script src="./laria-country-detail-premium-v1.js?v=20261015-discoveries1-kloeden2" defer></script>
 <script src="./atlas-perspective-v1.js?v=20261012-deepzoom32-kloeden4e" defer></script>
-<script src="./laria-premium-sign-art-v1.js?v=20261129-grounded-signs1-direct1-trollklokka1" defer></script>
+<script src="./laria-premium-sign-art-v1.js?v=20261205-geo-jaktene1" defer></script>
 <!-- One shared scene/navigation component for subject facades. No learning data changes. -->
-<script src="./laria-scene-ui-v1.js?v=20261127-trollbutikk-grade2-release2-word-games1-direct1-trollklokka1" defer></script>
-<script defer src="./laria-reference-layout-v1.js?v=20261129-grounded-signs1-direct1-trollklokka1"></script>
+<script src="./laria-scene-ui-v1.js?v=20261205-geo-jaktene1" defer></script>
+<script defer src="./laria-reference-layout-v1.js?v=20261205-geo-jaktene1"></script>
 <!-- Tallvika: locked landscape and direct-play layer. It owns no learning data. -->
 <link rel="stylesheet" href="./tallvika.css?v=20261107-ipad-landscape-fill1">
 <script src="./trollklokka-engine-v1.js?v=2" defer></script>
@@ -7379,10 +7417,15 @@ window.LARIA_TALLVIKA_BRIDGE={
 <script src="./english-word-games-v1.js?v=20261128-english-common1-pilot1-direct1" defer></script>
 <script src="./kinnaklova.js?v=20261128-word-games1-direct1" defer></script>
 <!-- Geografi: Kinnaklova-style scene facade; original Nordlysleiren and Kloden remain reachable. -->
-<link rel="stylesheet" href="./geography-kinnaklova-scene.css?v=20261128-geography-short-portrait-fold1">
+<link rel="stylesheet" href="./geography-kinnaklova-scene.css?v=20261205-geo-jaktene1">
 <!-- Tallvika v2 stylesheet loads last so there are no legacy CSS collisions. -->
 <link rel="stylesheet" href="./tallvika-fjord-v2.css?v=20261122-grade-clearance3">
-<script src="./geography-kinnaklova-scene.js?v=20261126-geography-two1" defer></script>
+<!-- Both geography games use the same verified country catalogue and independent state. -->
+<link rel="stylesheet" href="./laria-geo-hunt.css?v=20261205-geo-jaktene1">
+<script src="./laria-geo-hunt-data.js?v=20261205-geo-jaktene1" defer></script>
+<script src="./laria-geo-hunt-engine.js?v=20261205-geo-jaktene1" defer></script>
+<script src="./laria-geo-hunt-ui.js?v=20261205-geo-jaktene1" defer></script>
+<script src="./geography-kinnaklova-scene.js?v=20261205-geo-jaktene1" defer></script>
 <!-- One iPad-first top navigation contract, without altering locked scene assets. -->
 <link rel="stylesheet" href="./laria-ipad-premium-v1.css?v=20261107-shared-troll-picker1">
 <!-- Approved Grovanova-style pointed arrow signs on real activity routes. -->
@@ -7393,7 +7436,7 @@ window.LARIA_TALLVIKA_BRIDGE={
 <!-- Shared left-aligned three-sign layout on the actual subject facades. -->
 <link rel="stylesheet" href="./laria-sign-rail-v2.css?v=20261108-rail-connected1">
 <link rel="stylesheet" href="./laria-reference-layout-v1.css?v=20261122-matte-grade-clearance4-direct1">
-<link rel="stylesheet" href="./laria-premium-sign-art-v1.css?v=20261129-grounded-signs1-direct1">
+<link rel="stylesheet" href="./laria-premium-sign-art-v1.css?v=20261205-geo-jaktene1">
 <link rel="stylesheet" href="./laria-kinnaklova-unified-v1.css?v=20261128-short-portrait-kinn1-direct1">
 <link rel="stylesheet" href="./laria-home-ipad-rail-v1.css?v=20261115-journey-clean1">
 <link rel="stylesheet" href="./laria-viewport-premium-v1.css?v=20261116-viewport-ipad-portrait1">

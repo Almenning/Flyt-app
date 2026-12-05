@@ -1,4 +1,5 @@
 'use strict';
+const openLegacyLandFlag=require('./helpers/laria-legacy-land-flag.cjs');
 const assert=require('node:assert/strict');
 const http=require('node:http');
 const fs=require('node:fs');
@@ -1133,8 +1134,8 @@ async function finishSession(page){
     assert.equal(await page.locator('.geo-theme').count(),6);
     const geoEntrance=page.locator('#laria-geography-world:visible');
     await geoEntrance.waitFor({timeout:16000});
-    assert.equal(await geoEntrance.locator('.gv-sign').count(),2,
-      'Nordlysleiren must provide two scene-native destinations');
+    assert.equal(await geoEntrance.locator('.gv-sign').count(),3,
+      'Nordlysleiren must provide three scene-native destinations');
     await page.evaluate(()=>window.LARIA_GEOGRAPHY_SCENE.journey());
     await page.locator('#geo-journey-map:visible').waitFor({timeout:16000});
     await page.locator('#geo-journey-map.locked-journey-map[data-journey-subject="geography"] .locked-journey-image').waitFor({timeout:16000});
@@ -1165,10 +1166,10 @@ async function finishSession(page){
     await page.locator('#geography-screen.active').waitFor();
 
     // Geography's old theme button is hidden beneath the new illustrated facade.
-    // Return to Nordlysleiren and use the real Land og flagg sign.
+    // Return to Nordlysleiren, then exercise the old saved quiz core.
     await page.locator('#geography-screen.active .locked-journey-back:visible').click();
     await page.locator('#laria-geography-world:visible').waitFor({timeout:16000});
-    await page.locator('#laria-geography-world [data-gv="country"]').click();
+    await openLegacyLandFlag(page);
     await page.locator('#session-screen.active').waitFor();
     assert.equal(await page.evaluate(()=>sessionQuestions.length),5);
     await page.locator('#close-session').click();
@@ -1211,7 +1212,7 @@ async function finishSession(page){
     const landing=page.locator('#laria-geography-world:visible');
     await landing.waitFor({timeout:16000});
     const themeHeights=await landing.locator('.gv-sign').evaluateAll(els=>els.map(e=>e.getBoundingClientRect().height));
-    assert.equal(themeHeights.length,2,'Nordlysleiren must show only the two current activities');
+    assert.equal(themeHeights.length,3,'Nordlysleiren must show only the three current activities');
     assert.ok(themeHeights.every(h=>h>=44),`small geography touch target: ${themeHeights}`);
     const backHeight=await landing.locator('[data-gv="home"]').evaluate(e=>e.getBoundingClientRect().height);
     assert.ok(backHeight>=44,`small back target: ${backHeight}`);
@@ -1537,10 +1538,10 @@ async function finishSession(page){
     await p1.locator('#geography-screen.active').waitFor();
     assert.equal(await p1.locator('.geo-theme[data-geo-theme="capital"]').isVisible(),false);
     // The approved Nordlysleiren entry replaces the hidden old theme row.
-    // Test the child-facing Land og flagg sign instead of invisible legacy UI.
+    // Preserve the original first-grade Land og flagg engine regression.
     await p1.locator('#laria-geography-world:visible').waitFor({timeout:16000});
     assert.match(await p1.locator('#start-geography-theme').innerText(),/Start Land/);
-    await p1.locator('#laria-geography-world [data-gv="country"]').click();
+    await openLegacyLandFlag(p1);
     const gradeOneStarted=await p1.locator('#session-screen.active').waitFor({timeout:12000}).then(()=>true).catch(()=>false);
     if(!gradeOneStarted){
       const diagnosis=await p1.evaluate(()=>({
