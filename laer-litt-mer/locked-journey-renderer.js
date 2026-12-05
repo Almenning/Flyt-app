@@ -21,7 +21,8 @@
   }
   function selectedAvatarSource(){
     const id=selectedTroll(),troll=TROLL_COMPANIONS[id];
-    return troll?.src||'./assets/gangemagi-troll/storesoster.webp';
+    return window.LARIA_TROLL_ACTOR?.isExplorer?.(window.LARIA_TROLL_ACTOR?.choice?.())
+      ?window.LARIA_TROLL_ACTOR.selected().src:troll?.src||'./assets/gangemagi-troll/storesoster.webp';
   }
   const TROLL_COMPANIONS=Object.freeze({
     storesoster:Object.freeze({name:'Storesøster',src:'./assets/gangemagi-troll/storesoster.webp'}),

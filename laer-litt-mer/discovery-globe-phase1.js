@@ -1266,7 +1266,7 @@ for(const node of Object.values(copyNodes))if(node)node.dataset.simpleCopy=node.
 function selectedFoxSource(){
   const saved=typeof state!=='undefined'?state?.profile?.tallvikaTroll:null;
   const id=['storesoster','lillesoster','lillebror'].includes(saved)?saved:'storesoster';
-  return window.LARIA_TROLL_ACTOR?.source?.(id)||'./assets/gangemagi-troll/'+id+'.webp';
+  return window.LARIA_TROLL_ACTOR?.selected?.()?.src||window.LARIA_TROLL_ACTOR?.source?.(id)||'./assets/gangemagi-troll/'+id+'.webp';
 }
 function scrollShortDiscovery(toCard){
   // On a short iPhone the existing globe shell scrolls to preserve the size

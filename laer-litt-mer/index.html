@@ -2445,7 +2445,7 @@
   <link rel="stylesheet" href="./laria-responsive-phaseb.css?v=20261107-geo-no-duplicate1" />
   <link rel="stylesheet" href="./laria-fox-identity.css?v=20261011-personalfox2" />
   <link rel="stylesheet" href="./laria-fox-presence.css?v=20261027-nordlys-troll1" />
-  <link rel="stylesheet" href="./laria-troll-runtime-v1.css?v=20261126-troll-b1" />
+  <link rel="stylesheet" href="./laria-troll-runtime-v1.css?v=20261126-troll-b1-fjelltroll1" />
   <link rel="stylesheet" href="./laria-task-feedback-stable-v1.css?v=20261014-stable1" />
   <link rel="stylesheet" href="./locked-journey-mission-premium-v1.css?v=20261027-nordlys-troll1" />
   <link rel="stylesheet" href="./laria-country-detail-premium-v1.css?v=20261015-story3-curated1" />
@@ -3203,6 +3203,13 @@
           <button type="button" class="avatar-choice-card" data-troll="lillesoster" aria-pressed="false"><span class="avatar-art" aria-hidden="true"><img class="avatar-troll-img" data-profile-troll-img src="./assets/gangemagi-troll/lillesoster.webp" alt=""></span><span class="avatar-choice-label">Lillesøster</span><span class="avatar-choice-note">Leken og oppfinnsom</span></button>
           <button type="button" class="avatar-choice-card" data-troll="lillebror" aria-pressed="false"><span class="avatar-art" aria-hidden="true"><img class="avatar-troll-img" data-profile-troll-img src="./assets/gangemagi-troll/lillebror.webp" alt=""></span><span class="avatar-choice-label">Lillebror</span><span class="avatar-choice-note">Nysgjerrig og modig</span></button>
         </div>
+        <div id="profile-fjelltroll" hidden>
+          <button type="button" id="profile-fjelltroll-toggle" class="profile-fjelltroll-toggle" aria-expanded="false" aria-controls="profile-fjelltroll-grid">Se fjelltrollene</button>
+          <div id="profile-fjelltroll-grid" class="avatar-choice-grid" data-troll-picker role="group" aria-label="Velg fjelltroll" hidden>
+            <button type="button" class="avatar-choice-card" data-troll="runa" aria-pressed="false"><span class="avatar-art" aria-hidden="true"><img class="avatar-troll-img" data-profile-troll-img alt=""></span><span class="avatar-choice-label">Runa</span><span class="avatar-choice-note">Kartleser</span></button>
+            <button type="button" class="avatar-choice-card" data-troll="iver" aria-pressed="false"><span class="avatar-art" aria-hidden="true"><img class="avatar-troll-img" data-profile-troll-img alt=""></span><span class="avatar-choice-label">Iver</span><span class="avatar-choice-note">Stifinner</span></button>
+          </div>
+        </div>
         <label class="profile-name-label" for="profile-name">Hva heter du?</label>
         <div class="profile-name-wrap"><input class="name-input" id="profile-name" maxlength="20" autocomplete="off" autocapitalize="words" placeholder="Skriv navnet ditt" aria-describedby="profile-error"></div>
         <div class="grade-question onboarding-grade">
@@ -3923,7 +3930,10 @@ function renderAll(){
     avatar.classList.add('profile-fox-avatar','laria-troll-host','laria-troll-actor');
     avatar.dataset.troll=trollId;avatar.dataset.lariaTrollMood='idle';
     avatar.removeAttribute('aria-hidden');avatar.setAttribute('aria-label','Valgt eventyrvenn');
-    avatar.innerHTML='<img class="laria-premium-troll-art" src="'+trollSrc+'" alt="" aria-hidden="true">';
+    avatar.innerHTML=[5,6,7].includes(grade)
+      ?'<button class="laria-companion-open" type="button" aria-label="Bytt følgesvenn"><img class="laria-premium-troll-art" src="'+trollSrc+'" alt=""></button>'
+      :'<img class="laria-premium-troll-art" src="'+trollSrc+'" alt="" aria-hidden="true">';
+    avatar.querySelector('.laria-companion-open')?.addEventListener('click',()=>window.LARIA_TROLL_ACTOR?.openChooser());
   }
   Object.entries(tone.icons).forEach(([subject,icon])=>{const el=document.querySelector('.home-subject.'+subject+' .home-subject-icon');if(el)el.textContent=icon});
   document.getElementById('home-grade-label').textContent=cfg.label;
@@ -7004,20 +7014,39 @@ function updateOnboarding(){
 const ONBOARD_TROLLS=Object.freeze({
   storesoster:{src:'./assets/gangemagi-troll/storesoster.webp',legacyAvatar:'girl'},
   lillesoster:{src:'./assets/gangemagi-troll/lillesoster.webp',legacyAvatar:'girl'},
-  lillebror:{src:'./assets/gangemagi-troll/lillebror.webp',legacyAvatar:'boy'}
+  lillebror:{src:'./assets/gangemagi-troll/lillebror.webp',legacyAvatar:'boy'},
+  runa:{src:'./assets/fjelltroll/runa-v1.webp',older:true},
+  iver:{src:'./assets/fjelltroll/iver-v1.webp',older:true}
 });
 let profileName=typeof state.profile.name==='string'?state.profile.name.trim().slice(0,20):'';
 let selectedTroll=ONBOARD_TROLLS[state.profile?.tallvikaTroll]?state.profile.tallvikaTroll:null;
 // Keep the old avatar field only as migration metadata until all legacy modules are gone.
 let selectedAvatar=state.profile.avatar==='girl'?'girl':state.profile.avatar==='boy'?'boy':null;
 let selectedGrade=Number(state.profile.grade)||null;
+const profileExplorer=document.getElementById('profile-fjelltroll');
+const profileExplorerGrid=document.getElementById('profile-fjelltroll-grid');
+const profileExplorerToggle=document.getElementById('profile-fjelltroll-toggle');
+const profileClassic=document.querySelector('.onboard-profile > [data-troll-picker]');
+const elderSetup=()=>[5,6,7].includes(selectedGrade);
+let showProfileExplorers=false;
+profileExplorerToggle.onclick=()=>{
+  showProfileExplorers=!showProfileExplorers;
+  renderAvatarChoice();
+  if(showProfileExplorers)profileExplorerGrid.querySelector('button')?.focus();
+};
 function renderAvatarChoice(){
+  const showOlder=elderSetup()&&showProfileExplorers;
+  profileExplorer.hidden=!elderSetup();
+  profileClassic.hidden=showOlder;
+  profileExplorerGrid.hidden=!showOlder;
+  profileExplorerToggle.textContent=showOlder?'Se skogstrollene':'Se fjelltrollene';
+  profileExplorerToggle.setAttribute('aria-expanded',String(showOlder));
   document.querySelectorAll('.avatar-choice-card[data-troll]').forEach(btn=>{
     const selected=btn.dataset.troll===selectedTroll;
     btn.classList.toggle('selected',selected);
     btn.setAttribute('aria-pressed',selected?'true':'false');
     const img=btn.querySelector('[data-profile-troll-img]');
-    if(img)img.src=ONBOARD_TROLLS[btn.dataset.troll]?.src||ONBOARD_TROLLS.storesoster.src;
+    if(img&&(!ONBOARD_TROLLS[btn.dataset.troll]?.older||showOlder))img.setAttribute('src',ONBOARD_TROLLS[btn.dataset.troll].src);
   });
   const input=document.getElementById('profile-name');if(input&&document.activeElement!==input&&input.value!==profileName)input.value=profileName;
 }
@@ -7030,13 +7059,15 @@ function renderGradeChoice(){
 }
 document.querySelectorAll('.avatar-choice-card[data-troll]').forEach(btn=>btn.onclick=()=>{
   selectedTroll=ONBOARD_TROLLS[btn.dataset.troll]?btn.dataset.troll:'storesoster';
-  selectedAvatar=ONBOARD_TROLLS[selectedTroll].legacyAvatar;
+  if(!ONBOARD_TROLLS[selectedTroll].older)selectedAvatar=ONBOARD_TROLLS[selectedTroll].legacyAvatar;
   renderAvatarChoice();
   document.getElementById('profile-error').textContent='';
 });
 document.querySelectorAll('.grade-btn').forEach(b=>b.onclick=()=>{
   selectedGrade=Number(b.dataset.grade);
+  if(!elderSetup()&&ONBOARD_TROLLS[selectedTroll]?.older){selectedTroll=null;showProfileExplorers=false;}
   renderGradeChoice();
+  renderAvatarChoice();
   document.getElementById('profile-error').textContent='';
 });
 const profileNameInput=document.getElementById('profile-name');
@@ -7056,7 +7087,12 @@ document.getElementById('profile-next').onclick=()=>{
   if(!selectedTroll){error.textContent='Velg trollet du vil ha med først.';return}
   if(!profileName){error.textContent='Skriv navnet ditt først.';profileNameInput?.focus();return}
   if(!selectedGrade){error.textContent='Velg hvilket klassetrinn du går i.';return}
-  state.profile={...state.profile,name:profileName,avatar:selectedAvatar||ONBOARD_TROLLS[selectedTroll].legacyAvatar,tallvikaTroll:selectedTroll,grade:selectedGrade,onboarded:true,setupVersion:2};
+  const explorer=elderSetup()&&ONBOARD_TROLLS[selectedTroll].older;
+  state.profile={...state.profile,name:profileName,
+    avatar:selectedAvatar||ONBOARD_TROLLS[selectedTroll].legacyAvatar||'girl',
+    tallvikaTroll:explorer?'storesoster':selectedTroll,fjelltroll:explorer?selectedTroll:null,
+    grade:selectedGrade,onboarded:true,setupVersion:2};
+  window.LARIA_TROLL_ACTOR?.refresh();
   saveState();
   document.getElementById('onboarding').classList.remove('show');
   setTab('home');
@@ -7086,11 +7122,11 @@ document.getElementById('feedback-back').onclick=()=>showScreen('adult');
 
 document.getElementById('reset-progress').onclick=()=>{
   if(!confirm('Nullstille bruker, figurvalg, fremgang, klassetrinn og pågående økt på denne enheten?'))return;
-  safeStorageRemove(STORAGE_KEY);safeStorageRemove('laerlittmer-v1');state=cloneDefault();sessionQuestions=[];qIndex=0;sessionCorrect=0;sessionStrengthened=new Set();currentAnswered=null;onboardingStep=0;selectedGrade=null;profileName='';selectedAvatar=null;if(profileNameInput)profileNameInput.value='';renderAvatarChoice();renderGradeChoice();updateOnboarding();document.getElementById('onboarding').classList.add('show');setTab('home');
+  safeStorageRemove(STORAGE_KEY);safeStorageRemove('laerlittmer-v1');state=cloneDefault();sessionQuestions=[];qIndex=0;sessionCorrect=0;sessionStrengthened=new Set();currentAnswered=null;onboardingStep=0;selectedGrade=null;profileName='';selectedAvatar=null;selectedTroll=null;showProfileExplorers=false;if(profileNameInput)profileNameInput.value='';renderAvatarChoice();renderGradeChoice();updateOnboarding();document.getElementById('onboarding').classList.add('show');setTab('home');
 };
 
 const adultGradeSelect=document.getElementById('adult-grade');
-if(adultGradeSelect)adultGradeSelect.addEventListener('change',()=>{state.profile.grade=Number(adultGradeSelect.value);state.activeSession=null;state.lastActivity=null;ensureJourneyState();state.journey.viewGrades={};selectedGrade=state.profile.grade;saveState();renderGradeChoice();renderAll();toast(`Nivået er tilpasset ${state.profile.grade}. klasse`)});
+if(adultGradeSelect)adultGradeSelect.addEventListener('change',()=>{state.profile.grade=Number(adultGradeSelect.value);state.activeSession=null;state.lastActivity=null;ensureJourneyState();state.journey.viewGrades={};selectedGrade=state.profile.grade;saveState();renderGradeChoice();renderAll();window.LARIA_TROLL_ACTOR?.refresh();toast(`Nivået er tilpasset ${state.profile.grade}. klasse`)});
 const adultSoundToggle=document.getElementById('adult-sound-toggle');
 const adultAutoReadToggle=document.getElementById('adult-autoread-toggle');
 if(adultSoundToggle)adultSoundToggle.addEventListener('change',()=>{state.preferences.sound=adultSoundToggle.checked;saveState();toast(adultSoundToggle.checked?'Lydeffekt er på':'Lydeffekt er av')});
@@ -7301,24 +7337,24 @@ window.LARIA_TALLVIKA_BRIDGE={
 <!-- Active Læria runtimes. Preserve this order: wrappers intentionally compose in sequence. -->
 <!-- Labs -->
 <script src="./fraction-lab.js?v=20261007-return1" defer></script>
-<script src="./fraction-premium-v2.js?v=20261025-tallvika-one-tap-return1" defer></script>
+<script src="./fraction-premium-v2.js?v=20261025-tallvika-one-tap-return1-fjelltroll1" defer></script>
 <script src="./multiplication-lab.js?v=20261007-return1" defer></script>
 <script src="./multiplication-illustrated-groups-v3.js?v=20261009-pick2" defer></script>
 <script src="./multiplication-pick-engine-v1.js?v=20261009-easy1" defer></script>
 <script src="./multiplication-pick-scenery-v2.js?v=20261009-storybook2" defer></script>
-<script src="./multiplication-pick-play-v1.js?v=20261011-personalfox2" defer></script>
-<script src="./multiplication-premium-v2.js?v=20261128-table-first-fold3" defer></script>
+<script src="./multiplication-pick-play-v1.js?v=20261011-personalfox2-fjelltroll1" defer></script>
+<script src="./multiplication-premium-v2.js?v=20261128-table-first-fold3-fjelltroll1" defer></script>
 <script src="./multiplication-gangemagi-engine-v1.js?v=20261017-markedsbok1" defer></script>
 <script src="./multiplication-gangemagi-v1.js?v=20261122-tallvika-direct-back1" defer></script>
 <!-- Journey / Bokskogen -->
-<script src="./bokskogen-world.js?v=20261007-p15rc1" defer></script>
+<script src="./bokskogen-world.js?v=20261007-p15rc1-fjelltroll1" defer></script>
 <script src="./journey-learning-system-v1.js?v=20261016-language-system1" defer></script>
 <script src="./fortellingsdalen-stories-v1.js?v=20261016-c2pilot1" defer></script>
 <script src="./chapter-expansion-v1.js?v=20261016-c2pilot1" defer></script>
 <script src="./fortellingsdalen-art-contract-v1.js?v=20261016-c2premium3" defer></script>
-<script src="./fortellingsdalen-preview-v1.js?v=20261017-c2foxhint1" defer></script>
+<script src="./fortellingsdalen-preview-v1.js?v=20261017-c2foxhint1-fjelltroll1" defer></script>
 <script src="./norwegian-chapter-chooser-v1.js?v=20261016-c2chooser1" defer></script>
-<script src="./norwegian-chapter-picker-v1.js?v=20261016-c2chooser1" defer></script>
+<script src="./norwegian-chapter-picker-v1.js?v=20261016-c2chooser1-fjelltroll1" defer></script>
 <script src="./geography-journey-learning-system-v1.js?v=20261016-nordlysleiren-system1" defer></script>
 <script src="./chapter-fox-buddy-v1.js?v=20261017-c2buddy2" defer></script>
 <script src="./math-pattern-haven-v1.js?v=20261017-c2pilot1" defer></script>
@@ -7327,9 +7363,9 @@ window.LARIA_TALLVIKA_BRIDGE={
 <script src="./english-sentence-harbor-preview-v1.js?v=20261017-en2a" defer></script>
 <script src="./geography-continent-voyage-v1.js?v=20261017-geo2a" defer></script>
 <script src="./geography-continent-voyage-preview-v1.js?v=20261017-geo2a" defer></script>
-<script src="./journey-world-premium.js?v=20261016-chapter1-completion1" defer></script>
+<script src="./journey-world-premium.js?v=20261016-chapter1-completion1-fjelltroll1" defer></script>
 <script src="./locked-journey-contract.js?v=20261016-tallenga-places1" defer></script>
-<script src="./locked-journey-renderer.js?v=20261027-nordlys-troll1" defer></script>
+<script src="./locked-journey-renderer.js?v=20261027-nordlys-troll1-fjelltroll1" defer></script>
 <!-- Free play + Home -->
 <script src="./word-hunt-themes.js?v=20261026-norsk-themes2" defer></script>
 <script src="./word-hunt.js?v=20261128-ordjakt-common1" defer></script>
@@ -7337,15 +7373,15 @@ window.LARIA_TALLVIKA_BRIDGE={
 <script src="./find-the-words.js?v=20261128-garden-common1-pilot1" defer></script>
 <script src="./laria-magical-collection-v2.js?v=20261127-page-toolbar1" defer></script>
 <script src="./home-basecamp-v12.js?v=20261126-geography-two1" defer></script>
-<script defer src="./laria-grovanova-v16.js?v=20261202-troll-ground1"></script>
+<script defer src="./laria-grovanova-v16.js?v=20261202-troll-ground1-fjelltroll1"></script>
 <script defer src="./home-kjosnes-v15.js?v=20261127-grovanova-v16-phone1"></script>
 <!-- Shared inner-screen helpers + task scene -->
 <script src="./laria-unified-v13.js?v=20261006-assets1" defer></script>
 <script src="./laria-navigation-v13.js?v=20261026-norsk-no-map1" defer></script>
 <script src="./norsk-object-extras-v1.js?v=20261026-all-early-norsk1" defer></script>
-<script src="./laria-task-scene-v15.js?v=20261126-kinnaklova-reading2-land-flag1-p4-language-country-hint1-kloeden1" defer></script>
+<script src="./laria-task-scene-v15.js?v=20261126-kinnaklova-reading2-land-flag1-p4-language-country-hint1-kloeden1-fjelltroll1" defer></script>
 <script src="./laria-fox-presence.js?v=20261027-nordlys-troll1" defer></script>
-<script src="./laria-troll-runtime-v1.js?v=20261126-troll-audition1" defer></script>
+<script src="./laria-troll-runtime-v1.js?v=20261126-troll-audition1-fjelltroll1" defer></script>
 <script src="./laria-troll-pose-v1.js?v=20261126-troll-b1" defer></script>
 
 <!-- Kloden: art primitives must load before the active renderer. -->
@@ -7367,22 +7403,22 @@ window.LARIA_TALLVIKA_BRIDGE={
 <script src="./trollbutikken-engine-v1.js?v=20261201-shop-counter-art2" defer></script>
 <script src="./trollbutikken-ui-v1.js?v=20261201-shop-cabinet-release1" defer></script>
 <script src="./trollbutikken-kladd-v1.js?v=20261201-shop-kladd1" defer></script>
-<script src="./tallvika.js?v=trollklokka1-20261127-trollbutikk-grade2-release2" defer></script>
+<script src="./tallvika.js?v=trollklokka1-20261127-trollbutikk-grade2-release2-fjelltroll1" defer></script>
 <!-- Norsk: locked Eggenipa painting, direct-play subject screen. No new learning state. -->
 <link rel="stylesheet" href="./eggenipa.css?v=20261128-short-portrait-fold1">
-<script src="./eggenipa.js?v=20261126-p4-language" defer></script>
+<script src="./eggenipa.js?v=20261126-p4-language-fjelltroll1" defer></script>
 <!-- Engelsk Kinnaklova: private standalone direct-play preview. Does not alter learning state. -->
 <link rel="stylesheet" href="./kinnaklova.css?v=20261107-premium-signrail-reading2-direct1">
 <link rel="stylesheet" href="./kinnaklova-standalone-v1.css?v=20261115-main-live-integration2-direct1">
 <script src="./kinnaklova-standalone-v1.js?v=20261115-main-live-integration2-word-games1-direct1" defer></script>
 <link rel="stylesheet" href="./english-word-games-v1.css?v=20261128-ordlek-common1-direct1">
 <script src="./english-word-games-v1.js?v=20261128-english-common1-pilot1-direct1" defer></script>
-<script src="./kinnaklova.js?v=20261128-word-games1-direct1" defer></script>
+<script src="./kinnaklova.js?v=20261128-word-games1-direct1-fjelltroll1" defer></script>
 <!-- Geografi: Kinnaklova-style scene facade; original Nordlysleiren and Kloden remain reachable. -->
 <link rel="stylesheet" href="./geography-kinnaklova-scene.css?v=20261128-geography-short-portrait-fold1">
 <!-- Tallvika v2 stylesheet loads last so there are no legacy CSS collisions. -->
 <link rel="stylesheet" href="./tallvika-fjord-v2.css?v=20261122-grade-clearance3">
-<script src="./geography-kinnaklova-scene.js?v=20261126-geography-two1" defer></script>
+<script src="./geography-kinnaklova-scene.js?v=20261126-geography-two1-fjelltroll1" defer></script>
 <!-- One iPad-first top navigation contract, without altering locked scene assets. -->
 <link rel="stylesheet" href="./laria-ipad-premium-v1.css?v=20261107-shared-troll-picker1">
 <!-- Approved Grovanova-style pointed arrow signs on real activity routes. -->
@@ -7406,7 +7442,7 @@ window.LARIA_TALLVIKA_BRIDGE={
 <script defer src="./laria-learning-identity-v1.js?v=20261126-world1"></script>
 <!-- Public-domain polar geometry is scoped to the new Oppdag renderer only. -->
 <script src="./discovery-antarctica-geography-v1.js?v=20261018-ne110-polar1" defer></script>
-<script src="./discovery-globe-phase1.js?v=20261018-antarctica-ne110-1-kloeden1" defer></script>
+<script src="./discovery-globe-phase1.js?v=20261018-antarctica-ne110-1-kloeden1-fjelltroll1" defer></script>
 
 <!-- premium-board-v8-2026-10-04 -->
 <!-- natural-journey-integration-v9-2026-10-04 -->

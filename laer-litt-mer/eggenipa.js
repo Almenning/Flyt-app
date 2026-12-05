@@ -44,8 +44,8 @@
     const profileGrade=Number(bridge()?.currentGrade?.()||2);
     const greeting=String(data?.profile?.name||'').trim();
     const resume=isNorwegianSession(data);
-    const trollId=['storesoster','lillesoster','lillebror'].includes(data?.profile?.tallvikaTroll)
-      ?data.profile.tallvikaTroll:'storesoster';
+    const trollId=window.LARIA_TROLL_ACTOR?.choice?.()||(['storesoster','lillesoster','lillebror'].includes(data?.profile?.tallvikaTroll)
+      ?data.profile.tallvikaTroll:'storesoster');
     const trollSrc=window.LARIA_TROLL_ACTOR?.source?.(trollId)||'./assets/gangemagi-troll/'+trollId+'.webp';
     // Do not rebuild buttons under a finger during unrelated class changes.
     const nextIdentity=[profileGrade,greeting,resume,trollId].join('|');

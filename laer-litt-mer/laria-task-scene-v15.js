@@ -57,7 +57,7 @@
   function foxSource(){
     const saved=typeof state!=='undefined'?state?.profile?.tallvikaTroll:null;
     const id=['storesoster','lillesoster','lillebror'].includes(saved)?saved:'storesoster';
-    return window.LARIA_TROLL_ACTOR?.source?.(id)||
+    return window.LARIA_TROLL_ACTOR?.selected?.()?.src||window.LARIA_TROLL_ACTOR?.source?.(id)||
       './assets/gangemagi-troll/'+id+'.webp';
   }
   // Norsk uses a neutral helper until the separately approved TrollActor exists.

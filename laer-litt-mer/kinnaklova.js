@@ -134,9 +134,10 @@
     const name=String(state?.profile?.name||'').trim();
     const resume=state?.activeSession?.scope?.subject==='english';
     const selectedId=CHARACTERS.some(c=>c.id===state?.profile?.tallvikaTroll)?state.profile.tallvikaTroll:'storesoster';
-    const selected=CHARACTERS.find(c=>c.id===selectedId)||CHARACTERS[0];
-    const selectedSrc=window.LARIA_TROLL_ACTOR?.source?.(selectedId)||selected.src;
-    const key=JSON.stringify([grade,name,resume,selectedId]);
+    const activeId=window.LARIA_TROLL_ACTOR?.choice?.()||selectedId;
+    const selected=CHARACTERS.find(c=>c.id===activeId)||{...CHARACTERS[0],name:window.LARIA_TROLL_ACTOR?.label?.(activeId)||CHARACTERS[0].name};
+    const selectedSrc=window.LARIA_TROLL_ACTOR?.source?.(activeId)||selected.src;
+    const key=JSON.stringify([grade,name,resume,activeId]);
     const host=ensureRoot();
     // "ready" below means the historical image decoded and matched its SHA,
     // not that a clean master was approved. Never export a premium-ready
@@ -162,8 +163,8 @@
       '<div class="ki-art-unavailable" hidden role="status"><strong>Den låste Kinnaklova-illustrasjonen mangler i denne utviklingsversjonen.</strong>'+
       '<span>Import av ren bakgrunn er nødvendig før visuell godkjenning og publisering.</span></div>'+
       '<div class="ki-companions" aria-label="Ditt valgte troll er med på Kinnaklova">'+
-      '<button type="button" class="ki-companion-actor laria-troll-host laria-troll-actor" data-ki="troll" data-troll="'+selectedId+'" data-laria-troll-mood="idle" aria-label="Snakk med '+escapeText(selected.name)+' på Kinnaklova">'+
-      '<img class="ki-troll laria-premium-troll-art" data-ki-character="'+selectedId+'" src="'+escapeText(selectedSrc)+'" alt="" aria-hidden="true" draggable="false" loading="eager"></button>'+
+      '<button type="button" class="ki-companion-actor laria-troll-host laria-troll-actor" data-ki="troll" data-troll="'+activeId+'" data-laria-troll-mood="idle" aria-label="Snakk med '+escapeText(selected.name)+' på Kinnaklova">'+
+      '<img class="ki-troll laria-premium-troll-art" data-ki-character="'+activeId+'" src="'+escapeText(selectedSrc)+'" alt="" aria-hidden="true" draggable="false" loading="eager"></button>'+
       '</div>'+
       '<button type="button" class="ki-painted-hit ki-painted-home" data-ki="home" aria-label="Tilbake til Hjem"><span aria-hidden="true">‹ Hjem</span></button>'+
       actions.map(a=>'<button type="button" class="ki-painted-hit ki-painted-'+a.id+' laria-wayfinder'+
