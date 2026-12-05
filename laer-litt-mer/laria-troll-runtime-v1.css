@@ -258,6 +258,28 @@ html[data-laria-character-system="troll"] #world-screen .premium-globe-guide:not
   }
 }
 
+/* Legacy Hjem on phones: the old 1:1 portrait crop concealed the chosen
+   character’s head. Keep the full figure in the existing centre clearing.
+   The main navigation already has Mine troll; the extra callout blocks
+   Ordjakt on narrow portrait screens. Do not touch locked Grovanova. */
+@media (orientation:portrait) and (max-width:700px){
+  :is(.grade-band-middle,.grade-band-older,.grade-band-teen) #home-screen.active
+    .bc12[data-mode="home"]:not(.bc15-locked-home) .bc12-fox.laria-troll-host{
+    height:clamp(90px,29vw,124px)!important;
+    aspect-ratio:auto!important;
+  }
+  :is(.grade-band-middle,.grade-band-older,.grade-band-teen) #home-screen.active
+    .bc12[data-mode="home"]:not(.bc15-locked-home) .bc12-fox.laria-troll-host > img.laria-premium-troll-art{
+    object-fit:contain!important;
+    object-position:center bottom!important;
+    border-radius:0!important;
+  }
+  :is(.grade-band-middle,.grade-band-older,.grade-band-teen) #home-screen.active
+    .bc12[data-mode="home"]:not(.bc15-locked-home) .bc12-fox-call{
+    display:none!important;
+  }
+}
+
 /* Landscape phones are where decorative companions most easily become ridiculous.
    Keep actor compact and suppress speech if vertical room is scarce. */
 @media(orientation:landscape) and (max-height:500px){

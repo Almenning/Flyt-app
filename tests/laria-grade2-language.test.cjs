@@ -46,8 +46,10 @@ test('New Sentences turns require using context; dialogue and choices are read i
 test('Grade 2 authored choices have one correct option and explicit correction and teaching copy',()=>{
   for(const [subject,module] of [['norwegian','reading'],['english','sentences']]){
     assert.equal(authored(subject,1,module).length,0);
-    assert.equal(authored(subject,3,module).length,0);
     const items=authored(subject,2,module);
+    for(const grade of [3,4])
+      assert.ok(authored(subject,grade,module).every(q=>q.gradeFocus===grade&&!items.some(old=>old.passage===q.passage)),
+        'Grade 2 stories must never leak into the new age-specific paths.');
     assert.deepEqual(Array.from(new Set(items.map(q=>q.options.indexOf(q.answer)))).sort(),[0,1,2],
       'The correct answer must not always appear in the same position.');
     for(const q of items){

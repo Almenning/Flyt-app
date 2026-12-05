@@ -9,6 +9,13 @@ const seed={version:7,progressSchemaVersion:3,profile:{grade:2,onboarded:true,na
 async function verify(browser,kind,w,h,touch){
   const ctx=await browser.newContext({viewport:{width:w,height:h},hasTouch:touch,serviceWorkers:'block',reducedMotion:'reduce'});
   try{
+    // Keep optional remote enrichment deterministic; geography uses the
+    // app’s bundled maps/facts. Still fail on real page exceptions.
+    const cors={'access-control-allow-origin':'*'};
+    await ctx.route('https://api.worldbank.org/v2/country/all/indicator/**',
+      route=>route.fulfill({headers:cors,json:[{page:1,pages:1,total:0},[]]}));
+    await ctx.route('https://raw.githubusercontent.com/nvkelso/natural-earth-vector/**',
+      route=>route.fulfill({headers:cors,json:{type:'FeatureCollection',features:[]}}));
     const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
     await ctx.addInitScript(value=>{if(!localStorage.getItem('laerlittmer-v2'))localStorage.setItem('laerlittmer-v2',JSON.stringify(value))},seed);
     const photo=tag=>page.screenshot({path:out+'/'+kind+'-'+w+'x'+h+'-'+tag+'.png',animations:'disabled'});
@@ -57,6 +64,10 @@ async function verify(browser,kind,w,h,touch){
       assert.match(style.text,/Hei, Eventyrer!/);
       const bounds=await greeting.boundingBox();
       assert.ok(bounds.x>=0&&bounds.y>h*.08&&bounds.y<h*.30&&bounds.width>w*.22&&bounds.width<w*.62&&bounds.height<h*.18,'greeting must stay over the painted frame: '+JSON.stringify(bounds));
+      // Do not compare a first-paint frame against one with late fonts or art.
+      // The pixel threshold is kept unchanged.
+      await page.waitForLoadState('networkidle');
+      await page.evaluate(()=>document.fonts.ready);
       // Freeze the independent actor so the pixel diff isolates only the greeting.
       const frozen=await page.addStyleTag({content:'.bc15-v16-troll{visibility:hidden!important;opacity:0!important}'});
       const shown=await page.screenshot({animations:'disabled'});
@@ -100,6 +111,10 @@ async function verify(browser,kind,w,h,touch){
     assert.doesNotMatch(hint,/Norge|flagg|fargene|mønsteret/i);
     assert.equal(await page.evaluate(()=>currentAnswered),null,'help must not count an answer');
     await uprightStage('.land-flag-hint summary');
+    if(shortLandscape){
+      await onScreen('#session-screen.active :is(#close-session,.land-flag-hint summary,.task-interaction > .answers .answer)');
+      assert.equal(await game.locator('.session').evaluate(el=>el.scrollTop),0,'open hint must leave all answers in the first fold');
+    }
     await photo('country-hint');
     await activate(game.locator('.land-flag-hint summary'));
     if(compact||shortLandscape)await onScreen('#session-screen.active .task-interaction > .answers .answer');
@@ -121,7 +136,9 @@ async function verify(browser,kind,w,h,touch){
     const read=await game.locator('#read-aloud').count();
     if(read)assert.match(await game.locator('#read-aloud').getAttribute('aria-label'),/Les opp/);
     const flagWrong=await page.evaluate(()=>sessionQuestions[qIndex].options.find(o=>o!==sessionQuestions[qIndex].answer));
+    if(shortLandscape)await activate(game.locator('.land-flag-hint summary'));
     await activate(game.getByRole('button',{name:flagWrong,exact:true}));
+    if(shortLandscape)assert.equal(await game.locator('.land-flag-hint[open]').count(),0,'answer dismisses the geography hint');
     await game.getByText('Nesten!',{exact:true}).waitFor({timeout:6500});
     if(h<850)await onScreen('#session-screen.active #next-question');
     if(shortLandscape)await onScreen('#session-screen.active #close-session');
@@ -135,6 +152,13 @@ async function verify(browser,kind,w,h,touch){
       await onScreen('#session-screen.active #land-flag-map-choices summary');
     }
     await photo('map-fold');
+    if(shortLandscape){
+      await activate(game.locator('.land-flag-hint summary'));
+      await onScreen('#session-screen.active :is(#close-session,.land-flag-hint summary,#quiz-map,#land-flag-map-choices summary)');
+      assert.equal(await game.locator('.session').evaluate(el=>el.scrollTop),0,'map and Hint must share the first fold');
+      await photo('map-hint-open');
+      await activate(game.locator('.land-flag-hint summary'));
+    }
     await uprightStage('#land-flag-map-choices summary');
     await activate(alternatives.locator('summary'));
     await uprightStage('#land-flag-map-choices .answer');

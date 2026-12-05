@@ -335,6 +335,32 @@ async function verifyLegacyHome(browser,url,out,engineName,name,width,height){
   inside(m,width,height,label+' legacy Home TrollActor');
   assert.match(m.src,/assets\/troll-b\/gangemagi-troll\/lillesoster\.webp/,label+' legacy Home still renders fox art');
 
+  if(width<=430&&height>width){
+    await actor.evaluate(img=>img.decode());
+    const frame=await actor.evaluate(img=>{
+      const r=img.getBoundingClientRect(),s=getComputedStyle(img);
+      return {fit:s.objectFit,position:s.objectPosition,height:r.height,naturalHeight:img.naturalHeight};
+    });
+    assert.equal(frame.fit,'contain',label+' portrait Home clips the troll portrait');
+    assert.equal(frame.position,'50% 100%',label+' full-body art must sit against the bottom of its frame');
+    assert.ok(frame.naturalHeight>0&&frame.height>=86,label+' portrait Home needs room to see the full troll');
+    assert.equal(await page.locator('#home-screen.active [data-camp-fox-call]:visible').count(),0,label+' duplicate shortcut covers Ordjakt');
+
+    const sign=page.locator('#home-screen.active .bc12-words');
+    const point=await sign.evaluate(el=>{
+      const r=el.getBoundingClientRect();
+      return {x:r.x+r.width/2,y:r.y+r.height/2};
+    });
+    assert.ok(await sign.evaluate((el,{x,y})=>el.contains(document.elementFromPoint(x,y)),point),
+      label+' the centre of the Ordjakt sign must still be directly tappable');
+    await page.screenshot({path:path.join(out,label+'-legacy-home-before-navigation.png'),animations:'disabled'});
+    await page.touchscreen.tap(point.x,point.y);
+    const ordjakt=page.locator('#word-hunt-overlay:not([hidden])');
+    await ordjakt.waitFor({state:'visible',timeout:8000});
+    await ordjakt.locator('.wh-theme-close').tap();
+    await ordjakt.waitFor({state:'hidden'});
+  }
+
   const visibleFoxImages=await page.locator('#home-screen.active img[src*="fox"]:visible,#home-screen.active img[src*="rev"]:visible').count();
   assert.equal(visibleFoxImages,0,label+' visible fox image survived on legacy Home');
 
