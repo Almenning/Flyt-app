@@ -222,7 +222,7 @@
  #english-word-hunt-overlay .ewg-shared-shell{width:100%;margin:0;padding:max(7px,env(safe-area-inset-top)) 8px;border:0;border-radius:0;min-height:100%}
  #english-word-hunt-overlay .ewg-layout{grid-template-columns:minmax(0,1fr);gap:6px}
  #english-word-hunt-overlay .ewg-header{margin:0 0 5px}
- #english-word-hunt-overlay .ewg-board{width:min(100%,calc(100svh - 292px),440px);min-width:min(100%,246px);padding:5px}
+ #english-word-hunt-overlay .ewg-board{width:min(100%,calc(100svh - 316px),440px);min-width:min(100%,246px);padding:5px}
  #english-word-hunt-overlay .ewg-letter{font-size:clamp(20px,6vw,34px)}
  #english-word-hunt-overlay .ewg-panel{gap:5px}
  #english-word-hunt-overlay .ewg-targets{grid-template-columns:repeat(4,minmax(0,1fr))}
