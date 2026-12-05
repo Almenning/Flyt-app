@@ -60,6 +60,14 @@ jobs:
           QA_URL: http://127.0.0.1:8793/laer-litt-mer/?app=laria
           TB_SCRATCH_ENGINE: ${{ matrix.engine }}
         run: node tests/laria-trollbutikken-kladd.playwright.js
+      - name: Play new customer and warehouse missions and resume a save
+        env:
+          QA_URL: http://127.0.0.1:8793/laer-litt-mer/?app=laria
+          TB_ENGINE: ${{ matrix.engine }}
+          TROLLBUTIKKEN_SCREENSHOTS: /tmp/trollbutikken-shots/new-missions
+        run: |
+          mkdir -p "$TROLLBUTIKKEN_SCREENSHOTS"
+          node tests/laria-trollbutikken-more-missions.playwright.js
       - uses: actions/upload-artifact@v4
         if: always()
         with:

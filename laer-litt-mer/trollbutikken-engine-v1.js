@@ -149,7 +149,13 @@
     {id:'besok',title:'Besøk på fjellhytta',scene:'Velg minst tre forskjellige varer til dem på hytta. Du bestemmer hvilke.',budget:4000,
      minKinds:3,minCount:3,wallet:{2000:1,1000:1,500:1,100:5},seller:'storesoster'},
     {id:'kveldsmat',title:'Kveldsmat til to',scene:'Finn minst tre varer i alt, fra minst to ulike slag. Velg det du har lyst til.',budget:2500,
-     minKinds:2,minCount:3,wallet:{1000:1,500:2,100:5},seller:'lillebror'}
+     minKinds:2,minCount:3,wallet:{1000:1,500:2,100:5},seller:'lillebror'},
+    {id:'markedsbord',title:'Fire smaker på markedsbordet',scene:'Vi skal dekke et smaksbord. Velg minst fire forskjellige varer, én eller flere av hver.',budget:4000,
+     minKinds:4,minCount:4,wallet:{2000:1,1000:1,500:1,100:5},seller:'storesoster'},
+    {id:'nistegjeng',title:'Niste til hele gjengen',scene:'Seks venner skal på tur. Finn minst seks varer i alt, fra minst to forskjellige slag.',budget:3200,
+     minKinds:2,minCount:6,wallet:{2000:1,1000:1,100:2},seller:'lillebror'},
+    {id:'delingsbord',title:'Til delingsbordet',scene:'Ta med minst fem varer fra minst tre ulike slag. Hva får du plass til i budsjettet?',budget:3000,
+     minKinds:3,minCount:5,wallet:{1000:2,500:1,100:5},seller:'lillesoster'}
   ].map(t=>Object.freeze({...t,wallet:Object.freeze(t.wallet),...(t.exact?{exact:Object.freeze(t.exact)}:{})})));
   const tripFresh=()=>({schema:1,phase:'pick',index:0,completed:0,basket:{},paid:[],feedback:'',hints:0});
   const tripAt=s=>trips[s.index];
@@ -243,7 +249,16 @@
     {id:'apples',title:'Eplene kom med båten',scene:'Fordel leveransen. Legg fire epler i hver av de tre kurvene.',
       item:'apple',supplier:'lillebror',source:'Leveransen',delivery:12,goal:4,initial:[0,0,0]},
     {id:'bread',title:'Fyll kveldshylla',scene:'Det ligger seks brød på hylla. Bruk leveransen til å fylle opp til ti.',
-      item:'bread',supplier:'lillesoster',source:'Brødkassa',delivery:8,goal:10,initial:[6]}
+      item:'bread',supplier:'lillesoster',source:'Brødkassa',delivery:8,goal:10,initial:[6]},
+    {id:'milk-crates',title:'Like mye melk i begge kurvene',scene:'Den ene kurven har én flaske, den andre har tre. Fyll opp så det er fem i hver.',
+      item:'milk',supplier:'storesoster',source:'Melkeleveransen',delivery:8,goal:5,initial:[1,3],
+      move:'Kurvene starter ulikt. Tell videre til fem i hver.',summary:'Én flaske + fire blir fem. Tre flasker + to blir også fem.'},
+    {id:'carrot-shelf',title:'Gulrøtter på hylla',scene:'Det ligger ni gulrøtter på hylla. Fyll opp til tolv, og la resten ligge i kassa.',
+      item:'carrot',supplier:'lillebror',source:'Gulrotkassa',delivery:6,goal:12,initial:[9],shelf:'Grønnsakshylla',
+      move:'Tell fra ni til tolv. Det som blir til overs, kan ligge i kassa.',summary:'Ni på hylla + tre fra kassa blir tolv. Tre blir igjen.'},
+    {id:'berry-baskets',title:'Jordbær til tre bord',scene:'Fyll tre kurver med seks jordbær i hver. Se først hva som allerede ligger i kurvene.',
+      item:'berry',supplier:'lillesoster',source:'Bærleveransen',delivery:9,goal:6,initial:[0,4,5],
+      move:'Den tomme kurven trenger flest. Tell hvor mange som mangler i hver.',summary:'Seks i hver av tre kurver blir atten. Ni lå der fra før, og ni kom fra kassa.'}
   ].map(d=>Object.freeze({...d,initial:Object.freeze(d.initial)})));
   const warehouseFresh=(index=0)=>({schema:1,index,phase:'stock',completed:0,added:deliveries[index].initial.map(()=>0),hints:0,feedback:''});
   const deliveryAt=s=>deliveries[s.index];

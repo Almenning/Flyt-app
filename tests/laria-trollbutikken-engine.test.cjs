@@ -197,3 +197,43 @@ test('restock shelf preserves six starting loaves and leaves four excess in the 
  assert.equal(stockStep(s,'stock-check').phase,'done');
  assert.deepEqual(E.normalizeWarehouse({...s,added:[9]}),E.warehouseFresh());
 });
+
+test('content expansion preserves existing store schedules and routes while treating new missions as real progress',()=>{
+ assert.deepEqual(E.trips.map(t=>t.id),['matpakken','besok','kveldsmat','markedsbord','nistegjeng','delingsbord']);
+ assert.deepEqual(E.deliveries.map(d=>d.id),['apples','bread','milk-crates','carrot-shelf','berry-baskets']);
+ assert.deepEqual(E.customers.map(c=>c.id),['niste','kveldsmat','hytta','enga','bakst','aften']);
+ let customer=E.normalizeTrip({schema:1,index:2,phase:'done',basket:{carrot:2,berry:1},paid:[1000],completed:3});
+ assert.equal(customer.phase,'done');
+ for(const [goods,coins,wanted] of [
+   [{apple:1,bread:1,carrot:1,milk:1},[2000,500],2500],
+   [{berry:3,carrot:3},[2000],1500],
+   [{apple:2,carrot:2,milk:1},[1000,1000,100,100],2200]
+ ]){
+  customer=tripStep(customer,'trip-next');
+  customer=fillTrip(customer,goods);
+  assert.equal(E.total(customer.basket),wanted);
+  customer=tripStep(customer,'trip-check');
+  assert.equal(customer.phase,'pay');
+  for(const coin of coins)customer=tripStep(customer,'coin',{coin});
+  customer=tripStep(customer,'trip-pay');
+  assert.equal(customer.phase,'done');
+  customer=E.normalizeTrip(JSON.parse(JSON.stringify(customer)));
+  assert.equal(customer.phase,'done');
+ }
+ assert.equal(customer.completed,6);
+ assert.equal(tripStep(customer,'trip-next').index,0);
+ let warehouse=E.normalizeWarehouse({schema:1,index:1,phase:'done',completed:2,added:[4]});
+ assert.equal(warehouse.phase,'done');
+ for(const [expected,left] of [[[4,2],2],[[3],3],[[6,2,1],0]]){
+  warehouse=stockStep(warehouse,'stock-next');
+  assert.equal(stockStep(warehouse,'stock-check').phase,'stock');
+  for(const [index,count] of expected.entries())for(let i=0;i<count;i++)warehouse=stockStep(warehouse,'stock-add',index);
+  assert.equal(E.warehouseRemaining(warehouse),left);
+  warehouse=stockStep(warehouse,'stock-check');
+  assert.equal(warehouse.phase,'done');
+  warehouse=E.normalizeWarehouse(JSON.parse(JSON.stringify(warehouse)));
+  assert.equal(warehouse.phase,'done');
+ }
+ assert.equal(warehouse.completed,5);
+ assert.equal(stockStep(warehouse,'stock-next').index,0);
+});
