@@ -12,6 +12,8 @@ on:
       - "laer-litt-mer/laria-task-scene-v15.js"
       - "docs/LARIA-KINNAKLOVA-VISUAL-LOCK-2026-10-26.json"
       - "tests/laria-kinnaklova*"
+      - "tests/laria-english-long-label.playwright.js"
+      - "laer-litt-mer/laria-premium-sign-art-v1.css"
       - "tests/laria-locked-persistence.playwright.js"
       - "tests/laria-journey-integrated-ux.playwright.js"
       - "tools/kinnaklova/**"
@@ -27,6 +29,8 @@ on:
       - "laer-litt-mer/index.html"
       - "laer-litt-mer/laria-task-scene-v15.js"
       - "tests/laria-kinnaklova*"
+      - "tests/laria-english-long-label.playwright.js"
+      - "laer-litt-mer/laria-premium-sign-art-v1.css"
       - "tests/laria-locked-persistence.playwright.js"
       - "tools/kinnaklova/**"
 permissions:
@@ -66,7 +70,9 @@ jobs:
         env:
           QA_URL: http://127.0.0.1:8765/laer-litt-mer/?app=laria
           LARIA_KINNAKLOVA_SCREENSHOTS: /tmp/laria-kinnaklova
-        run: node tests/laria-kinnaklova-left-rail.playwright.js
+        run: |
+          node tests/laria-kinnaklova-left-rail.playwright.js
+          node tests/laria-english-long-label.playwright.js
       - name: Verify historical checkpoint evidence survives Kinnaklova direct play
         env:
           QA_URL: http://127.0.0.1:8765/laer-litt-mer/?app=laria

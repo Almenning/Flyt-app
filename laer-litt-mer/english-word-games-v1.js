@@ -120,10 +120,10 @@
    const board=GRIDS[active().round];
    const match=new Set(active().found.flatMap(word=>locate(board,word).map(p=>p.join(':'))));
    const first=hint?locate(board,hint)[0]?.join(':'):null;
-   return '<div class="ewg-grid" aria-label="Bokstaver i '+board.title+'" role="group">'+board.rows.map((row,r)=>
+   return '<div class="ewg-grid word-hunt-board" style="--size:5" aria-label="Bokstaver i '+board.title+'" role="group">'+board.rows.map((row,r)=>
     [...row].map((letter,c)=>{
      const id=r+':'+c;
-     return '<button class="ewg-letter'+(match.has(id)?' is-found':'')+(anchor?.join(':')===id?' is-held':'')+
+     return '<button class="ewg-letter word-hunt-cell'+(match.has(id)?' is-found found':'')+(anchor?.join(':')===id?' is-held anchor':'')+
       (first===id?' is-hinted':'')+'" type="button" data-r="'+r+'" data-c="'+c+'" lang="en" aria-label="'+letter+', rad '+(r+1)+', kolonne '+(c+1)+'">'+letter+'</button>';
     }).join('')).join('')+'</div>';
   }
@@ -142,7 +142,8 @@
   }
   function render(focus,utterance,mood){
    const scroller=dialog.scrollTop;
-   dialog.className='ewg-game laria-word-play ewg-mode-'+mode;
+   dialog.className='ewg-game laria-word-play ewg-mode-'+mode+(mode==='grid'?' word-hunt-overlay':'');
+   dialog.id=mode==='grid'?'english-word-hunt-overlay':'';
    if(mode==='menu'){
     dialog.innerHTML=header()+'<div class="ewg-menu-art"><div class="ewg-menu-copy"><span class="ewg-kicker">ORDLANDSBYEN</span>'+
      '<p>Finn stedet. Hør ordet. Ta med deg et nytt engelsk ord.</p></div></div><div class="ewg-choices">'+
@@ -151,6 +152,25 @@
      '</div>'+companion();
     dialog.querySelector('.ewg-menu-art').style.backgroundImage='url("'+win.LARIA_KINNAKLOVA.art+'")';
     feedback('Hvilken ordlek skal vi ta?','wave');
+   }else if(mode==='grid'){
+    const words=targets(mode,active().round);
+    dialog.innerHTML='<div class="word-hunt-shell ewg-shared-shell">'+
+     '<header class="word-hunt-top ewg-header">'+press('back',icon('back'),'ewg-back word-hunt-back')+
+      '<div class="word-hunt-title"><small>ENGELSK · KINNAKLOVA</small><h2 id="ewg-title" lang="en">Word Hunt</h2></div>'+
+      '</header>'+
+     '<div class="word-hunt-board-wrap ewg-layout"><div class="ewg-board word-hunt-board-card">'+grid()+'</div>'+
+      '<aside class="ewg-panel word-hunt-side"><div class="word-hunt-targets"><div class="word-hunt-targets-heading">'+
+      '<h3>Finn disse</h3><span class="ewg-count word-hunt-targets-count">'+active().found.length+' av '+words.length+'</span></div>'+
+      '<div class="ewg-targets word-hunt-words" role="group" aria-label="Engelske ord">'+
+      words.map(word=>'<button class="ewg-button ewg-word word-hunt-word'+(found(word)?' is-found found':'')+
+       '" data-ewg-word="'+word+'" type="button" aria-pressed="'+String(selected===word)+'"><span lang="en">'+word+'</span>'+
+       (found(word)?'<small><span class="ewg-found-mark" aria-hidden="true">✓</span> '+WORDS[word].nb+'</small>':'')+'</button>').join('')+
+      '</div></div><div class="ewg-tools">'+press('listen',icon('audio')+'Hør ordet')+press('hint',icon('hint')+'Hint')+'</div>'+
+      companion()+'<div class="word-hunt-actions"><button class="ewg-button ewg-next word-hunt-new" type="button" data-ewg="next"'+
+      (complete()?'':' hidden')+'>Ny runde <span aria-hidden="true">›</span></button>'+
+      '</div>'+
+      '</aside></div></div>';
+    feedback(utterance||(complete()?'Du fant alle fire!':'Trykk på første og siste bokstav, eller dra mellom dem.'),mood||'idle');
    }else{
     const words=targets(mode,active().round);
     dialog.innerHTML=header()+'<div class="ewg-layout"><div class="ewg-board"><div class="ewg-instruction">'+
@@ -246,6 +266,7 @@
   let direct=false;
   function open(button,entry){
    if(!win.LARIA_KINNAKLOVA?.ready()||dialog?.open)return false;
+   if(entry==='picture'&&win.LARIA_BILDEJAKT_PILOT?.enabled())return win.LARIA_BILDEJAKT_PILOT.open({lang:'en',origin:button});
    try{progress=clean(JSON.parse(win.localStorage.getItem(KEY)||'null'))}catch(_){progress=clean(null)}
    if(!dialog){
     dialog=doc.createElement('dialog');dialog.setAttribute('aria-labelledby','ewg-title');

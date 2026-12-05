@@ -20,7 +20,7 @@ const seed = {
   masteryEvidence:{}, skillEvidence:{}, preferences:{sound:false,autoRead:false},
   journey:{nodes:{},gradeWins:{},viewGrades:{}}, answerLog:[], sessionLog:[], activeSession:null
 };
-const matrix = [[320,568],[390,660],[667,375],[740,323],[820,1180],[1180,820],[1440,900]];
+const matrix = [[320,568],[390,660],[390,844],[667,375],[740,323],[820,1180],[1180,820],[1440,900]];
 const scenes = ['putehytta','bursdag','gaard'];
 const firstWord = {nb:['bear','cake','hen'],en:['book','cake','bucket']};
 
@@ -122,9 +122,33 @@ async function trial(browser,url,name,width,height,lang){
       await grid.waitFor({state:'visible'});
       assert.equal(await grid.count(),1,name+': missing the dedicated Word Hunt sign');
       await hit(page,grid,width);
-      await page.locator('dialog[open] .ewg-grid').waitFor();
+      const wordHunt=page.locator('#english-word-hunt-overlay[open]');
+      await wordHunt.locator('.word-hunt-shell .word-hunt-board-card .ewg-grid').waitFor();
+      assert.equal(await wordHunt.locator('.word-hunt-cell').count(),25);
       assert.equal(await page.locator(selector).count(),0);
-      await page.locator('dialog[open] .ewg-back').click();
+      const checks=async()=>{
+        const sizes=await wordHunt.evaluate(el=>({
+          height:el.clientHeight,scroll:el.scrollHeight,
+          items:[...el.querySelectorAll('button:not([hidden])')].filter(b=>b.getClientRects().length).map(b=>{
+            const r=b.getBoundingClientRect();
+            return {w:r.width,h:r.height,y:r.top,bottom:r.bottom,hit:b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))};
+          })
+        }));
+        assert.ok(sizes.scroll<=sizes.height+2,JSON.stringify({height:sizes.height,scroll:sizes.scroll}));
+        for(const b of sizes.items)assert.ok(b.w>=43.8&&b.h>=43.8&&b.y>=-1&&b.bottom<=sizes.height+1&&b.hit,JSON.stringify(b));
+      };
+      const clickCell=async(r,c)=>hit(page,wordHunt.locator('[data-r="'+r+'"][data-c="'+c+'"]'),width);
+      for(const name of ['cat','dog','sun','fish']){
+        const {GRIDS,locate}=require('../laer-litt-mer/english-word-games-v1.js');
+        const line=locate(GRIDS[0],name);
+        await clickCell(...line[0]);await clickCell(...line.at(-1));
+      }
+      assert.equal(await wordHunt.locator('.ewg-count').textContent(),'4 av 4');
+      await checks();
+      await wordHunt.locator('.ewg-back').click();
+      await hit(page,grid,width);
+      assert.equal(await wordHunt.locator('.ewg-count').textContent(),'4 av 4');
+      await wordHunt.locator('.ewg-back').click();
     }
     const game=page.locator(selector);
     await hit(page,entry,width);
@@ -241,8 +265,22 @@ async function classicFallback(browser,url){
           ?matrix.filter(([w,h])=>w+'x'+h===process.env.FIND_WORDS_DIRECT_SIZE)
           :matrix;
         assert.ok(cases.length,'empty viewport matrix');
-        for(const [w,h] of cases)
-          for(const lang of ['nb','en'])await trial(browser,url,name+'-'+w+'x'+h,w,h,lang);
+        for(const [w,h] of cases){
+          const viewport=name+'-'+w+'x'+h;
+          for(const lang of ['nb','en'])await trial(browser,url,viewport,w,h,lang);
+          if(!['390x660','390x844','1180x820'].includes(w+'x'+h))continue;
+          for(const scene of scenes){
+            const [nb,en]=await Promise.all(['nb','en'].map(async lang=>
+              JSON.parse(await readFile(path.join(output,viewport+'-'+lang+'-'+scene+'.json'),'utf8'))));
+            const rect=({x,y,w,h})=>[x,y,w,h];
+            const near=(a,b,label)=>assert.ok(a.every((v,i)=>Math.abs(v-b[i])<=1),label+' '+JSON.stringify({nb:a,en:b}));
+            near(rect(nb.photo),rect(en.photo),viewport+' '+scene+' same picture area');
+            assert.equal(nb.points.length,12);
+            assert.equal(en.points.length,12);
+            for(let i=6;i<12;i++)near(rect(nb.points[i]),rect(en.points[i]),viewport+' '+scene+' same word slot '+i);
+          }
+          console.log('PASS same-scene geometry in Norwegian and English',viewport);
+        }
       }finally{await browser.close()}
     }
   }finally{await new Promise(resolve=>server.close(resolve))}
