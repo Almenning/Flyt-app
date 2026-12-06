@@ -240,7 +240,7 @@
     const d=E.deliveryAt(warehouse),supplier=E.role(chosen,d.supplier),left=E.warehouseRemaining(warehouse),p=E.catalog[d.item];
     const done=warehouse.phase==='done',multiple=d.initial.length>1;
     const destinations=d.initial.map((before,i)=>{
-      const place=multiple?'Kurv '+(i+1):'Kveldshylla';
+      const place=multiple?'Kurv '+(i+1):(d.shelf||'Kveldshylla');
       return '<section class="tb-paper tb-stockBin"><div class="tb-sectionHead">'+(multiple?'<img alt="" src="./gangemagi-basket-locked-illustration.svg">':'')+
         '<h2>'+place+'</h2></div><p><strong>'+(before+warehouse.added[i])+'</strong> av '+d.goal+' '+p.plural+'</p>'+
         goodsRow(d,before+warehouse.added[i],before)+(done?'':'<div class="tb-lineActions">'+
@@ -252,15 +252,15 @@
       '<div><p class="tb-eyebrow">'+roles[supplier]+' · MED LEVERANSEN</p><h2>'+d.title+'</h2><p>'+d.scene+'</p></div></div></section>'+helper(chosen)+'</div>'+
       '<div class="tb-mainPlay"><section class="tb-wood tb-stockSource"><h2>'+d.source+'</h2><p><strong>'+left+'</strong> '+p.plural+' igjen i kassa</p>'+goodsRow(d,left)+'</section>'+
       '<div class="tb-stockBins" data-tb-width="'+d.initial.length+'">'+destinations+'</div><section class="tb-paper tb-stockAction">'+
-      (done?'<p>'+(multiple?'Fire epler i hver av de tre kurvene er tolv epler.':'Seks brød på hylla + fire fra kassa = ti. Fire er igjen i kassa.')+'</p>':
-       '<p>'+(multiple?'Du kan flytte eplene mellom kassa og kurvene til det er like mange i hver.':'Du trenger ikke bruke alle brødene. Det som blir til overs, kan ligge i kassa.')+'</p>')+
+      (done?'<p>'+esc(d.summary||(multiple?'Fire epler i hver av de tre kurvene er tolv epler.':'Seks brød på hylla + fire fra kassa = ti. Fire er igjen i kassa.'))+'</p>':
+       '<p>'+esc(d.move||(multiple?'Du kan flytte eplene mellom kassa og kurvene til det er like mange i hver.':'Du trenger ikke bruke alle brødene. Det som blir til overs, kan ligge i kassa.'))+'</p>')+
       button(done?'stock-next':'stock-check',done?'Neste levering ›':'Sjekk leveransen ›','','tb-primary')+'</section></div></div>';
   }
   function helperCopy(id){
     if(warehouseOpen){
       if(warehouse.feedback)return warehouse.feedback;
       if(warehouse.phase==='done')return 'Takk for hjelpen! Nå blir det lett å finne varene.';
-      return E.deliveryAt(warehouse).initial.length>1?'Prøv en kurv av gangen. Du kan ta ut et eple igjen hvis det blir for mange.':'Tell videre fra det som allerede er på hylla.';
+      return E.deliveryAt(warehouse).initial.length>1?'Prøv en kurv av gangen. Du kan flytte en vare tilbake hvis det blir for mange.':'Tell videre fra det som allerede er på hylla.';
     }
     if(tripOpen){
       if(trip.phase==='done')return 'Se på kvitteringen. Veksel er det du fikk tilbake, mens resten av budsjettet er alt du har igjen.';
