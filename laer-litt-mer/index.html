@@ -2492,7 +2492,7 @@
   <!-- journey-game-map-v3-2026-10-04 -->
   <!-- learning-journey-v4-gameboard-2026-10-04 -->
   <!-- learning-journey-v5-premium-map-2026-10-04 -->
-<link rel="stylesheet" href="./laria-kloden-premium-candidate.css?v=20261201-i">
+<link rel="stylesheet" href="./laria-kloden-premium-candidate.css?v=20261202-globe-touch1">
 </head>
 <body>
 <div class="app">
@@ -3890,7 +3890,7 @@ if(swipeBackEdge){
   swipeBackEdge.addEventListener('pointerdown',e=>{
     if(e.pointerType==='mouse'&&e.button!==0)return;
     if(swipeBackGesture)return;
-    swipeBackGesture={id:e.pointerId,startX:e.clientX,startY:e.clientY,lastX:e.clientX,lastY:e.clientY,active:false};
+    swipeBackGesture={id:e.pointerId,startX:e.clientX,startY:e.clientY,active:false};
     // An edge-started gesture gets a temporary full-width SAME-ELEMENT hitbox.
     // This prevents pointercancel when crossing the globe canvas in WebKit,
     // without relying on setPointerCapture's unstable repeat behavior.
@@ -6603,36 +6603,59 @@ function startRecentCountryCelebration(){
   const win=state.recentCountryWin;if(!win||win.seen||Date.now()-Number(win.at||0)>7*24*60*60*1000)return;
   win.seen=true;saveState();globePulse={id:win.id,until:Date.now()+1700};focusCountry(win.id);
 }
-function setGlobeZoom(next){
+function updateGlobeZoom(next){
   const maxZoom=activeGlobeZoomMax();
   globeZoom=Math.max(GLOBE_ZOOM_MIN,Math.min(maxZoom,next));
   const zin=document.getElementById('globe-zoom-in'),zout=document.getElementById('globe-zoom-out');
   if(zin)zin.disabled=globeZoom>=maxZoom-.01;
   if(zout)zout.disabled=globeZoom<=GLOBE_ZOOM_MIN+.01;
-  drawGlobe();
 }
+function setGlobeZoom(next){updateGlobeZoom(next);drawGlobe()}
 function pointerDistance(){const p=[...globePointers.values()];return p.length<2?0:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)}
 function pointerMidpoint(){const p=[...globePointers.values()];return p.length<2?null:{x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2}}
-function globeCanvasPoint(canvas,point){if(!point)return null;const rect=canvas.getBoundingClientRect();return {x:point.x-rect.left,y:point.y-rect.top}}
+function globeCanvasPoint(canvas,point){
+  if(!point||!canvas._cssW||!canvas._cssH)return null;
+  const rect=canvas.getBoundingClientRect();
+  if(!rect.width||!rect.height)return null;
+  // Safari can paint the CSS layout before resizing the bitmap. Invert the
+  // same logical coordinates that the child is currently seeing.
+  return {x:(point.x-rect.left)*canvas._cssW/rect.width,y:(point.y-rect.top)*canvas._cssH/rect.height};
+}
+function insideGlobeFace(canvas,p){
+  return p&&Math.hypot(p.x-canvas._cssW/2,p.y-canvas._cssH/2)<=Math.min(canvas._cssW,canvas._cssH)*.46;
+}
 function globeLonDelta(delta){return ((delta+540)%360)-180}
 function keepGlobeAnchor(anchor,x,y){
   if(!anchor||!Number.isFinite(x)||!Number.isFinite(y))return;
-  for(let i=0;i<3;i++){
-    const current=globeInverse(x,y);if(!current)break;
-    globeLon=((globeLon+globeLonDelta(anchor.lon-current.lon)+540)%360)-180;
-    globeLat=Math.max(-82,Math.min(82,globeLat+(anchor.lat-current.lat)));
+  // Keep the best frame; if a finger reaches over the bezel, do not
+  // rotate away in an attempt to align a point that is outside the sphere.
+  const canvas=document.getElementById('globe-canvas');
+  if(!insideGlobeFace(canvas,{x,y}))return;
+  let bestLon=globeLon,bestLat=globeLat,bestError=Infinity;
+  for(let i=0;i<8;i++){
+    const projected=globeProject(anchor.lon,anchor.lat);
+    if(!projected)break;
+    const error=Math.hypot(projected[0]-x,projected[1]-y);
+    if(error<bestError){bestError=error;bestLon=globeLon;bestLat=globeLat}
+    const current=globeInverse(x,y);if(!current||error<.45)break;
+    globeLon=globeLonDelta(globeLon+globeLonDelta(anchor.lon-current.lon)*.8);
+    globeLat=Math.max(-82,Math.min(82,globeLat+(anchor.lat-current.lat)*.8));
   }
+  globeLon=bestLon;globeLat=bestLat;
 }
 function resumeGlobeDragFromRemainingPointer(){
   if(globePointers.size!==1){globeDrag=null;return}
   const p=[...globePointers.values()][0];
-  globeDrag={x:p.x,y:p.y,lon:globeLon,lat:globeLat,lastX:p.x,lastY:p.y};
+  globeDrag={x:p.x,y:p.y,lon:globeLon,lat:globeLat};
   globeMove=20;
 }
 function initGlobe(){const canvas=document.getElementById('globe-canvas');if(!canvas)return;resizeGlobe();drawGlobe();if(canvas.dataset.ready)return;canvas.dataset.ready='1';
-  let raf=0,pendingDraw=false,lastMoveAt=0;
-  const scheduleDraw=()=>{if(pendingDraw)return;pendingDraw=true;raf=requestAnimationFrame(()=>{pendingDraw=false;drawGlobe()})};
+  let pendingDraw=false;
+  const scheduleDraw=()=>{if(pendingDraw)return;pendingDraw=true;requestAnimationFrame(()=>{pendingDraw=false;drawGlobe()})};
+  const tapSlop=e=>e.pointerType==='touch'?10:5;
+  const onGlobe=()=>!document.getElementById('world-screen').classList.contains('atlas-perspective-on');
   canvas.addEventListener('pointerdown',e=>{
+    if(!onGlobe()||e.button!==0||globePointers.size>=2)return;
     window.__lariaGlobeInteracting=true;
     // Safari desktop may reject synthetic pointer capture during fullscreen
     // transitions. Dragging must continue even if capture is unsupported.
@@ -6642,7 +6665,7 @@ function initGlobe(){const canvas=document.getElementById('globe-canvas');if(!ca
       globeDrag={x:e.clientX,y:e.clientY,lon:globeLon,lat:globeLat,lastX:e.clientX,lastY:e.clientY};globeMove=0;globePinch=null;
     }else if(globePointers.size===2){
       const local=globeCanvasPoint(canvas,pointerMidpoint());
-      globePinch={distance:pointerDistance(),zoom:globeZoom,anchor:local?globeInverse(local.x,local.y):null};
+      globePinch={distance:pointerDistance(),zoom:globeZoom,lon:globeLon,lat:globeLat,anchor:insideGlobeFace(canvas,local)?globeInverse(local.x,local.y):null};
       globeDrag=null;globeMove=20;
     }
   });
@@ -6651,42 +6674,48 @@ function initGlobe(){const canvas=document.getElementById('globe-canvas');if(!ca
       const d=pointerDistance();
       if(globePinch.distance>0){
         const ratio=d/globePinch.distance;
-        const eased=Math.pow(ratio,1.08);
-        globeZoom=Math.max(GLOBE_ZOOM_MIN,Math.min(activeGlobeZoomMax(),globePinch.zoom*eased));
+        updateGlobeZoom(globePinch.zoom*ratio);
         const local=globeCanvasPoint(canvas,pointerMidpoint());
-        if(local&&globePinch.anchor)keepGlobeAnchor(globePinch.anchor,local.x,local.y);
-        const zin=document.getElementById('globe-zoom-in'),zout=document.getElementById('globe-zoom-out');
-        if(zin)zin.disabled=globeZoom>=activeGlobeZoomMax()-.01;if(zout)zout.disabled=globeZoom<=GLOBE_ZOOM_MIN+.01;
+        if(insideGlobeFace(canvas,local)&&globePinch.anchor){
+          const previousLon=globeLon,previousLat=globeLat;
+          globeLon=globePinch.lon;globeLat=globePinch.lat;
+          keepGlobeAnchor(globePinch.anchor,local.x,local.y);
+          // A near-limb anchor may disappear from the starting hemisphere.
+          if(!globeProject(globePinch.anchor.lon,globePinch.anchor.lat)){
+            globeLon=previousLon;globeLat=previousLat;
+          }
+        }
         scheduleDraw();
       }
       return;
     }
     if(!globeDrag)return;
     const dx=e.clientX-globeDrag.x,dy=e.clientY-globeDrag.y;
+    if(globeMove===0&&Math.hypot(dx,dy)<tapSlop(e))return;
     globeMove=Math.max(globeMove,Math.hypot(dx,dy));
     const zoomFactor=Math.max(1,Math.pow(globeZoom,.72));
     const sensLon=.32/zoomFactor,sensLat=.255/zoomFactor;
     globeLon=((globeDrag.lon-dx*sensLon+540)%360)-180;
     globeLat=Math.max(-82,Math.min(82,globeDrag.lat+dy*sensLat));
-    globeDrag.lastX=e.clientX;globeDrag.lastY=e.clientY;lastMoveAt=performance.now();
     scheduleDraw();
   },{passive:true});
-  canvas.addEventListener('pointerup',e=>{
-    const wasSingle=globePointers.size===1;
-    if(wasSingle&&globeDrag&&globeMove<8)pickGlobeCountry(e);
+  const finishPointer=(e,tap=false)=>{
+    if(!globePointers.has(e.pointerId))return;
+    const start=globeDrag;
+    if(tap&&onGlobe()&&globePointers.size===1&&start&&globeMove===0&&
+       Math.hypot(e.clientX-start.x,e.clientY-start.y)<tapSlop(e)){
+      // The contact point, not a tiny lift movement, is the intended country.
+      pickGlobeCountry({clientX:start.x,clientY:start.y,pointerType:e.pointerType});
+    }
     globePointers.delete(e.pointerId);
     if(globePointers.size<2)globePinch=null;
     if(globePointers.size===1)resumeGlobeDragFromRemainingPointer();
     else globeDrag=null;
-    if(globePointers.size===0){window.__lariaGlobeInteracting=false;requestAnimationFrame(drawGlobe)}
-  });
-  canvas.addEventListener('pointercancel',e=>{
-    globePointers.delete(e.pointerId);
-    if(globePointers.size<2)globePinch=null;
-    if(globePointers.size===1)resumeGlobeDragFromRemainingPointer();
-    else globeDrag=null;
-    if(globePointers.size===0){window.__lariaGlobeInteracting=false;requestAnimationFrame(drawGlobe)}
-  });
+    if(globePointers.size===0){window.__lariaGlobeInteracting=false;scheduleDraw()}
+  };
+  canvas.addEventListener('pointerup',e=>finishPointer(e,true));
+  canvas.addEventListener('pointercancel',e=>finishPointer(e));
+  canvas.addEventListener('lostpointercapture',e=>finishPointer(e));
   if(window.LARIA_KLODEN_PREVIEW){
     canvas.tabIndex=0;
     canvas.addEventListener('keydown',e=>{
@@ -6722,14 +6751,32 @@ function drawGlobe(){const canvas=document.getElementById('globe-canvas');if(!ca
   if(pulsing)requestAnimationFrame(drawGlobe);
 }
 function globeInverse(x,y){const canvas=document.getElementById('globe-canvas'),w=canvas._cssW||canvas._cssSize,h=canvas._cssH||canvas._cssSize,s=Math.min(w,h),r=s*.455*globeZoom,X=(x-w/2)/r,Y=-(y-h/2)/r,rho=Math.hypot(X,Y);if(rho>1)return null;const rad=Math.PI/180,p0=globeLat*rad,l0=globeLon*rad,c=Math.asin(Math.min(1,rho));if(rho<1e-8)return {lon:globeLon,lat:globeLat};const lat=Math.asin(Math.cos(c)*Math.sin(p0)+(Y*Math.sin(c)*Math.cos(p0)/rho));const lon=l0+Math.atan2(X*Math.sin(c),rho*Math.cos(p0)*Math.cos(c)-Y*Math.sin(p0)*Math.sin(c));return {lon:((lon/rad+540)%360)-180,lat:lat/rad}}
-function pickGlobeCountry(e){const canvas=document.getElementById('globe-canvas'),rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top,ll=globeInverse(x,y);if(!ll)return;
-  if(window.LARIA_KLODEN_PREVIEW&&Math.hypot(x-canvas._cssW/2,y-canvas._cssH/2)>Math.min(canvas._cssW,canvas._cssH)*.46)return;
+function pickGlobeCountry(e){
+  const canvas=document.getElementById('globe-canvas'),point=globeCanvasPoint(canvas,{x:e.clientX,y:e.clientY});
+  if(!point||(window.LARIA_KLODEN_PREVIEW&&!insideGlobeFace(canvas,point)))return;
+  const {x,y}=point,ll=globeInverse(x,y);if(!ll)return;
   const hits=WORLD_COUNTRIES.filter(c=>{
     const g=(window.LARIA_KLODEN_PREVIEW&&c._detailGeometry)||c.geometry;
     return g&&pointInCountry(g===c.geometry?c:{geometry:g},ll.lon,ll.lat);
   });
   let picked=hits.length===1?hits[0]:hits.length>1?[...hits].sort((a,b)=>geographicHitDistance(a,ll.lon,ll.lat)-geographicHitDistance(b,ll.lon,ll.lat))[0]:null;
   if(!picked){let best=null,dist=Infinity;for(const c of WORLD_COUNTRIES){if(!canMapCountry(c)||(!isTinyCountry(c)&&c.id!==globeSelected))continue;const p=globeProject(c.lon,c.lat,canvas._cssW,canvas._cssH);if(!p)continue;const d=Math.hypot(p[0]-x,p[1]-y);if(d<dist){dist=d;best=c}}const hitRadius=best&&isTinyCountry(best)?Math.min(34,Math.max(24,20+globeZoom*2.6)):18;if(dist<hitRadius)picked=best}
+  if(!picked&&window.LARIA_KLODEN_PREVIEW&&e.pointerType==='touch'){
+    const rect=canvas.getBoundingClientRect(),dx=canvas._cssW/rect.width,dy=canvas._cssH/rect.height;
+    for(const radius of [4,8]){
+      const near=[];
+      for(let i=0;i<8;i++){
+        const p={x:x+radius*dx*Math.cos(i*Math.PI/4),y:y+radius*dy*Math.sin(i*Math.PI/4)};
+        if(!insideGlobeFace(canvas,p))continue;
+        const ll2=globeInverse(p.x,p.y);if(!ll2)continue;
+        for(const c of WORLD_COUNTRIES){
+          const g=c._detailGeometry||c.geometry;
+          if(g&&pointInCountry(g===c.geometry?c:{geometry:g},ll2.lon,ll2.lat))near.push(c);
+        }
+      }
+      if(near.length){picked=near.reduce((a,b)=>geographicHitDistance(a,ll.lon,ll.lat)<=geographicHitDistance(b,ll.lon,ll.lat)?a:b);break}
+    }
+  }
   if(picked)selectGlobeCountry(picked.id);
 }
 function globeStatusInfo(id){
