@@ -357,7 +357,9 @@ async function verifyLegacyHome(browser,url,out,engineName,name,width,height){
     await page.touchscreen.tap(point.x,point.y);
     const ordjakt=page.locator('#word-hunt-overlay:not([hidden])');
     await ordjakt.waitFor({state:'visible',timeout:8000});
-    await ordjakt.locator('.wh-theme-close').tap();
+    assert.equal(await ordjakt.locator('.word-hunt-cell:visible').count(),36,label+' Ordjakt must open directly to a 6×6 board');
+    assert.equal(await ordjakt.locator('.word-hunt-theme-picker:visible').count(),0,label+' theme picker unexpectedly blocks the board');
+    await ordjakt.locator('.word-hunt-back').tap();
     await ordjakt.waitFor({state:'hidden'});
   }
 
