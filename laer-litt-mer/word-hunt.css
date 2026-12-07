@@ -1930,3 +1930,21 @@
   #word-hunt-overlay:is(:not(.is-theme-entry),:has(.wh-theme-start:not([hidden]))) .wh-theme-card[data-word-theme="mixed"] img{height:clamp(48px,11svh,80px)}
   #word-hunt-overlay:is(:not(.is-theme-entry),:has(.wh-theme-start:not([hidden]))) .wh-theme-start{min-height:44px}
 }
+
+/* Dense grids keep one fully visible board. Large controls retain their full
+   hit area; letters share the available board and support drag or two taps. */
+#word-hunt-overlay .word-hunt-levels [data-word-size]{
+  flex:0 0 auto;min-width:44px;min-height:44px;padding-inline:6px
+}
+#word-hunt-overlay .word-hunt-board[data-grid-size="9"]{
+  grid-template-columns:repeat(9,minmax(0,1fr));gap:clamp(1px,.36vw,5px)
+}
+#word-hunt-overlay .word-hunt-board[data-grid-size="9"] .word-hunt-cell{
+  min-width:0;min-height:0;border-radius:clamp(4px,1vw,10px);
+  font-size:clamp(16px,3.3vw,29px);box-shadow:0 2px 0 #af8b61
+}
+@media (orientation:landscape) and (max-height:365px){
+ #word-hunt-overlay:has([data-grid-size="9"]){--wh-board-width:min(49vw,calc(100svh - 58px))}
+ #word-hunt-overlay .word-hunt-board[data-grid-size="9"]{gap:1px}
+ #word-hunt-overlay:has([data-grid-size="9"]) .word-hunt-board-card{padding:3px}
+}

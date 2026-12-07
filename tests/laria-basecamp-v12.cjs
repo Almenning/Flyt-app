@@ -8,7 +8,8 @@ const openHomeSubject=require('./helpers/laria-home-open-subject.cjs');
  const errors=[];
  const engines=[['chromium',chromium],['webkit',webkit]];
  for(const [engineName,engine] of engines){
- const browser=await engine.launch({headless:true,args:engineName==='chromium'?['--no-sandbox']:[]});
+ const browser=await engine.launch({headless:true,args:engineName==='chromium'?['--no-sandbox']:[],
+   ...(engineName==='chromium'&&process.env.LARIA_CHROMIUM_PATH?{executablePath:process.env.LARIA_CHROMIUM_PATH}:{})});
  for(const [name,width,height] of [['ipad-landscape',1180,820],['ipad-portrait',820,1180],['iphone',390,844],['small-phone',320,568],['desktop',1024,768]]){
   const context=await browser.newContext({viewport:{width,height},isMobile:name.includes('phone'),hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'});
   const page=await context.newPage();page.on('pageerror',e=>errors.push(engineName+' '+name+': '+e.message));
@@ -68,37 +69,28 @@ const openHomeSubject=require('./helpers/laria-home-open-subject.cjs');
   assert.equal(await progressPath.count(),1,name+' needs a single physical journey-progress path');
   const progressVar=await page.locator('.bc12').evaluate(el=>getComputedStyle(el).getPropertyValue('--bc12-progress').trim());
   assert.match(progressVar,/^\d+(?:\.\d+)?$/,name+' journey progress must be bound to world state');
-  await page.screenshot({path:`${screenshots}/${name}.png`,fullPage:true});
+  // Eligible Home must reach its approved v16 rail, not report an earlier
+  // v15 paint as final. The later v16 transition can replace the entire rail.
+  const expectedV16=await page.evaluate(({name,width,height})=>{
+    const device=name.includes('phone')?'phone':
+      name==='desktop'&&window.LARIA_HOME_V16?.supportsDesktop?.()?'desktop':'ipad';
+    return device+'-v16-'+(width<height?'portrait':'landscape');
+  },{name,width,height});
+  await page.waitForFunction(expected=>{
+    const h=document.querySelector('#home-screen.active .bc12.bc15-locked-home');
+    return h?.dataset.bc15Asset===expected&&h.dataset.bc15CardArt==='owner-approved-v16-painted'&&
+      !h.classList.contains('bc15-pending');
+  },expectedV16,{timeout:30000});
+  await page.screenshot({path:`${screenshots}/${engineName}-${name}.png`,fullPage:true});
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' horizontal overflow');
-
-  // Image SHA validation is asynchronous: inspect the completed child view.
-  if(name.startsWith('ipad')||name==='desktop')await page.waitForFunction(()=>{
-   const h=document.querySelector('#home-screen.active .bc12');
-   return !!h&&!h.classList.contains('bc15-pending')&&
-    /^(ipad-v16-(portrait|landscape)|phone-ready|tablet-ready|missing)$/.test(h.dataset.bc15Asset||'');
-  },null,{timeout:30000});
-
-  // A true clean iPad Home must not leave ANY of the four retired bottom
-  // subject touch areas active. Phone and fallback continue to use them.
-  const artState=await page.locator('.bc12.bc15-locked-home').getAttribute('data-bc15-card-art');
-  if(artState==='owner-approved-v16-painted'){
-    assert.equal(await page.locator('.bc14-subject:visible').count(),0,
-      name+' v16 must hide retired subject hotspots');
-    assert.equal(await page.locator('.bc15-v16-signs button:visible').count(),4,
-      name+' v16 must expose four left-hand wooden signs');
-    assert.equal(await page.locator('.bc15-v16-troll:visible').count(),1,
-      name+' separate selected TrollActor missing');
-    assert.equal(await page.locator('.bc12-nav button:visible').count(),4,
-      name+' v16 must expose four bottom buttons');
-  }else if(artState==='clean-candidate'){
-    assert.equal(await page.locator('.bc14-subject:visible').count(),0,
-      name+' a retired bottom subject hotspot was left active');
-    assert.equal(await page.locator('.bc15-subject-signs button:visible').count(),4,
-      name+' all four real left-hand oak subject signs must be visible');
-  }else{
-    assert.equal(await page.locator('.bc14-subject:visible').count(),4,
-      name+' original Home fallback lost a subject hotspot');
-  }
+  assert.equal(await page.locator('.bc14-subject:visible').count(),0,
+    name+' v16 must hide retired subject hotspots');
+  assert.equal(await page.locator('.bc15-v16-signs button:visible').count(),4,
+    name+' v16 must expose four left-hand wooden signs');
+  assert.equal(await page.locator('.bc15-v16-troll:visible').count(),1,
+    name+' separate selected TrollActor missing');
+  assert.equal(await page.locator('.bc12-nav button:visible').count(),4,
+    name+' v16 must expose four bottom buttons');
   await page.locator('.bc12-nav [data-camp="explore"]').tap();
   await page.locator('.bc13-panel:not([hidden]) [data-bc13-action="globe"]').waitFor();
   assert.equal(await page.locator('.bc12.bc15-locked-home').count(),0,name+' locked Home must yield to the existing Explore map-board');
@@ -140,12 +132,26 @@ const openHomeSubject=require('./helpers/laria-home-open-subject.cjs');
 
   await page.locator('.bc13-card[data-bc13-action="words"]').tap();
   const hunt=page.locator('#word-hunt-overlay');await hunt.waitFor({state:'visible'});
-  const entrance=hunt.locator('.word-hunt-theme-picker:not([hidden])');
-  await entrance.waitFor();
-  assert.equal(await entrance.locator('.wh-theme-card').count(),5,name+' five Ordjakt topics must be visible before game');
-  await entrance.locator('[data-word-theme="mixed"]').tap();
-  await entrance.waitFor({state:'hidden'});
   await hunt.locator('.word-hunt-cell:visible').first().waitFor();
+  const themes=hunt.locator('.word-hunt-theme-picker:visible');
+  assert.equal(await themes.count(),0,name+' must start Ordjakt directly');
+  const board=await hunt.locator('.word-hunt-cell').allTextContents();
+  await hunt.locator('.word-hunt-theme-mobile:visible,.word-hunt-theme-open:visible').tap();
+  await themes.waitFor();
+  assert.equal(await themes.locator('.wh-theme-card').count(),5,name+' five Ordjakt topics must be available in the game');
+  const close=await themes.locator('.wh-theme-close').evaluate(el=>{
+    const r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,v=visualViewport;
+    return {x,y,w:r.width,h:r.height,
+      inFrame:r.top>=-1&&r.left>=-1&&r.bottom<=v.height+1&&r.right<=v.width+1,
+      hit:el.contains(document.elementFromPoint(x,y))};
+  });
+  assert.ok(close.w>=44&&close.h>=44&&close.inFrame&&close.hit,
+    name+' close control not hittable in the visible frame: '+JSON.stringify(close));
+  // Use a real touchscreen tap at the verified on-screen button. WebKit's
+  // locator tap stability probe can stall for a fixed modal during animation.
+  await page.touchscreen.tap(close.x,close.y);
+  await themes.waitFor({state:'hidden'});
+  assert.deepEqual(await hunt.locator('.word-hunt-cell').allTextContents(),board,name+' closing themes must keep the current round');
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' Ordjakt overflow');
   const pick=await page.evaluate(()=>{
     const cells=[...document.querySelectorAll('.word-hunt-cell')];

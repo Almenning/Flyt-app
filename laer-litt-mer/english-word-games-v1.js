@@ -18,7 +18,8 @@
   tower:{nb:'tårn',where:'Se etter et lite tak på en høy steinmur.',box:[56,64,8,23]},
   path:{nb:'sti',where:'Se etter veien fra kirkedøra mot tårnet.',box:[39,77,16,12]},
   sky:{nb:'himmel',where:'Se høyt oppe over fjelltoppene.',box:[51,5,19,15]},
-  cat:{nb:'katt'},dog:{nb:'hund'},sun:{nb:'sol'},fish:{nb:'fisk'},boat:{nb:'båt'},rock:{nb:'stein'}
+  cat:{nb:'katt'},dog:{nb:'hund'},sun:{nb:'sol'},fish:{nb:'fisk'},boat:{nb:'båt'},rock:{nb:'stein'}, tree:{nb:'tre'}, river:{nb:'elv'}, forest:{nb:'skog'},
+  bread:{nb:'brød'}, apple:{nb:'eple'}, moon:{nb:'måne'}
  });
  const PICTURE=Object.freeze([['bird','church','sea','house'],['mountain','tower','path','sky']]);
  // Short words, left-to-right or top-to-bottom. Filler does not spell a second
@@ -27,38 +28,43 @@
   {title:'Dyr og dagen',rows:['CATQF','RUNZI','EDAGS','ADOGH','SUNYX'],words:['cat','dog','sun','fish']},
   {title:'Ved sjøen',rows:['BOATM','LRSQX','EOKYU','DCYRM','ZKSEA'],words:['boat','sky','rock','sea']}
  ]);
+ const GRID_SIZES=Object.freeze([5,6,9]);
+ const GRID_BOARDS=Object.freeze({5:GRIDS,6:[{"title":"Dyrevenner","rows":["NXBDHZ","JYIRCD","DSRYBO","EPDXGG","CATJVK","SQFISH"],"words":["cat","dog","fish","bird"]},{"title":"På tur","rows":["BPATHP","TBOATB","QMTRTG","EGMORW","CNRCEC","UQCKEN"],"words":["boat","tree","path","rock"]}],9:[{"title":"Langs fjorden","rows":["TUVLIRFMF","HWXXNEOZM","GMIFIVRHM","TAOBUIEGK","ISUOURSNT","TUYRHFTRV","GNIATNUOM","YJSXGRQTX","XCHURCHFV"],"words":["mountain","river","forest","church","boat"]},{"title":"En dag ute","rows":["JKTEUGYOJ","JSVOJXYNH","TOWERUGUO","QXMRINQEU","HCGCMKCLS","EDAERBGPE","EIEICPPPO","FYOXGAJAV","QXNOOMGVV"],"words":["bread","apple","house","tower","moon"]}]});
+ const validSize=value=>GRID_SIZES.includes(value)?value:5;
  const MODES=Object.freeze(['picture','grid']);
  const own=(o,k)=>Object.hasOwn(o,k);
- const rounds=mode=>mode==='picture'?PICTURE:GRIDS;
- const targets=(mode,index)=>mode==='picture'?PICTURE[index]:GRIDS[index].words;
- const clean=raw=>Object.fromEntries(MODES.map(mode=>{
-  const state=raw?.version===VERSION&&raw[mode];
-  const round=Number.isInteger(state?.round)&&state.round>=0&&state.round<rounds(mode).length?state.round:0;
-  const found=Array.isArray(state?.found)?[...new Set(state.found)].filter(word=>targets(mode,round).includes(word)):[];
+ const rounds=(mode,size=5)=>mode==='picture'?PICTURE:GRID_BOARDS[size];
+ const targets=(mode,index,size=5)=>mode==='picture'?PICTURE[index]:GRID_BOARDS[size][index].words;
+ const cleanRound=(mode,state,size=5)=>{
+  const round=Number.isInteger(state?.round)&&state.round>=0&&state.round<rounds(mode,size).length?state.round:0;
+  const found=Array.isArray(state?.found)?[...new Set(state.found)].filter(word=>targets(mode,round,size).includes(word)):[];
   const completed=Number.isInteger(state?.completed)&&state.completed>=0?Math.min(9999,state.completed):0;
-  return [mode,{round,found,completed}];
- }));
- function line(first,last){
+  return {round,found,completed};
+ };
+ const clean=raw=>Object.fromEntries(MODES.map(mode=>[mode,cleanRound(mode,raw?.version===VERSION&&raw[mode])]));
+ function line(first,last,size=5){
   if(!first||!last)return [];
   const [r,c]=first,[endR,endC]=last;
-  if(![r,c,endR,endC].every(n=>Number.isInteger(n)&&n>=0&&n<5)||r!==endR&&c!==endC)return [];
+  if(![r,c,endR,endC].every(n=>Number.isInteger(n)&&n>=0&&n<size)||r!==endR&&c!==endC)return [];
   const dy=Math.sign(endR-r),dx=Math.sign(endC-c),n=Math.max(Math.abs(endR-r),Math.abs(endC-c));
   return Array.from({length:n+1},(_,i)=>[r+dy*i,c+dx*i]);
  }
  function answer(grid,first,last){
-  const coords=line(first,last);
+  const coords=line(first,last,grid.rows.length);
   const label=coords.map(([r,c])=>grid.rows[r][c]).join('').toLowerCase();
   return grid.words.find(word=>word===label||word===[...label].reverse().join(''))||null;
  }
  function locate(grid,word){
-  for(let r=0;r<5;r++)for(let c=0;c<5;c++)for(const [endR,endC] of [[r+word.length-1,c],[r,c+word.length-1]]){
-   const coords=line([r,c],[endR,endC]);
+  const size=grid.rows.length,offset=word.length-1;
+  for(let r=0;r<size;r++)for(let c=0;c<size;c++)for(const [endR,endC] of [[r+offset,c],[r,c+offset],[r-offset,c],[r,c-offset]]){
+   const coords=line([r,c],[endR,endC],size);
    if(coords.map(([y,x])=>grid.rows[y][x]).join('').toLowerCase()===word)return coords;
   }
   return [];
  }
  function setup(win){
   const doc=win.document;
+  let size=5,otherGrids={};
   let dialog,mode,origin,progress,selected,anchor,hint,speech,drag,ignoreUntil=0;
   const icons={
    back:'<path d="m15 5-7 7 7 7"/>',
@@ -70,13 +76,14 @@
   function icon(name){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[name]+'</svg>'}
   const press=(action,text,cls='')=>'<button class="ewg-button '+cls+'" type="button" data-ewg="'+action+'"'+(action==='back'?' aria-label="Tilbake"':'')+'>'+text+'</button>';
   const titles={menu:'Ordlek',picture:'Find the Words',grid:'Word Hunt'};
-  const active=()=>progress[mode];
+  const active=()=>mode==='grid'&&size!==5?otherGrids[size]:progress[mode];
+  const board=()=>GRID_BOARDS[size][active().round];
   const found=word=>active().found.includes(word);
-  const complete=()=>mode!=='menu'&&active().found.length===targets(mode,active().round).length;
+  const complete=()=>mode!=='menu'&&active().found.length===targets(mode,active().round,size).length;
   const coord=node=>node?[Number(node.dataset.r),Number(node.dataset.c)]:null;
-  const activeTarget=()=>selected&&!found(selected)?selected:targets(mode,active().round).find(word=>!found(word))||null;
+  const activeTarget=()=>selected&&!found(selected)?selected:targets(mode,active().round,size).find(word=>!found(word))||null;
   function persist(){
-   try{win.localStorage.setItem(KEY,JSON.stringify({version:VERSION,...progress}))}catch(_){/* Continue without storage. */}
+   try{win.localStorage.setItem(KEY,JSON.stringify({version:VERSION,...progress,gridSize:size,gridSizes:otherGrids}))}catch(_){/* Continue without storage. */}
   }
   function stopAudio(){
    if(speech){try{win.speechSynthesis?.cancel()}catch(_){} speech=null}
@@ -107,7 +114,7 @@
    }catch(_){feedback('Opplesing er ikke tilgjengelig akkurat nå. Du kan fortsatt spille.')}
   }
   function picture(){
-   const words=targets(mode,active().round);
+   const words=targets(mode,active().round,size);
    return '<div class="ewg-picture"><img class="ewg-landscape" alt="Kinnaklova, med fjell, sjø og den gamle steinkirken" width="1672" height="941" draggable="false">'+
     words.map(word=>{
      const [x,y,w,h]=WORDS[word].box;
@@ -117,10 +124,10 @@
     }).join('')+'</div>';
   }
   function grid(){
-   const board=GRIDS[active().round];
-   const match=new Set(active().found.flatMap(word=>locate(board,word).map(p=>p.join(':'))));
-   const first=hint?locate(board,hint)[0]?.join(':'):null;
-   return '<div class="ewg-grid word-hunt-board" style="--size:5" aria-label="Bokstaver i '+board.title+'" role="group">'+board.rows.map((row,r)=>
+   const currentBoard=board();
+   const match=new Set(active().found.flatMap(word=>locate(currentBoard,word).map(p=>p.join(':'))));
+   const first=hint?locate(currentBoard,hint)[0]?.join(':'):null;
+   return '<div class="ewg-grid word-hunt-board" data-grid-size="'+size+'" style="--size:'+size+'" aria-label="Bokstaver i '+currentBoard.title+'" role="group">'+currentBoard.rows.map((row,r)=>
     [...row].map((letter,c)=>{
      const id=r+':'+c;
      return '<button class="ewg-letter word-hunt-cell'+(match.has(id)?' is-found found':'')+(anchor?.join(':')===id?' is-held anchor':'')+
@@ -153,11 +160,11 @@
     dialog.querySelector('.ewg-menu-art').style.backgroundImage='url("'+win.LARIA_KINNAKLOVA.art+'")';
     feedback('Hvilken ordlek skal vi ta?','wave');
    }else if(mode==='grid'){
-    const words=targets(mode,active().round);
+    const words=targets(mode,active().round,size);
     dialog.innerHTML='<div class="word-hunt-shell ewg-shared-shell">'+
      '<header class="word-hunt-top ewg-header">'+press('back',icon('back'),'ewg-back word-hunt-back')+
       '<div class="word-hunt-title"><small>ENGELSK · KINNAKLOVA</small><h2 id="ewg-title" lang="en">Word Hunt</h2></div>'+
-      '</header>'+
+      '<div class="ewg-grid-sizes" role="group" aria-label="Størrelse på rutenettet">'+GRID_SIZES.map(n=>'<button class="ewg-button" type="button" data-ewg-size="'+n+'" aria-label="'+n+' ganger '+n+'" aria-pressed="'+(n===size)+'">'+n+'×'+n+'</button>').join('')+'</div></header>'+
      '<div class="word-hunt-board-wrap ewg-layout"><div class="ewg-board word-hunt-board-card">'+grid()+'</div>'+
       '<aside class="ewg-panel word-hunt-side"><div class="word-hunt-targets"><div class="word-hunt-targets-heading">'+
       '<h3>Finn disse</h3><span class="ewg-count word-hunt-targets-count">'+active().found.length+' av '+words.length+'</span></div>'+
@@ -170,9 +177,9 @@
       (complete()?'':' hidden')+'>Ny runde <span aria-hidden="true">›</span></button>'+
       '</div>'+
       '</aside></div></div>';
-    feedback(utterance||(complete()?'Du fant alle fire!':'Trykk på første og siste bokstav, eller dra mellom dem.'),mood||'idle');
+    feedback(utterance||(complete()?(size===9?'Du fant alle fem!':'Du fant alle fire!'):'Trykk på første og siste bokstav, eller dra mellom dem.'),mood||'idle');
    }else{
-    const words=targets(mode,active().round);
+    const words=targets(mode,active().round,size);
     dialog.innerHTML=header()+'<div class="ewg-layout"><div class="ewg-board"><div class="ewg-instruction">'+
      '<strong>'+(mode==='picture'?'Velg et ord. Trykk på riktig ting.':'Finn ordene i bokstavene.')+'</strong>'+
      '<span class="ewg-count">'+active().found.length+' av '+words.length+'</span></div>'+
@@ -197,9 +204,9 @@
    active().found.push(word);hint=null;anchor=null;selected=null;
    if(complete())active().completed=Math.min(9999,active().completed+1);
    persist();
-   render(focus,complete()?'Alle fire! '+word+' betyr '+WORDS[word].nb+'.':'Du fant '+word+'! Det betyr '+WORDS[word].nb+'.','celebrate');
+   render(focus,complete()?(mode==='grid'&&size===9?'Alle fem! ':'Alle fire! ')+word+' betyr '+WORDS[word].nb+'.':'Du fant '+word+'! Det betyr '+WORDS[word].nb+'.','celebrate');
   }
-  function cell(start,end,focus){anchor=null;match(answer(GRIDS[active().round],start,end),focus)}
+  function cell(start,end,focus){anchor=null;match(answer(board(),start,end),focus)}
   function handleClick(event){
    const btn=event.target.closest('button');
    if(!btn||!dialog.contains(btn))return;
@@ -210,6 +217,7 @@
    }
    if(MODES.includes(action)){choose(action);return}
    if(mode==='menu')return;
+   if(mode==='grid'&&btn.dataset.ewgSize){const next=validSize(Number(btn.dataset.ewgSize));if(next!==size){stopAudio();resetTransient();size=next;persist();render('[data-ewg-size="'+size+'"]')}return;}
    if(action==='listen'){if(selected||activeTarget())listen(selected||activeTarget());else feedback('Velg et ord for å høre det.');return}
    if(action==='hint'){
     if(complete())return;
@@ -219,7 +227,7 @@
     return;
    }
    if(action==='next'&&complete()){
-    active().round=(active().round+1)%rounds(mode).length;active().found=[];
+    active().round=(active().round+1)%rounds(mode,size).length;active().found=[];
     persist();choose(mode);return;
    }
    if(word&&own(WORDS,word)){
@@ -253,7 +261,7 @@
    const node=doc.elementFromPoint(e.clientX,e.clientY)?.closest('.ewg-letter');
    if(node&&drag.board.contains(node))drag.end=coord(node);
    drag.board.querySelectorAll('.is-preview').forEach(el=>el.classList.remove('is-preview'));
-   for(const [r,c] of line(drag.start,drag.end))drag.board.querySelector('[data-r="'+r+'"][data-c="'+c+'"]')?.classList.add('is-preview');
+   for(const [r,c] of line(drag.start,drag.end,size))drag.board.querySelector('[data-r="'+r+'"][data-c="'+c+'"]')?.classList.add('is-preview');
   }
   function onUp(e){
    if(!drag||e.pointerId!==drag.id)return;
@@ -267,7 +275,11 @@
   function open(button,entry){
    if(!win.LARIA_KINNAKLOVA?.ready()||dialog?.open)return false;
    if(entry==='picture'&&win.LARIA_BILDEJAKT_PILOT?.enabled())return win.LARIA_BILDEJAKT_PILOT.open({lang:'en',origin:button});
-   try{progress=clean(JSON.parse(win.localStorage.getItem(KEY)||'null'))}catch(_){progress=clean(null)}
+   let raw=null;
+   try{raw=JSON.parse(win.localStorage.getItem(KEY)||'null')}catch(_){}
+   progress=clean(raw);
+   size=raw?.version===VERSION?validSize(raw.gridSize):5;
+   otherGrids=Object.fromEntries([6,9].map(n=>[n,cleanRound('grid',raw?.version===VERSION&&raw.gridSizes?.[n],n)]));
    if(!dialog){
     dialog=doc.createElement('dialog');dialog.setAttribute('aria-labelledby','ewg-title');
     dialog.addEventListener('click',handleClick);
@@ -285,5 +297,5 @@
   }
   return Object.freeze({open});
  }
- return Object.freeze({KEY,VERSION,WORDS,PICTURE,GRIDS,clean,line,answer,locate,setup});
+ return Object.freeze({KEY,VERSION,WORDS,PICTURE,GRIDS,GRID_BOARDS,clean,line,answer,locate,setup});
 });

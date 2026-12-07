@@ -78,11 +78,10 @@ async function run(engine,name,viewport,troll){
   await launch(page,url+'&part=words',troll);
   await page.waitForFunction(()=>typeof window.openWordHunt==='function');
   await page.evaluate(()=>window.openWordHunt());
-  await page.locator('.word-hunt-theme-picker:not([hidden])').waitFor();
+  await page.locator('.word-hunt-cell:visible').first().waitFor();
+  assert.equal(await page.locator('.word-hunt-theme-picker:visible').count(),0,name+' Ordjakt must open directly');
   assert.equal(await page.locator('#word-hunt-overlay img[src*="/assets/fox/"],#word-hunt-overlay img[src*="lia-fox"]').count(),0,
     name+' Ordjakt reintroduced fox art');
-  await page.locator('.word-hunt-theme-picker [data-word-theme="mixed"]').click();
-  await page.locator('.word-hunt-cell:visible').first().waitFor();
   assert.equal(await page.locator('.word-hunt-companion-hint').count(),1);
   await page.locator('.word-hunt-companion-hint').click();
   assert.equal(await page.locator('.word-hunt-cell.is-hint-start').count(),1,

@@ -2,8 +2,9 @@
 const THEMES=window.LARIA_WORD_HUNT_THEMES;
 const LETTERS='ABCDEFGHIJKLMNOPQRSTUVWXYZÆØÅ';
 const KEY='laria-wordhunt-v1';
+const SIZE_KEY='laria-wordhunt-size-v1';
 const ROUND_KEY='laria-wordhunt-unfinished-round-v1';
-let ui={level:'easy',theme:'mixed',themeChoice:'mixed',size:6,grid:[],words:[],recentWords:[],found:new Map(),drag:null,tapStart:null,completed:false,magicSeen:false,magicTimer:null,pickerFocus:null,entryPickerActive:false,hintsUsed:0,companionTimer:null,feedbackTimer:null,foxSequence:0,lastMissAt:0,lastFoundWord:null,missCount:0,helpOffered:false};
+let ui={level:'easy',theme:'mixed',themeChoice:'mixed',size:6,grid:[],words:[],recentWords:[],found:new Map(),drag:null,tapStart:null,completed:false,magicSeen:false,magicTimer:null,pickerFocus:null,hintsUsed:0,companionTimer:null,feedbackTimer:null,foxSequence:0,lastMissAt:0,lastFoundWord:null,missCount:0,helpOffered:false};
 function stats(){try{return THEMES.normalizeProgress(JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(_){return THEMES.normalizeProgress(null)}}
 function saveTheme(){
   try{const s=stats();s.theme=ui.theme;localStorage.setItem(KEY,JSON.stringify(s))}
@@ -35,7 +36,7 @@ function restoreRound(){
     data=JSON.parse(localStorage.getItem(ROUND_KEY)||'null');
     if(!data)return false;
     const allowedTheme=THEMES.list().some(p=>p.id===data.theme);
-    const size=data.level==='easy'?6:data.level==='hard'?7:0;
+    const size=data.level==='easy'&&[5,6].includes(data.size)||data.level==='hard'&&[7,9].includes(data.size)?data.size:0;
     const count=data.level==='easy'?4:5;
     const allowedWords=allowedTheme?new Set(THEMES.get(data.theme)[data.level]||[]):new Set();
     if(data.version!==1||!allowedTheme||data.theme!==stats().theme||
@@ -98,14 +99,14 @@ function directionPlan(){
     [...shuffle([[0,1],[1,0]]),...shuffle([[1,1],[0,-1],[-1,-1]])];
 }
 function makeRound(){
-  ui.size=ui.level==='easy'?6:7;
+  if(ui.size===7)ui.size=9; // Finish legacy 7×7 boards before switching to the new large board.
   ui.found=new Map();ui.completed=false;ui.tapStart=null;ui.drag=null;ui.magicSeen=false;ui.hintsUsed=0;ui.lastFoundWord=null;ui.missCount=0;ui.helpOffered=false;hideMagic();
   const pool=shuffle(THEMES.get(ui.theme)[ui.level]).filter(w=>w.length<=ui.size);
   const count=ui.level==='easy'?4:5;
   const recent=new Set(ui.recentWords||[]);
   const fresh=[...pool.filter(w=>!recent.has(w)),...pool.filter(w=>recent.has(w))];
   // Long words use straight paths; shorter ones preserve room for diagonal
-  // and backward discoveries on the 7×7 board.
+  // and backward discoveries on the 9×9 board.
   // Give every round a mix of word lengths. The harder puzzle stays hard
   // through its backward/diagonal directions, not five overly long words.
   const shortWords=fresh.filter(word=>word.length<=ui.size-2);
@@ -184,6 +185,7 @@ function makeRound(){
     if(!ui.grid[r][c])ui.grid[r][c]=LETTERS[Math.floor(Math.random()*LETTERS.length)];
   }
   persistRound();
+  try{localStorage.setItem(SIZE_KEY,String(ui.size))}catch(_){}
 }
 
 
@@ -331,7 +333,7 @@ function themePickerMarkup(){
     '<div class="wh-theme-panel"><button type="button" class="wh-theme-close" aria-label="Lukk temavalget">×</button>'+
     '<span class="wh-theme-fox" aria-hidden="true">✦</span>'+
     '<span class="wh-theme-eyebrow">Læria · Eggenipa</span><h2 id="wh-theme-heading">Velg din ordjakt</h2>'+
-    '<p>Velg et tema. Ett trykk, så er ordjakten i gang!</p><div class="wh-theme-cards" role="group" aria-label="Velg et av fem ordtemaer">'+
+    '<p>Velg et tema, og trykk «Spill valgt tema».</p><div class="wh-theme-cards" role="group" aria-label="Velg et av fem ordtemaer">'+
     THEMES.list().map(pack=>'<button type="button" class="wh-theme-card" data-word-theme="'+pack.id+'" aria-pressed="false">'+
       '<img alt="" src="'+themeArtwork(pack.id)+'" loading="eager" decoding="async">'+
       '<strong>'+pack.title+'</strong><small>'+pack.description+'</small><span class="wh-theme-card-go" aria-hidden="true">Utforsk ›</span><span class="wh-theme-card-check" aria-hidden="true">Sist valgt</span></button>').join('')+
@@ -358,13 +360,10 @@ function enteredFromEggenipa(){
   return !!previousFocus?.closest?.('#eggenipa-world')&&
     !!document.querySelector('#subject-screen.active.eggenipa-active');
 }
-function showThemePicker(entry=false){
+function showThemePicker(){
   const root=overlay(),picker=root.querySelector('.word-hunt-theme-picker');
   if(!picker.hidden)return;
-  ui.entryPickerActive=entry;
-  root.classList.toggle('is-theme-entry',entry);
-  root.querySelector('.word-hunt-shell').hidden=entry;
-  ui.pickerFocus=entry?previousFocus:document.activeElement;
+  ui.pickerFocus=document.activeElement;
   // The magic emblem is visual-only; no old avatar dependency.
   ui.themeChoice=ui.theme;
   highlightThemeChoice();
@@ -372,38 +371,27 @@ function showThemePicker(entry=false){
   if(ui.companionTimer){clearTimeout(ui.companionTimer);ui.companionTimer=null}
   revealSelectedTheme();
   root.querySelector('.word-hunt-shell').inert=true;
-  const back=picker.querySelector('.wh-theme-close');
-  back.textContent=entry?'←':'×';
-  back.setAttribute('aria-label',entry?(enteredFromEggenipa()?'Tilbake til Norsk':'Tilbake til Utforsk'):'Lukk temavalget');
-  const continueButton=picker.querySelector('.wh-theme-start');
-  const canResume=ui.grid.length>0&&!ui.completed;
-  continueButton.hidden=Boolean(entry&&!canResume);
-  continueButton.textContent=entry?'Fortsett ordjakten i '+THEMES.get(ui.theme).title+' ▶':'Spill valgt tema ▶';
+  picker.querySelector('.wh-theme-start').textContent='Spill valgt tema ▶';
   picker.querySelector('.wh-theme-close').focus({preventScroll:true});
 }
 function closeThemePicker(){
   const root=overlay(),picker=root.querySelector('.word-hunt-theme-picker');
   if(picker.hidden)return;
   picker.hidden=true;
-  root.querySelector('.word-hunt-shell').hidden=false;
   root.querySelector('.word-hunt-shell').inert=false;
-  root.classList.remove('is-theme-entry');
-  ui.entryPickerActive=false;
   if(ui.pickerFocus?.isConnected)ui.pickerFocus.focus({preventScroll:true});
   scheduleCompanionOffer();
   ui.pickerFocus=null;
 }
 function startChosenTheme(){
   const existingRound=ui.grid.length>0&&!ui.completed&&ui.theme===ui.themeChoice;
-  const canResume=ui.entryPickerActive&&existingRound;
   ui.theme=THEMES.get(ui.themeChoice).id;
   saveTheme();
-  if(!canResume)makeRound();
+  if(!existingRound)makeRound();
   render();
   closeThemePicker();
   companionSay('Jeg er klar! Skal vi finne ordene sammen?','greet');
   scheduleCompanionOffer();
-  overlay().querySelector('.word-hunt-back').focus({preventScroll:true});
 }
 function hideMagic(){
   if(ui.magicTimer)clearTimeout(ui.magicTimer);
@@ -426,26 +414,19 @@ function showMagic(word,sceneOverride=null){
 function overlay(){
   let root=document.getElementById('word-hunt-overlay');if(root)return root;
   root=document.createElement('section');root.id='word-hunt-overlay';root.className='word-hunt-overlay laria-word-play';root.dataset.exploreRelease='explore-rc1';root.hidden=true;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','Ordjakt ved Eggenipa');
-  root.innerHTML='<div class="word-hunt-shell"><div class="word-hunt-top"><button type="button" class="word-hunt-back" aria-label="Tilbake til Læria">←</button><div class="word-hunt-title"><small>Lek & utforsk</small><h1>Ordjakt</h1></div><button type="button" class="word-hunt-fox-shortcut" aria-label="Få hint" title="Få hint"><span class="word-hunt-fox" aria-hidden="true">✦</span><span class="word-hunt-fox-shortcut-label" aria-hidden="true">Hint</span></button></div><div class="word-hunt-intro">Finn ordene! Dra over bokstavene, eller trykk på første og siste bokstav.</div><div class="word-hunt-levels" role="group" aria-label="Vanskelighetsgrad og ordtema"><button type="button" class="word-hunt-level" data-word-level="easy">🌱 Rolig</button><button type="button" class="word-hunt-level" data-word-level="hard">✨ Litt lurere</button><button type="button" class="word-hunt-theme-mobile" aria-label="Velg ordtema"><span class="word-hunt-mobile-icon" aria-hidden="true">✨</span><span class="word-hunt-mobile-label">Blandet</span></button></div><div class="word-hunt-board-wrap"><div class="word-hunt-board-card"><div class="word-hunt-board" role="grid" aria-label="Bokstavrutenett"></div><div class="word-hunt-magic" hidden aria-hidden="true"><span class="word-hunt-magic-symbol"></span><strong class="word-hunt-magic-message"></strong></div></div><aside class="word-hunt-side"><button type="button" class="word-hunt-theme-open" aria-label="Velg ordtema"><img class="word-hunt-theme-icon" alt="" src="./assets/word-hunt/themes/mixed.webp?v=20261017-painted1"><span><small>ORDTEMA</small><strong class="word-hunt-current-theme">Blandede ord</strong></span><span class="word-hunt-theme-change" aria-hidden="true">Bytt ›</span></button><div class="word-hunt-targets"><div class="word-hunt-targets-heading"><h2>Finn disse</h2><span class="word-hunt-targets-count" aria-hidden="true"></span></div><div class="word-hunt-words"></div></div><div class="word-hunt-companion" data-laria-fox-mood="idle"><div class="word-hunt-companion-stage"><span class="word-hunt-companion-fox" aria-hidden="true">✦</span><span class="word-hunt-companion-sparkles" aria-hidden="true">✦ ✧</span></div><div class="word-hunt-companion-panel"><p class="word-hunt-companion-speech" aria-live="polite">Jeg blir med på ordjakten!</p><div class="word-hunt-companion-controls"><button type="button" class="word-hunt-companion-hint">💡 Gi meg et hint</button><button type="button" class="word-hunt-companion-cheer">🎉 Heia!</button></div></div></div><div class="word-hunt-status" aria-hidden="true"></div><div class="word-hunt-actions"><button type="button" class="word-hunt-new">Ny runde</button><div class="word-hunt-rounds"></div></div></aside></div></div>';
+  root.innerHTML='<div class="word-hunt-shell"><div class="word-hunt-top"><button type="button" class="word-hunt-back" aria-label="Tilbake til Læria">←</button><div class="word-hunt-title"><small>Lek & utforsk</small><h1>Ordjakt</h1></div><button type="button" class="word-hunt-fox-shortcut" aria-label="Få hint" title="Få hint"><span class="word-hunt-fox" aria-hidden="true">✦</span><span class="word-hunt-fox-shortcut-label" aria-hidden="true">Hint</span></button></div><div class="word-hunt-intro">Finn ordene! Dra over bokstavene, eller trykk på første og siste bokstav.</div><div class="word-hunt-levels" role="group" aria-label="Vanskelighetsgrad og ordtema"><button type="button" class="word-hunt-level" data-word-level="compact" data-word-size="5" aria-label="5 ganger 5">5×5</button><button type="button" class="word-hunt-level" data-word-level="easy" data-word-size="6" aria-label="6 ganger 6">6×6</button><button type="button" class="word-hunt-level" data-word-level="hard" data-word-size="9" aria-label="9 ganger 9">9×9</button><button type="button" class="word-hunt-theme-mobile" aria-label="Velg ordtema"><span class="word-hunt-mobile-icon" aria-hidden="true">✨</span><span class="word-hunt-mobile-label">Blandet</span></button></div><div class="word-hunt-board-wrap"><div class="word-hunt-board-card"><div class="word-hunt-board" role="grid" aria-label="Bokstavrutenett"></div><div class="word-hunt-magic" hidden aria-hidden="true"><span class="word-hunt-magic-symbol"></span><strong class="word-hunt-magic-message"></strong></div></div><aside class="word-hunt-side"><button type="button" class="word-hunt-theme-open" aria-label="Velg ordtema"><img class="word-hunt-theme-icon" alt="" src="./assets/word-hunt/themes/mixed.webp?v=20261017-painted1"><span><small>ORDTEMA</small><strong class="word-hunt-current-theme">Blandede ord</strong></span><span class="word-hunt-theme-change" aria-hidden="true">Bytt ›</span></button><div class="word-hunt-targets"><div class="word-hunt-targets-heading"><h2>Finn disse</h2><span class="word-hunt-targets-count" aria-hidden="true"></span></div><div class="word-hunt-words"></div></div><div class="word-hunt-companion" data-laria-fox-mood="idle"><div class="word-hunt-companion-stage"><span class="word-hunt-companion-fox" aria-hidden="true">✦</span><span class="word-hunt-companion-sparkles" aria-hidden="true">✦ ✧</span></div><div class="word-hunt-companion-panel"><p class="word-hunt-companion-speech" aria-live="polite">Jeg blir med på ordjakten!</p><div class="word-hunt-companion-controls"><button type="button" class="word-hunt-companion-hint">💡 Gi meg et hint</button><button type="button" class="word-hunt-companion-cheer">🎉 Heia!</button></div></div></div><div class="word-hunt-status" aria-hidden="true"></div><div class="word-hunt-actions"><button type="button" class="word-hunt-new">Ny runde</button><div class="word-hunt-rounds"></div></div></aside></div></div>';
   root.insertAdjacentHTML('beforeend',themePickerMarkup());
   document.body.append(root);
-  root.querySelectorAll('.word-hunt-theme-open,.word-hunt-theme-mobile').forEach(b=>b.onclick=()=>showThemePicker(false));
-  root.querySelector('.wh-theme-close').onclick=()=>{
-    if(ui.entryPickerActive)closeWordHunt();
-    else closeThemePicker();
-  };
+  root.querySelectorAll('.word-hunt-theme-open,.word-hunt-theme-mobile').forEach(b=>b.onclick=showThemePicker);
+  root.querySelector('.wh-theme-close').onclick=closeThemePicker;
   root.querySelector('.wh-theme-start').onclick=startChosenTheme;
   root.querySelectorAll('[data-word-theme]').forEach(b=>b.onclick=()=>{
     ui.themeChoice=b.dataset.wordTheme;
     highlightThemeChoice();
-    // One tap from Utforsk starts the selected adventure. Mid-game use
-    // the separate confirm button to avoid accidentally losing a round.
-    if(ui.entryPickerActive)startChosenTheme();
   });
   root.querySelector('.word-hunt-theme-picker').addEventListener('keydown',e=>{
     if(e.key!=='Tab')return;
-    // A first-time player has no resume action. Hidden controls must not
-    // become tab stops or let focus escape this modal on Safari/iPad.
+    // Keep keyboard focus inside the optional dialog on Safari/iPad.
     const visible=[...e.currentTarget.querySelectorAll('button:not([disabled])')]
       .filter(button=>!button.hidden&&button.getClientRects().length&&getComputedStyle(button).visibility!=='hidden');
     if(!visible.length){e.preventDefault();return}
@@ -461,14 +442,14 @@ function overlay(){
   root.querySelector('.word-hunt-companion-hint').onclick=giveHint;
   root.querySelector('.word-hunt-fox-shortcut').onclick=giveHint;
   root.querySelector('.word-hunt-companion-cheer').onclick=()=>{foxReact('cheer');scheduleCompanionOffer()};
-  root.querySelectorAll('[data-word-level]').forEach(b=>b.onclick=()=>{ui.level=b.dataset.wordLevel;makeRound();render();companionSay('Nå prøver vi en ny utfordring!','curious');scheduleCompanionOffer()});
+  root.querySelectorAll('[data-word-level]').forEach(b=>b.onclick=()=>{const requested=Number(b.dataset.wordSize);if(requested===ui.size&&!ui.completed)return;ui.size=requested;ui.level=requested===9?'hard':'easy';makeRound();render();companionSay('Nå prøver vi en ny utfordring!','curious');scheduleCompanionOffer()});
   const board=root.querySelector('.word-hunt-board');
   board.addEventListener('pointerdown',pointerDown);
   board.addEventListener('pointermove',pointerMove);
   board.addEventListener('pointerup',pointerUp);
   board.addEventListener('pointercancel',clearPreview);
   board.addEventListener('click',tapSelect);
-  document.addEventListener('keydown',e=>{if(e.key!=='Escape'||root.hidden)return;if(ui.entryPickerActive)closeWordHunt();else if(!root.querySelector('.word-hunt-theme-picker').hidden)closeThemePicker();else closeWordHunt()});
+  document.addEventListener('keydown',e=>{if(e.key!=='Escape'||root.hidden)return;if(!root.querySelector('.word-hunt-theme-picker').hidden)closeThemePicker();else closeWordHunt()});
   return root;
 }
 function cellFromEvent(e){return document.elementFromPoint(e.clientX,e.clientY)?.closest('.word-hunt-cell')}
@@ -596,13 +577,14 @@ function render(resetStatus=true){
   refreshCompanion();
   root.classList.toggle('word-hunt-complete',ui.completed);
   board.style.setProperty('--size',ui.size);
+  board.dataset.gridSize=String(ui.size);
   board.innerHTML=ui.grid.flatMap((row,r)=>row.map((ch,c)=>'<button type="button" class="word-hunt-cell" role="gridcell" data-r="'+r+'" data-c="'+c+'" aria-label="'+ch+'">'+ch+'</button>')).join('');
   for(const path of ui.found.values())for(const [r,c] of path)board.querySelector('[data-r="'+r+'"][data-c="'+c+'"]')?.classList.add('found');
   root.querySelector('.word-hunt-targets-count').textContent=ui.found.size+' av '+ui.words.length;
   root.querySelector('.word-hunt-words').innerHTML=ui.words.map(w=>
     '<span class="word-hunt-word '+(ui.found.has(w)?'found ':'')+(ui.lastFoundWord===w?'just-found':'')+
     '" aria-label="'+w+(ui.found.has(w)?', funnet':', ikke funnet')+'">'+(ui.found.has(w)?'<span aria-hidden="true" class="word-hunt-found-mark">✓</span> ':'')+w+'</span>').join('');
-  root.querySelectorAll('[data-word-level]').forEach(b=>b.classList.toggle('active',b.dataset.wordLevel===ui.level));
+  root.querySelectorAll('[data-word-size]').forEach(b=>{const active=Number(b.dataset.wordSize)===(ui.size===7?9:ui.size);b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
   const pack=THEMES.get(ui.theme);
   root.querySelector('.word-hunt-current-theme').textContent=pack.title;
   const mobile=root.querySelector('.word-hunt-theme-mobile');
@@ -622,21 +604,27 @@ function render(resetStatus=true){
   }
 }
 let previousOverflow='',previousFocus=null;
-function openWordHunt(){
+function openWordHunt(originButton){
   const root=overlay();if(!root.hidden)return;
   previousOverflow=document.documentElement.style.overflow;
-  previousFocus=document.activeElement;
+  previousFocus=originButton instanceof HTMLElement?originButton:document.activeElement;
   const origin=enteredFromEggenipa()?'Norsk':'Utforsk';
   root.querySelector('.word-hunt-back').setAttribute('aria-label','Tilbake til '+origin);
   root.querySelector('.word-hunt-title small').textContent=origin==='Norsk'?'NORSK · EGGENIPA':'LEK & UTFORSK';
-  // Theme selection is the first thing the child sees, every time.
-  // Returning players may resume the last unfinished board, also after reload.
-  if(!ui.grid.length)restoreRound();
-  ui.theme=stats().theme;
+  // Start in the puzzle; the theme chooser is an optional in-game action.
+  // Reenter the very same unfinished round when it is still valid.
+  if(!ui.grid.length&&!restoreRound()){
+    ui.theme=stats().theme;
+    try{const saved=Number(localStorage.getItem(SIZE_KEY));if([5,6,9].includes(saved)){ui.size=saved;ui.level=saved===9?'hard':'easy'}}catch(_){}
+  }
+  if(!ui.grid.length||ui.completed)makeRound();
   ui.themeChoice=ui.theme;
   root.hidden=false;
   document.documentElement.style.overflow='hidden';
-  showThemePicker(true);
+  render();
+  companionSay('Jeg er klar! Skal vi finne ordene sammen?','greet');
+  scheduleCompanionOffer();
+  root.querySelector('.word-hunt-back').focus({preventScroll:true});
 }
 function closeWordHunt(){
   const root=overlay();if(root.hidden)return;

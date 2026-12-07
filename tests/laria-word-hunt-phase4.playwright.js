@@ -47,32 +47,7 @@ async function open(page,url){
   assert.ok(await card.isVisible(),'Young Utforsk hides its premium '+action+' activity card');
  }
  await chooser.locator('.bc13-card[data-bc13-action="words"]').click();
- // First screen must be the five-theme gallery, never a surprise puzzle.
- const entry=page.locator('#word-hunt-overlay:not([hidden]) .word-hunt-theme-picker:not([hidden])');
- await entry.waitFor();
- assert.equal(await entry.locator('.wh-theme-card').count(),5,'child does not see all five topic choices');
- assert.equal(await page.locator('.word-hunt-cell:visible').count(),0,'puzzle is visible before a theme is chosen');
- // The child must be able to TOUCH the actual first theme card on the
- // initial screen. A locator.click() may wait indefinitely for Playwright's
- // "stable" heuristic in 320px WebKit's nested scroll panel.
- // Check hit-testing and minimum touch size instead of forcing a DOM click.
- const firstTheme=entry.locator('[data-word-theme="mixed"]');
- const touch=await firstTheme.evaluate(el=>{
-   const rect=el.getBoundingClientRect();
-   const x=Math.round(rect.left+rect.width/2),y=Math.round(rect.top+rect.height/2);
-   const top=document.elementFromPoint(x,y);
-   return {x,y,width:rect.width,height:rect.height,
-     viewportWidth:innerWidth,viewportHeight:innerHeight,
-     enabled:!el.disabled,
-     reachable:top===el||el.contains(top),
-     obstruction:top?.tagName||null};
- });
- assert.ok(touch.enabled&&touch.width>=44&&touch.height>=44&&
-   touch.x>=0&&touch.x<touch.viewportWidth&&
-   touch.y>=0&&touch.y<touch.viewportHeight&&touch.reachable,
-   'First Ordjakt theme cannot be touched in the opening viewport: '+JSON.stringify(touch));
- await page.touchscreen.tap(touch.x,touch.y);
- await entry.waitFor({state:'hidden'});
+ assert.equal(await page.locator('#word-hunt-overlay .word-hunt-theme-picker:visible').count(),0);
  await page.locator('#word-hunt-overlay:not([hidden]) .word-hunt-cell:visible').first().waitFor();
 }
 async function geometry(page,label,viewport,firstFold){
@@ -329,7 +304,7 @@ async function testView(browser,engine,label,viewport,url){
      label+' stale fox clue not cleared on a new round');
    assert.match(await page.locator('.word-hunt-intro').innerText(),/Finn ordene!/);
   }
-  assert.equal(await page.locator('.word-hunt-cell').count(),49,label+' harder puzzle not 7x7');
+  assert.equal(await page.locator('.word-hunt-cell').count(),81,label+' harder puzzle not 9x9');
   assert.equal(await page.locator('.word-hunt-word').count(),5,label+' harder puzzle not 5 words');
   if(viewport.width>=1401)await geometry(page,label+'-hard',viewport,true);
   if(viewport.width>=560&&viewport.height<=500&&viewport.width>viewport.height)
@@ -382,7 +357,7 @@ async function testView(browser,engine,label,viewport,url){
    ['chromium',chromium,[['iphone',{width:390,height:844}],['iphone-tiny',{width:320,height:568}],['iphone-tiny-landscape',{width:568,height:320}],['ipad',{width:820,height:1180}],['mac',{width:1525,height:833}]]],
    ['webkit',webkit,[['iphone-safari',{width:390,height:844}],['iphone-tiny-safari',{width:320,height:568}],['iphone-landscape-safari',{width:844,height:390}],['iphone-tiny-landscape-safari',{width:568,height:320}],['ipad-safari',{width:820,height:1180}],['ipad-landscape-safari',{width:1180,height:820}],['mac-safari',{width:1525,height:833}]]]
   ]){
-   const browser=await launcher.launch({headless:true});
+   const browser=await launcher.launch({headless:true,executablePath:launcher===chromium?process.env.LARIA_CHROMIUM_PATH:undefined,args:launcher===chromium&&process.env.LARIA_CHROMIUM_PATH?['--no-sandbox']:[]});
    try{for(const [label,viewport] of views){
      if(process.env.WORD_HUNT_QA_PHONE_LANDSCAPE==='1'&&
         (!label.startsWith('iphone')||viewport.width<=viewport.height))continue;

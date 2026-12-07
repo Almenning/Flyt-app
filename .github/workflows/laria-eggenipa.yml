@@ -13,6 +13,7 @@ on:
       - 'laer-litt-mer/word-hunt.css'
       - 'tests/laria-word-hunt-themes.playwright.js'
       - 'tests/laria-word-hunt-firstfold.playwright.js'
+      - 'tests/laria-wordhunt-grid-sizes.playwright.js'
       - 'laer-litt-mer/find-the-words.js'
       - 'laer-litt-mer/sw.js'
       - 'tests/laria-eggenipa*'
@@ -30,6 +31,7 @@ on:
       - 'laer-litt-mer/word-hunt.css'
       - 'tests/laria-word-hunt-themes.playwright.js'
       - 'tests/laria-word-hunt-firstfold.playwright.js'
+      - 'tests/laria-wordhunt-grid-sizes.playwright.js'
       - 'laer-litt-mer/find-the-words.js'
       - 'laer-litt-mer/sw.js'
       - 'tests/laria-eggenipa*'
@@ -71,6 +73,10 @@ jobs:
         run: |
           node --check tests/laria-word-hunt-themes.playwright.js
           node tests/laria-word-hunt-themes.playwright.js
+      - name: Play all grid sizes in Norwegian and English on iPad and iPhone
+        env:
+          QA_URL: http://127.0.0.1:8765/laer-litt-mer/?app=laria
+        run: node tests/laria-wordhunt-grid-sizes.playwright.js
       - name: Upload real Ordjakt topic screenshots
         if: always()
         uses: actions/upload-artifact@v4

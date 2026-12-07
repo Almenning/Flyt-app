@@ -34,18 +34,13 @@ async function enterFromHome(page){
  await page.waitForFunction(()=>typeof window.openWordHunt==='function'&&document.querySelector('.bc12-nav [data-camp="explore"]'),{},{timeout:30000});
  await page.locator('.bc12-nav [data-camp="explore"]').click();
  await page.locator('.bc13-panel:not([hidden]) .bc13-card[data-bc13-action="words"]').click();
- const first=page.locator('#word-hunt-overlay:not([hidden]) .word-hunt-theme-picker:not([hidden])');
- await first.waitFor();
- assert.equal(await first.locator('.wh-theme-card').count(),5,'Ordjakt must show all five topics on entry');
- assert.equal(await page.locator('.word-hunt-cell:visible').count(),0,'letter board must stay hidden until a topic is selected');
- assert.equal(await page.locator('#word-hunt-overlay').evaluate(el=>el.classList.contains('is-theme-entry')),true);
- assert.equal(await first.locator('.wh-theme-close').getAttribute('aria-label'),'Tilbake til Utforsk',
-   'Ordjakt entered from Utforsk must name its actual back destination');
+ await page.locator('#word-hunt-overlay:not([hidden]) .word-hunt-cell:visible').first().waitFor();
+ assert.equal(await page.locator('.word-hunt-theme-picker:visible').count(),0,'Play starts without a mandatory theme dialog');
  assert.equal(await page.locator('#word-hunt-overlay .word-hunt-back').getAttribute('aria-label'),'Tilbake til Utforsk',
    'Ordjakt board back button must follow the original Utforsk entry');
  assert.equal(await page.locator('#word-hunt-overlay .word-hunt-title small').innerText(),'LEK & UTFORSK',
    'Direct Utforsk entry must not masquerade as a Norsk lesson');
- const back=await first.locator('.wh-theme-close').evaluate(el=>{
+ const back=await page.locator('#word-hunt-overlay .word-hunt-back').evaluate(el=>{
   const r=el.getBoundingClientRect();
   const x=(r.left+r.right)/2,y=(r.top+r.bottom)/2;
   const top=document.elementFromPoint(x,y);
@@ -54,8 +49,8 @@ async function enterFromHome(page){
  assert.ok(back.width>=44&&back.height>=44&&back.y>=0&&back.y<=back.viewport&&back.hit,
    'Ordjakt mobile theme chooser lost a true 44x44 first-fold back target: '+JSON.stringify(back));
 }
-async function selectTopic(page,topic,label,fromEntry=false){
- if(!fromEntry){
+async function selectTopic(page,topic,label,pickerOpen=false){
+ if(!pickerOpen){
   const trigger=page.locator('.word-hunt-theme-mobile:visible,.word-hunt-theme-open:visible');
   assert.equal(await trigger.count(),1,label+' missing single visible theme selection');
   await trigger.click();
@@ -100,13 +95,11 @@ async function selectTopic(page,topic,label,fromEntry=false){
  await shot(page,label+'-choose-'+topic);
  const selectedCard=page.locator('.word-hunt-theme-picker [data-word-theme="'+topic+'"]');
  await selectedCard.click();
- // A first-entry card directly launches the game. The picker is therefore
- // hidden when this assertion runs, but the button remains in the DOM.
  assert.equal(await selectedCard.getAttribute('aria-pressed'),'true');
- if(!fromEntry)await picker.locator('.wh-theme-start').click();
+ await picker.locator('.wh-theme-start').click();
  await picker.waitFor({state:'hidden'});
  const isHard=await page.locator('.word-hunt-level.active').getAttribute('data-word-level')==='hard';
- assert.equal(await page.locator('.word-hunt-cell:visible').count(),isHard?49:36);
+ assert.equal(await page.locator('.word-hunt-cell:visible').count(),isHard?81:36);
  assert.equal(await page.locator('#word-hunt-overlay').evaluate(el=>el.classList.contains('is-theme-entry')),false);
  const progress=await page.evaluate(()=>JSON.parse(localStorage.getItem('laria-wordhunt-v1')));
  assert.equal(progress.theme,topic,'selected theme was not persisted');
@@ -152,7 +145,7 @@ async function checkLayout(page,label,viewport){
  }
 }
 async function verify(engine,launcher,label,viewport,url){
- const browser=await launcher.launch({headless:true,args:engine==='chromium'?['--no-sandbox']:[]});
+ const browser=await launcher.launch({headless:true,args:engine==='chromium'?['--no-sandbox']:[],executablePath:engine==='chromium'?process.env.LARIA_CHROMIUM_PATH:undefined});
  try{
   const ctx=await browser.newContext({viewport,hasTouch:true,isMobile:viewport.width<700,serviceWorkers:'block'});
   await ctx.addInitScript(value=>localStorage.setItem('laerlittmer-v2',JSON.stringify(value)),seed);
@@ -162,11 +155,9 @@ async function verify(engine,launcher,label,viewport,url){
   await page.route('https://api.worldbank.org/**',r=>r.abort());
   try{
    await open(page,url);
-   const entranceArt=await page.locator('.word-hunt-overlay.is-theme-entry').evaluate(el=>getComputedStyle(el).backgroundImage);
-   assert.match(entranceArt,/eggenipa-master-laast-20261025\.png/,
-     label+' Ordjakt reintroduced the retired fox landscape instead of locked Eggenipa');
-   assert.equal(await page.locator('.word-hunt-theme-picker .wh-theme-start:visible').count(),0,
-     label+' must not advertise resuming a round that was never started');
+   const entranceArt=await page.locator('.word-hunt-overlay').evaluate(el=>getComputedStyle(el).backgroundImage);
+   assert.match(entranceArt,/eggenipa-master-laast-20261025\.png/,label+' required locked Eggenipa scene missing');
+   await page.locator('.word-hunt-theme-mobile:visible,.word-hunt-theme-open:visible').click();
    // Capture the genuine child-facing first screen before keyboard focus
    // tests scroll to the final topic on compact phones.
    const entryModal=page.locator('.word-hunt-theme-picker:not([hidden])');
@@ -186,13 +177,13 @@ async function verify(engine,launcher,label,viewport,url){
    assert.equal(await entryModal.locator('.wh-theme-card img[loading="eager"]').count(),5,
      label+' theme artworks were left lazy and missing on first paint');
    await shot(page,label+'-first-topic-gallery');
-   // When resume is hidden, cycle between the last visible card and close.
-   await entryModal.locator('.wh-theme-card').last().focus();
+   // Tab cycles from the theme confirmation to close and back.
+   await entryModal.locator('.wh-theme-start').focus();
    await page.keyboard.press('Tab');
    assert.equal(await entryModal.locator('.wh-theme-close').evaluate(el=>el===document.activeElement),true,
      label+' Tab escaped the first-entry theme dialog');
    await page.keyboard.press('Shift+Tab');
-   assert.equal(await entryModal.locator('.wh-theme-card').last().evaluate(el=>el===document.activeElement),true,
+   assert.equal(await entryModal.locator('.wh-theme-start').evaluate(el=>el===document.activeElement),true,
      label+' Shift+Tab did not return to the final visible topic');
    const layout=await page.locator('.word-hunt-theme-picker').evaluate(el=>({
     width:innerWidth,scrollWidth:document.documentElement.scrollWidth,
@@ -357,40 +348,16 @@ async function verify(engine,launcher,label,viewport,url){
    await shot(page,label+'-themed-collection');
    await book.locator('.bc12-close').click();
    await open(page,url);
-   const resume=page.locator('.word-hunt-theme-picker .wh-theme-start:visible');
-   assert.match(await resume.innerText(),/Fortsett ordjakten i Dyrevenner/);
-   // On return the real resume action is visible and is the last tab stop.
-   await resume.focus();
-   await page.keyboard.press('Tab');
-   assert.equal(await page.locator('.word-hunt-theme-picker .wh-theme-close').evaluate(el=>el===document.activeElement),true,
-     label+' Tab escaped picker with a genuine saved round');
-   await page.keyboard.press('Shift+Tab');
-   assert.equal(await resume.evaluate(el=>el===document.activeElement),true,
-     label+' Shift+Tab skipped the saved-round resume action');
-   try{
-     await resume.click({timeout:14000});
-   }catch(error){
-     const geometry=await resume.evaluate(el=>{
-       const r=el.getBoundingClientRect(),p=el.closest('.wh-theme-panel');
-       const st=getComputedStyle(el),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
-       return {rect:{x:r.x,y:r.y,w:r.width,h:r.height},
-         panelScroll:p?.scrollTop,panelHeight:p?.clientHeight,
-         panelScrollHeight:p?.scrollHeight,
-         display:st.display,visibility:st.visibility,active:document.activeElement===el,
-         hit:hit?.className,hitIsButton:hit===el||el.contains(hit)};
-     });
-     await shot(page,label+'-resume-blocked');
-     throw new Error(label+' resume real pointer click failed '+JSON.stringify(geometry)+' '+error.message);
-   }
+   assert.equal(await page.locator('.word-hunt-theme-picker:visible').count(),0,'Resume must reopen the board, not the theme menu');
    await page.locator('.word-hunt-cell:visible').first().waitFor();
    assert.deepEqual(await page.locator('.word-hunt-word').allTextContents().then(items=>items.map(s=>s.replace(/^✓\s*/,'').trim())),next,
      'Resuming an unfinished puzzle must preserve its exact target words');
    assert.equal(await page.locator('.word-hunt-word.found').count(),1,'Found words must survive a full page reload');
    await page.locator('[data-word-level="hard"]').click();
-   assert.equal(await page.locator('.word-hunt-cell').count(),49);
+   assert.equal(await page.locator('.word-hunt-cell').count(),81);
    const worldWords=await selectTopic(page,'world',label+'-hard');
    assert.equal(worldWords.length,5);
-   assert.equal(await page.locator('.word-hunt-cell').count(),49);
+   assert.equal(await page.locator('.word-hunt-cell').count(),81);
    await checkLayout(page,label+'-world-hard',viewport);
    await shot(page,label+'-world-hard');
    await page.reload({waitUntil:'domcontentloaded'});
@@ -399,8 +366,7 @@ async function verify(engine,launcher,label,viewport,url){
    // Do not cancel the reloaded Home document with another navigation: its
    // portrait image may still be downloading after DOMContentLoaded in WebKit.
    await enterFromHome(page);
-   assert.equal(await page.locator('.word-hunt-theme-picker .wh-theme-card.selected').getAttribute('data-word-theme'),'world');
-   await page.locator('.word-hunt-theme-picker [data-word-theme="world"]').click();
+   assert.equal(await page.locator('.word-hunt-theme-picker:visible').count(),0);
    await page.locator('.word-hunt-cell:visible').first().waitFor();
    const current=await page.locator('.word-hunt-current-theme').innerText();
    assert.equal(current,'Verden rundt','selected topic not restored after reload');

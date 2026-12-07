@@ -229,13 +229,16 @@ async function run(engine,label,viewport){
   }
   await page.locator('[data-bc13-action="words"]').click();
   await page.locator('#word-hunt-overlay').waitFor({state:'visible',timeout:13000});
-  await page.locator('.word-hunt-theme-picker:not([hidden])').waitFor();
-  // Return from the choice scene, then confirm game-to-Explore return too.
-  await page.locator('.wh-theme-close').click();
-  await page.locator('.bc13-panel:not([hidden]) [data-bc13-action="words"]').waitFor();
-  await page.locator('.bc13-panel:not([hidden]) [data-bc13-action="words"]').click();
-  await page.locator('.word-hunt-theme-picker:not([hidden]) [data-word-theme="mixed"]').click();
-  await page.locator('.word-hunt-cell:visible').first().waitFor();
+  const board=page.locator('.word-hunt-cell:visible');
+  await board.first().waitFor();
+  const themePicker=page.locator('.word-hunt-theme-picker:visible');
+  assert.equal(await themePicker.count(),0,label+' must play directly from Explore');
+  const letters=await board.allTextContents();
+  await page.locator('.word-hunt-theme-mobile:visible,.word-hunt-theme-open:visible').click();
+  await themePicker.waitFor();
+  await themePicker.locator('.wh-theme-close').click();
+  await themePicker.waitFor({state:'hidden'});
+  assert.deepEqual(await board.allTextContents(),letters,label+' closing theme selection must preserve the board');
   await page.locator('.word-hunt-back').click();
   await page.locator('.bc13-panel:not([hidden]) [data-bc13-action="words"]').waitFor();
   await page.locator('.bc13-close').click();
