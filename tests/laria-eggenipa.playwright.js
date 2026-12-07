@@ -107,16 +107,23 @@ async function run(engine,browserType,view,viewport){
   await shot(page,label+'-eggenipa',true);
 
   await page.locator('#eggenipa-world .eg-scene-words:visible, #eggenipa-world .eg-portal[data-eg="words"]:visible').first().tap();
-  await page.locator('#word-hunt-overlay:not([hidden]) .word-hunt-theme-picker:not([hidden])').waitFor({timeout:12000});
-  assert.equal(await page.locator('#word-hunt-overlay .wh-theme-close').getAttribute('aria-label'),'Tilbake til Norsk',
-    label+' theme back button names the wrong return world');
+  const wordHunt=page.locator('#word-hunt-overlay:not([hidden])');
+  await wordHunt.locator('.word-hunt-board:visible').waitFor({timeout:12000});
+  assert.equal(await wordHunt.locator('.word-hunt-theme-picker:visible').count(),0,label+' Ordjakt must start on the board');
+  await wordHunt.locator('.word-hunt-theme-mobile:visible,.word-hunt-theme-open:visible').tap();
+  await wordHunt.locator('.word-hunt-theme-picker:visible').waitFor();
+  assert.equal(await wordHunt.locator('.wh-theme-close').getAttribute('aria-label'),'Lukk temavalget',
+    label+' theme button must describe closing the in-game dialog');
   await assertOverlayInViewport(page,'#word-hunt-overlay','.wh-theme-close',label+' Ordjakt');
   assert.equal(await page.locator('#word-hunt-overlay img[src*="/assets/fox/"],#word-hunt-overlay img[src*="lia-fox"]').count(),0,
     label+' old fox image in Ordjakt');
   await shot(page,label+'-ordjakt-theme');
   // Check the real board, not only its initial theme-picker back label.
-  await page.locator('#word-hunt-overlay .wh-theme-card[data-word-theme="animals"]').tap();
-  await page.locator('#word-hunt-overlay .word-hunt-board:visible').waitFor({timeout:12000});
+  await wordHunt.locator('.wh-theme-card[data-word-theme="animals"]').tap();
+  assert.equal(await wordHunt.locator('.wh-theme-card[data-word-theme="animals"]').getAttribute('aria-pressed'),'true');
+  await wordHunt.locator('.wh-theme-start').tap();
+  await wordHunt.locator('.word-hunt-theme-picker:visible').waitFor({state:'hidden'});
+  await wordHunt.locator('.word-hunt-board:visible').waitFor({timeout:12000});
   assert.equal(await page.locator('#word-hunt-overlay .word-hunt-back').getAttribute('aria-label'),'Tilbake til Norsk',
     label+' board back button should return to Eggenipa');
   assert.equal(await page.locator('#word-hunt-overlay .word-hunt-title small').innerText(),'NORSK · EGGENIPA',

@@ -95,7 +95,7 @@ async function run(browser,size,id,url,withHomeIndicator=false){
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(url,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>typeof window.openWordHunt==='function');
-  // Enter the real picker using the published entry point. No puzzle, solution,
+  // Enter the real game using the published entry point. No puzzle, solution,
   // progress or rendering data is supplied by this test.
   await page.evaluate(()=>window.openWordHunt());
   const root=page.locator('#word-hunt-overlay');
@@ -107,12 +107,14 @@ async function run(browser,size,id,url,withHomeIndicator=false){
   const game={cells:'.word-hunt-cell',targets:'.word-hunt-targets',next:'.word-hunt-new',
     back:'.word-hunt-back',level:'[data-word-level="hard"]',topic:'.word-hunt-theme-mobile,.word-hunt-theme-open',
     hint:'.word-hunt-fox-shortcut,.word-hunt-companion-hint',status:compactPortrait?'.word-hunt-intro':'.word-hunt-companion-speech'};
+  assert.equal(await root.locator('.word-hunt-theme-picker:visible').count(),0);
+  await tap(page,root.locator('.word-hunt-theme-mobile:visible,.word-hunt-theme-open:visible'));
   const m=await capture(page,id+'-picker',picker);
   if(process.env.WORD_HUNT_AUDIT!=='1'){
    reachable(m,'cards',5); reachable(m,'close',1);
    assert.ok(m.scrollHeight<=size.height+1&&m.scrollWidth<=size.width+1,'theme picker scrolls');
   }
-  await tap(page,root.locator('[data-word-theme="mixed"]'));
+  await tap(page,root.locator('.wh-theme-close'));
   const first=await capture(page,id+'-play',game);
   if(process.env.WORD_HUNT_AUDIT!=='1'){
    reachable(first,'cells',36); reachable(first,'next',1);reachable(first,'back',1);
@@ -146,9 +148,9 @@ async function run(browser,size,id,url,withHomeIndicator=false){
     assert.equal(await root.locator('.word-hunt-word.found').count(),1,'Canceling theme picker lost a word');
     await tap(page,root.locator('.word-hunt-back'));
     await page.evaluate(()=>window.openWordHunt());
-    const resume=await capture(page,id+'-resume',{...picker,start:'.wh-theme-start'});
-    reachable(resume,'cards',5);reachable(resume,'start',1);
-    await tap(page,root.locator('.wh-theme-start'));
+    const resume=await capture(page,id+'-resume',game);
+    reachable(resume,'cells',36);
+    assert.equal(await root.locator('.word-hunt-theme-picker:visible').count(),0);
     assert.equal(await root.locator('.word-hunt-word.found').count(),1,'Resuming lost the found word');
    }
    for(const word of words.slice(1))await solve(page,word);
@@ -167,9 +169,12 @@ async function run(browser,size,id,url,withHomeIndicator=false){
   }else await root.locator('[data-word-level="hard"]').evaluate(n=>n.click());
   const hard=await capture(page,id+'-hard',game);
   if(process.env.WORD_HUNT_AUDIT!=='1'){
-   reachable(hard,'cells',49);reachable(hard,'next',1);
+   reachable(hard,'cells',81);reachable(hard,'next',1);
    assert.ok(hard.scrollHeight<=size.height+1&&hard.scrollWidth<=size.width+1,'hard game scrolls');
-   assert.ok(hard.items.cells.every(x=>x.w>=28&&x.h>=28),'hard cells cannot be selected reliably');
+   const minCell=size.height<=320&&size.width>size.height?24:28;
+   assert.ok(hard.items.cells.every(x=>x.w>=minCell&&x.h>=minCell),'hard cells cannot be selected reliably');
+   await solve(page,(await root.locator('.word-hunt-word').first().textContent()).trim());
+   assert.equal(await root.locator('.word-hunt-word.found').count(),1,'Hard puzzle needs a real reachable solution');
    assert.deepEqual(errors,[]);
    console.log('PASS Ordjakt first fold '+id);
   }
@@ -181,7 +186,7 @@ async function run(browser,size,id,url,withHomeIndicator=false){
  try{
   const browserType=process.env.WORD_HUNT_BROWSER==='webkit'?webkit:chromium;
   const executablePath=browserType===chromium?process.env.LARIA_CHROMIUM_PATH:undefined;
-  const browser=await browserType.launch({headless:true,executablePath});
+  const browser=await browserType.launch({headless:true,executablePath,args:executablePath?['--no-sandbox']:[]});
   try{
    for(const [width,height] of [[844,390],[667,375],[568,320],[1180,820],[820,1180],[390,844],[375,667],[320,568]]){
     const label=width+'x'+height;

@@ -489,12 +489,16 @@ async function finishSession(page){
     await wordHunt.waitFor({state:'visible'});
     assert.equal(await wordHunt.getAttribute('data-explore-release'),'explore-rc1');
     const firstThemeChoice=wordHunt.locator('.word-hunt-theme-picker:not([hidden])');
+    assert.equal(await firstThemeChoice.count(),0,'Ordjakt must open directly to a playable board');
+    assert.equal(await wordHunt.locator('.word-hunt-cell:visible').count(),36);
+    assert.equal(await page.locator('.word-hunt-word:visible').count(),4);
+    const firstLetters=await wordHunt.locator('.word-hunt-cell').allTextContents();
+    await wordHunt.locator('.word-hunt-theme-mobile:visible,.word-hunt-theme-open:visible').click();
     await firstThemeChoice.waitFor();
-    assert.equal(await firstThemeChoice.locator('.wh-theme-card').count(),5,'Ordjakt must show themes before the puzzle');
-    assert.equal(await page.locator('.word-hunt-word:visible').count(),0,'topic choice must be visible before the letter board');
-    await firstThemeChoice.locator('[data-word-theme="mixed"]').click();
+    assert.equal(await firstThemeChoice.locator('.wh-theme-card').count(),5,'All five in-game themes must remain available');
+    await firstThemeChoice.locator('.wh-theme-close').click();
     await firstThemeChoice.waitFor({state:'hidden'});
-    assert.equal(await page.locator('.word-hunt-word').count(),4);
+    assert.deepEqual(await wordHunt.locator('.word-hunt-cell').allTextContents(),firstLetters);
     const wordHuntFit=await page.evaluate(()=>{
       const root=document.getElementById('word-hunt-overlay'),shell=root.querySelector('.word-hunt-shell'),board=root.querySelector('.word-hunt-board');
       const rr=root.getBoundingClientRect(),sr=shell.getBoundingClientRect(),br=board.getBoundingClientRect();
@@ -513,8 +517,14 @@ async function finishSession(page){
       await page.locator('.word-hunt-new').click();
       assert.equal(await page.locator('.word-hunt-word').count(),5,'hard Ordjakt must never drop a target word');
     }
-    const hardCellHeights=await page.locator('.word-hunt-cell').evaluateAll(els=>els.map(e=>e.getBoundingClientRect().height));
-    assert.ok(hardCellHeights.every(h=>h>=44),'small Ordjakt touch target in portrait: '+hardCellHeights.join(','));
+    const hardCells=await wordHunt.locator('.word-hunt-cell').evaluateAll(els=>els.map(e=>{
+      const r=e.getBoundingClientRect();
+      return {width:r.width,height:r.height,visible:r.left>=-1&&r.top>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1};
+    }));
+    assert.equal(hardCells.length,81);
+    assert.ok(hardCells.every(c=>c.visible&&c.width>=36&&c.height>=36),'9×9 board clips or shrinks below its tested compact size');
+    assert.ok((await wordHunt.locator('[data-word-size="9"]').boundingBox()).height>=44,'Size selector must keep a full-size touch target');
+    assert.ok(await wordHunt.evaluate(e=>e.scrollHeight<=e.clientHeight+2&&e.scrollTop===0),'9×9 board must fit without scrolling');
     await page.locator('.word-hunt-back').click();
     await page.locator('#home-screen.active .bc12').waitFor();
     assert.equal(await wordHunt.isHidden(),true);

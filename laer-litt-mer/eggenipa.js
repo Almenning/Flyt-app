@@ -108,7 +108,7 @@
       if(actor)window.LARIA_TROLL_ACTOR?.mood?.(actor,'curious',{say:'Hva vil du utforske i Bokskogen?'});
     }else if(action==='words'){
       button.focus({preventScroll:true});
-      window.openWordHunt?.();
+      window.openWordHunt?.(button);
     }else if(action==='find'){
       button.focus({preventScroll:true});
       window.openFindTheWords?.({preferPremium:true});

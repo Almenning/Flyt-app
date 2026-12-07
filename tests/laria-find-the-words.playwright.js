@@ -383,9 +383,18 @@ async function run(engine,label,viewport,url,avatar){
    await page.locator('.fw-back').click();
    // The separate 6x6 letter-grid mode and its five themes remain available.
    await page.locator('.bc13-panel:not([hidden]) .bc13-card[data-bc13-action="words"]').click();
-   const old=page.locator('.word-hunt-theme-picker:not([hidden])');
+   const board=page.locator('#word-hunt-overlay:not([hidden])');
+   await board.locator('.word-hunt-cell').first().waitFor();
+   assert.equal(await board.locator('.word-hunt-cell:visible').count(),36);
+   const old=board.locator('.word-hunt-theme-picker:not([hidden])');
+   assert.equal(await old.count(),0,'A round must open directly');
+   const letters=await board.locator('.word-hunt-cell').allTextContents();
+   await board.locator('.word-hunt-theme-mobile:visible,.word-hunt-theme-open:visible').click();
    await old.waitFor();
    assert.equal(await old.locator('.wh-theme-card').count(),5,'Existing Ordjakt themes regressed');
+   await old.locator('.wh-theme-close').click();
+   await old.waitFor({state:'hidden'});
+   assert.deepEqual(await board.locator('.word-hunt-cell').allTextContents(),letters);
    assert.deepEqual(errors,[],'Runtime error in '+label);
    console.log('PASS Finn ordene '+label+' '+avatar+' '+viewport.width+'x'+viewport.height);
   }finally{await context.close()}

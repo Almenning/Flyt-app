@@ -2,12 +2,14 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
-const {KEY,VERSION,WORDS,PICTURE,GRIDS,clean,line,locate,answer}=require('../laer-litt-mer/english-word-games-v1.js');
+const {KEY,VERSION,WORDS,PICTURE,GRIDS,GRID_BOARDS,clean,line,locate,answer}=require('../laer-litt-mer/english-word-games-v1.js');
 
-test('both English word puzzles are solvable in either selection direction, without alternate positions',()=>{
- for(const grid of GRIDS){
-  assert.equal(grid.rows.length,5);
-  assert.ok(grid.rows.every(row=>/^[A-Z]{5}$/.test(row)));
+test('all English word puzzles are solvable in either selection direction, without alternate positions',()=>{
+ assert.equal(GRID_BOARDS[5],GRIDS);
+ for(const [side,boards] of Object.entries(GRID_BOARDS))for(const grid of boards){
+  const size=Number(side);
+  assert.equal(grid.rows.length,size);
+  assert.ok(grid.rows.every(row=>row.length===size&&/^[A-Z]+$/.test(row)));
   for(const word of grid.words){
    assert.ok(WORDS[word]?.nb);
    const path=locate(grid,word);
@@ -15,7 +17,7 @@ test('both English word puzzles are solvable in either selection direction, with
    assert.equal(answer(grid,path[0],path.at(-1)),word);
    assert.equal(answer(grid,path.at(-1),path[0]),word);
    const matches=new Set();
-   for(let y=0;y<5;y++)for(let x=0;x<5;x++)for(let ey=0;ey<5;ey++)for(let ex=0;ex<5;ex++){
+   for(let y=0;y<size;y++)for(let x=0;x<size;x++)for(let ey=0;ey<size;ey++)for(let ex=0;ex<size;ex++){
     if(answer(grid,[y,x],[ey,ex])===word)matches.add([[y,x],[ey,ex]].sort().join(':'));
    }
    assert.equal(matches.size,1,word);

@@ -472,9 +472,9 @@ async function testEngine(engine,name,device,viewport){
   const wordHunt=page.locator('#word-hunt-overlay:not([hidden])');
   await wordHunt.waitFor({state:'visible',timeout:16000});
   assert.match(await wordHunt.getAttribute('aria-label'),/Ordjakt/);
-  // Initial Ordjakt opens the visible theme picker. Its own Back control is
-  // the child's genuine route; the exercise-shell Back is intentionally hidden.
-  await wordHunt.locator('.word-hunt-theme-picker:not([hidden]) .wh-theme-close:visible').click();
+  await wordHunt.locator('.word-hunt-cell:visible').first().waitFor();
+  assert.equal(await wordHunt.locator('.word-hunt-theme-picker:visible').count(),0);
+  await wordHunt.locator('.word-hunt-back:visible').click();
   await page.locator('#eggenipa-world .eg-hero.laria-reference-layout-v1').waitFor({state:'visible',timeout:16000});
   assert.equal(await page.locator('#eggenipa-world .eg-hero.laria-reference-layout-v1').getAttribute('data-laria-reference-mode'),'activities');
   await page.locator('#eggenipa-world .eg-hero.laria-reference-layout-v1 .laria-reference-heading').click();

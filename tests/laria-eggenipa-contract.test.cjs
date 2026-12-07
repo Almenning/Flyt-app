@@ -33,7 +33,7 @@ test('Norsk Eggenipa is registered only as an isolated presentation layer',()=>{
 test('Three independent Norsk activities, no journey map in the child UI',()=>{
   for(const [key,pattern] of Object.entries({
     find:/window\.openFindTheWords\?\.\(\{preferPremium:true\}\)/,
-    words:/window\.openWordHunt\?\.\(\)/,
+    words:/window\.openWordHunt\?\.\(button\)/,
     reading:/startLearningSession\?\.\('norwegian','reading','Lesekroken',true\)/
   }))assert.match(js,pattern,key+' must use an established engine');
   for(const id of ['words','find','reading'])
