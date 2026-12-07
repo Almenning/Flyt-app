@@ -1705,7 +1705,7 @@
 
 /* Eggenipa Norsk premium: hint is interactive magic, not the old pasted fox. */
 .word-hunt-overlay{background:linear-gradient(155deg,rgba(35,59,49,.62),rgba(36,55,49,.78)),url('./assets/norsk/eggenipa-master-laast-20261025.png') center/cover fixed no-repeat}
-.word-hunt-overlay .word-hunt-fox,.word-hunt-overlay .word-hunt-companion-stage>.word-hunt-companion-fox,.word-hunt-overlay .wh-theme-fox{
+.word-hunt-overlay .word-hunt-fox,.word-hunt-overlay .word-hunt-companion-stage>.word-hunt-companion-fox{
  display:grid!important;place-items:center;border:2px solid rgba(230,205,146,.88);border-radius:24px;
  background:radial-gradient(circle at 35% 25%,#fff9d7,#d7b676 74%,#89663c);color:#4d5f45;
  font:900 clamp(28px,4.3vw,53px)/1 Georgia,serif;text-shadow:0 2px 0 rgba(255,253,231,.76);
