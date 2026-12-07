@@ -15,7 +15,9 @@ concurrency:
 jobs:
   smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # Both full suites reached the job timeout on PR #312. Preserve each check
+    # and its own timeout; budget time for the final exact-head verification.
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
