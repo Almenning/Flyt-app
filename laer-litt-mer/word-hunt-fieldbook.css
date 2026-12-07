@@ -1,0 +1,101 @@
+/* Eggenipa's optional theme picker. It does not style the board or English. */
+#word-hunt-overlay .word-hunt-theme-picker.wh-fieldbook {
+  inset:0;display:grid;place-items:center;
+  padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right))
+    max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+  background:#211b13ad;backdrop-filter:blur(2px);
+}
+#word-hunt-overlay .wh-fieldbook .wh-theme-panel {
+  --wh-ink:#152e46;--wh-photo:clamp(54px,14svh,134px);
+  position:relative;inset:auto;box-sizing:border-box;
+  width:min(100%,530px);height:auto;max-height:100%;margin:auto;
+  padding:clamp(10px,2.6vw,21px);overflow:auto;overflow-anchor:none;
+  color:var(--wh-ink);text-align:center;
+  border:5px solid #8e4e26;border-radius:21px;
+  background:radial-gradient(ellipse at 48% 12%,#fff1d2,transparent 72%),
+    radial-gradient(at 12% 78%,#dfab6b55,transparent 38%),
+    linear-gradient(130deg,#f6dcae,#f7e4bd 52%,#e7bc80);
+  box-shadow:0 1px 0 #df9f54,0 5px 0 #633615,0 16px 38px #150d0baf,
+    inset 0 0 0 2px #d19b59,inset 0 0 0 4px #fbe8c4,inset 0 0 20px #a76a2c4d;
+}
+#word-hunt-overlay .wh-fieldbook .wh-theme-panel::before,
+#word-hunt-overlay .wh-fieldbook .wh-theme-fox {display:none}
+#word-hunt-overlay .wh-fieldbook .wh-theme-close {
+  display:grid;place-items:center;position:absolute;right:7px;top:7px;
+  width:44px;height:44px;min-width:44px;min-height:44px;padding:0;
+  border:1px solid #8d5128;border-radius:13px;
+  background:linear-gradient(#efbb72,#bf7a3f);
+  color:#402214;font:900 27px/1 system-ui;
+  box-shadow:inset 0 0 0 2px #f5c98b,0 2px 0 #74401c;
+}
+#word-hunt-overlay .wh-fieldbook .wh-theme-eyebrow {
+  display:block;margin:0 46px 5px;color:#65482b;letter-spacing:.18em;
+  font-size:clamp(9px,2.55vw,12px);font-weight:850;
+}
+#word-hunt-overlay .wh-fieldbook .wh-theme-panel h2 {
+  margin:0 37px 3px;color:var(--wh-ink);font-family:Georgia,serif;font-weight:800;
+  font-size:clamp(22px,5.9vw,34px);line-height:1.04;text-shadow:none;
+}
+#word-hunt-overlay .wh-fieldbook .wh-theme-panel p {
+  margin:4px 0 9px;color:#5a4029;font-size:clamp(12px,3.5vw,16px);font-weight:750;
+}
+#word-hunt-overlay .wh-fieldbook .wh-theme-cards {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0 0 9px;
+  padding:0;overflow:visible;
+}
+#word-hunt-overlay .wh-fieldbook .wh-theme-card {
+  position:relative;isolation:isolate;display:grid;grid-column:auto;
+  min-width:0;max-width:none;width:100%;min-height:44px;padding:4px;gap:3px;
+  border:1px solid #ac7947;border-radius:13px;background:#f6e1b9;
+  box-shadow:inset 0 0 0 1px #fff5de,0 2px 0 #a3724166;transform:none;
+}
+#word-hunt-overlay .wh-fieldbook .wh-theme-card::before,
+#word-hunt-overlay .wh-fieldbook .wh-theme-card::after {content:none}
+#word-hunt-overlay .wh-fieldbook .wh-theme-picture {position:relative;display:block;min-width:0;width:100%}
+#word-hunt-overlay .wh-fieldbook .wh-theme-card img {
+  display:block;box-sizing:border-box;width:100%;height:var(--wh-photo);max-height:none;
+  aspect-ratio:auto;object-fit:cover;border:0;border-radius:8px;filter:none;transform:none;
+}
+#word-hunt-overlay .wh-fieldbook .wh-theme-card strong {
+  color:var(--wh-ink);font:800 clamp(13px,3.6vw,17px)/1.16 Georgia,serif;
+  align-self:center;display:block;padding:1px 2px 4px;margin:0;text-shadow:none;
+}
+#word-hunt-overlay .wh-fieldbook .wh-theme-card[data-word-theme="mixed"] {
+  grid-column:1/-1;grid-template-columns:46% 1fr;align-items:center;gap:8px;text-align:left;
+}
+#word-hunt-overlay .wh-fieldbook .wh-theme-card[data-word-theme="mixed"] img {
+  height:clamp(49px,12svh,112px);width:100%;
+}
+#word-hunt-overlay .wh-fieldbook .wh-theme-card.selected {
+  border-color:#9f671d;background:#fff1c9;box-shadow:0 0 0 1px #bc8031,inset 0 0 0 2px #f0bc65,0 2px 0 #9e652b;
+}
+#word-hunt-overlay .wh-fieldbook .wh-theme-card-check {
+  display:none;position:absolute;top:7px;right:7px;bottom:auto;left:auto;transform:none;z-index:2;
+  place-items:center;box-sizing:border-box;width:24px;height:24px;min-width:24px;max-width:24px;padding:0;border:1px solid #845519;
+  border-radius:50%;background:linear-gradient(#ffe6a5,#e7ad44);color:#3f290f;font:900 15px/1 system-ui;
+  box-shadow:0 2px 3px #24160977;pointer-events:none;
+}
+#word-hunt-overlay .wh-fieldbook .wh-theme-card.selected .wh-theme-card-check {display:grid}
+#word-hunt-overlay .wh-fieldbook .wh-theme-start {
+  display:block;min-height:44px;width:100%;margin:0;max-width:none;padding:7px 13px;
+  color:#392015;font:800 clamp(17px,4.8vw,24px)/1.1 Georgia,serif;
+  border:1px solid #8b4d25;border-radius:14px;
+  background:repeating-linear-gradient(174deg,transparent 0 6px,#94501925 7px 8px,transparent 9px 15px),
+    linear-gradient(180deg,#f0bc76,#d59148 47%,#be7637 49%,#d89b55);
+  box-shadow:inset 0 0 0 2px #f9cd90,0 3px 0 #75401d;
+}
+#word-hunt-overlay .wh-fieldbook .wh-theme-start span {
+  display:inline-block;width:0;height:0;font-size:0;vertical-align:middle;margin-left:5px;
+  border-left:8px solid currentColor;border-block:5px solid transparent;
+}
+#word-hunt-overlay .wh-fieldbook button:focus-visible {outline:3px solid #214f77;outline-offset:2px}
+@media(max-height:540px) and (orientation:landscape) {
+  #word-hunt-overlay .wh-fieldbook .wh-theme-panel {width:min(100%,740px);--wh-photo:clamp(46px,20svh,88px);padding:8px 10px}
+  #word-hunt-overlay .wh-fieldbook .wh-theme-panel h2 {font-size:clamp(22px,4vw,28px)}
+  #word-hunt-overlay .wh-fieldbook .wh-theme-cards {grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-bottom:7px}
+  #word-hunt-overlay .wh-fieldbook .wh-theme-card[data-word-theme="mixed"] {
+    grid-column:auto;grid-template-columns:1fr;gap:3px;text-align:center;
+  }
+  #word-hunt-overlay .wh-fieldbook .wh-theme-card[data-word-theme="mixed"] img {height:var(--wh-photo)}
+  #word-hunt-overlay .wh-fieldbook .wh-theme-card strong {font-size:clamp(11px,2.3vw,15px)}
+}

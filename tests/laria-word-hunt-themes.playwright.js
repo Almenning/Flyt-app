@@ -59,13 +59,11 @@ async function selectTopic(page,topic,label,pickerOpen=false){
  await picker.waitFor();
  assert.equal(await picker.locator('.wh-theme-card').count(),5);
  assert.ok(await picker.locator('.wh-theme-card.selected').count()===1);
- // Every scene is a local, small painted WebP, not a remote dependency.
+ // Every scene is a dedicated local painting, not shared picture-hunt art.
  await picker.locator('.wh-theme-card img').first().evaluate(img=>img.decode());
  const valid=await picker.locator('.wh-theme-card img').evaluateAll(imgs=>imgs.every(img=>{
   const name=img.closest('[data-word-theme]')?.dataset.wordTheme;
-  const expected=name==='animals'?
-    '/find-the-words-garden-premium.webp?v=20261026-dyrevenner1':
-    '/assets/word-hunt/themes/'+name+'.webp?v=20261017-painted1';
+  const expected='/assets/word-hunt/eggenipa-fieldbook/'+name+'.svg?v=1';
   return !!name&&img.src.includes(expected)&&img.getAttribute('alt')==='';
  }));
  assert.ok(valid,label+' broken illustrated topic assets');
@@ -85,7 +83,7 @@ async function selectTopic(page,topic,label,pickerOpen=false){
    bg:getComputedStyle(img).backgroundImage,complete:img.complete}));
  });
  for(const piece of art){
-  const expected=piece.theme==='animals'?[480,288]:[160,169];
+  const expected=[320,200];
   assert.ok(piece.complete&&piece.width===expected[0]&&piece.height===expected[1],
     label+' failed to load premium topic illustration: '+JSON.stringify(piece));
   assert.ok(piece.bg==='none',label+' missing painted theme scene: '+JSON.stringify(piece));
@@ -144,7 +142,8 @@ async function checkLayout(page,label,viewport){
   assert.ok(box.targets.top>=0&&box.targets.bottom<=box.height,label+' word list offscreen');
  }
 }
-async function verify(engine,launcher,label,viewport,url){
+async function verify(engine,launcher,label,viewport,url,galleryOnly=false){
+ if(process.env.FIELD_BOOK_DEVICE&&process.env.FIELD_BOOK_DEVICE!==label)return;
  const browser=await launcher.launch({headless:true,args:engine==='chromium'?['--no-sandbox']:[],executablePath:engine==='chromium'?process.env.LARIA_CHROMIUM_PATH:undefined});
  try{
   const ctx=await browser.newContext({viewport,hasTouch:true,isMobile:viewport.width<700,serviceWorkers:'block'});
@@ -176,6 +175,25 @@ async function verify(engine,launcher,label,viewport,url){
    },null,{timeout:13000});
    assert.equal(await entryModal.locator('.wh-theme-card img[loading="eager"]').count(),5,
      label+' theme artworks were left lazy and missing on first paint');
+   const firstFold=await entryModal.evaluate(el=>{
+     const viewport=window.visualViewport;
+     const panel=el.querySelector('.wh-theme-panel');
+     const controls=[...el.querySelectorAll('.wh-theme-card,.wh-theme-close,.wh-theme-start')].map(node=>{
+       const r=node.getBoundingClientRect();
+       return {label:node.textContent.trim(),top:r.top,bottom:r.bottom,left:r.left,right:r.right,width:r.width,height:r.height};
+     });
+     const selected=el.querySelector('.wh-theme-card.selected');
+     const mark=selected.querySelector('.wh-theme-card-check').getBoundingClientRect();
+     const title=selected.querySelector('strong').getBoundingClientRect();
+     return {controls,width:viewport?.width||innerWidth,height:viewport?.height||innerHeight,
+       scroll:panel.scrollHeight-panel.clientHeight,
+       overlaps:mark.bottom>title.top&&mark.top<title.bottom&&mark.right>title.left&&mark.left<title.right};
+   });
+   assert.equal(firstFold.controls.length,7);
+   assert.ok(firstFold.scroll<=2&&firstFold.controls.every(r=>r.width>=44&&r.height>=44&&
+     r.top>=-1&&r.bottom<=firstFold.height+1&&r.left>=-1&&r.right<=firstFold.width+1),
+     label+' fieldbook controls must fit without scrolling: '+JSON.stringify(firstFold));
+   assert.equal(firstFold.overlaps,false,label+' selected check covers the topic title');
    await shot(page,label+'-first-topic-gallery');
    // Tab cycles from the theme confirmation to close and back.
    await entryModal.locator('.wh-theme-start').focus();
@@ -192,11 +210,17 @@ async function verify(engine,launcher,label,viewport,url){
     })
    }));
    assert.ok(layout.scrollWidth<=layout.width+3,label+' first-entry gallery overflows horizontally');
-   if(viewport.width<=700){
+   if(viewport.width<=700&&viewport.height>viewport.width){
     assert.ok(layout.cards[0].left>=0&&layout.cards[1].right<=layout.width+2,
       label+' two storybook topics are not visible on phone first row');
     assert.ok(layout.cards[2].top>layout.cards[0].top,
       label+' mobile topics still hidden in a horizontal carousel');
+   }
+   if(galleryOnly||process.env.FIELD_BOOK_QUICK==='1'){
+    await entryModal.locator('.wh-theme-close').click();
+    await entryModal.waitFor({state:'hidden'});
+    console.log('PASS Eggenipa fieldbook gallery '+engine+' '+label);
+    return;
    }
    const animalWords=await selectTopic(page,'animals',label,true);
    assert.equal(await page.locator('.word-hunt-targets-heading h2').innerText(),'Finn disse');
@@ -412,6 +436,8 @@ async function verify(engine,launcher,label,viewport,url){
   await verify('webkit',webkit,'ipad',{width:820,height:1180},url);
   await verify('webkit',webkit,'iphone',{width:390,height:844},url);
   await verify('webkit',webkit,'iphone-compact',{width:320,height:568},url);
+  await verify('webkit',webkit,'iphone-landscape',{width:568,height:320},url,true);
+  await verify('chromium',chromium,'ipad-landscape',{width:1180,height:820},url,true);
  }finally{await new Promise(resolve=>server.close(resolve))}
  console.log('PASS Læria illustrated Ordjakt themes, responsive play and stickers');
 })().catch(error=>{console.error(error);process.exitCode=1});
