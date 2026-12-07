@@ -156,7 +156,19 @@ async function verify(engine,launcher,label,viewport,url,galleryOnly=false){
    await open(page,url);
    const entranceArt=await page.locator('.word-hunt-overlay').evaluate(el=>getComputedStyle(el).backgroundImage);
    assert.match(entranceArt,/eggenipa-master-laast-20261025\.png/,label+' required locked Eggenipa scene missing');
-   await page.locator('.word-hunt-theme-mobile:visible,.word-hunt-theme-open:visible').click();
+   const trigger=page.locator('.word-hunt-theme-mobile:visible,.word-hunt-theme-open:visible');
+   if(engine==='webkit'&&viewport.width<700){
+     // Verify the child's real touch path without Playwright scrolling or
+     // stabilizing the button inside the app's fixed, transformed overlay.
+     const target=await trigger.evaluate(button=>{
+       const r=button.getBoundingClientRect(),x=(r.left+r.right)/2,y=(r.top+r.bottom)/2;
+       const v=window.visualViewport;
+       return {x,y,hit:button.contains(document.elementFromPoint(x,y)),
+         inside:r.left>=-1&&r.top>=-1&&r.right<=(v?.width||innerWidth)+1&&r.bottom<=(v?.height||innerHeight)+1};
+     });
+     assert.ok(target.hit&&target.inside,label+' theme button is not a usable on-screen touch target');
+     await page.touchscreen.tap(target.x,target.y);
+   }else await trigger.click();
    // Capture the genuine child-facing first screen before keyboard focus
    // tests scroll to the final topic on compact phones.
    const entryModal=page.locator('.word-hunt-theme-picker:not([hidden])');
