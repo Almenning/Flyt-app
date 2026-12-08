@@ -166,6 +166,7 @@ function mountAtlasTicket(box,c,st,capital){
   box.style.cursor='';box.onclick=null;
   box.classList.add('premium-country-selected','kloden-ticket-shell');
   box.replaceChildren(ticket);
+  window.LARIA_US_STATES?.mountButton(box,c.id);
   if(wasFocused)ticket.focus({preventScroll:true});
 }
 function ensurePremiumShell(){
@@ -296,6 +297,7 @@ function enhanceSelectedCountryV24(id){
     btn.setAttribute('aria-label','Lær mer om '+c.name);
     btn.onclick=e=>{e.stopPropagation();openDetail(id,'world')};
   }
+  window.LARIA_US_STATES?.mountButton(box,id);
 }
 
 function addPath(ctx,c,w,h){
