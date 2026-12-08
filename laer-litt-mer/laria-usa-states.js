@@ -1,7 +1,11 @@
 /* Local educational state map. Country selection and progress stay with Kloden. */
 (function(root){
 'use strict';
-const DATA='./assets/geography/usa-state-boundaries-2025.json';
+const DATA='./assets/geography/usa-state-boundaries-2025.json?v=pop2025';
+const POP_DATE='2025-07-01';
+const POP_LABEL='1. juli 2025';
+const POP_SOURCE='U.S. Census Bureau';
+const POP_NUMBER=new Intl.NumberFormat('nb-NO');
 const SVG='http://www.w3.org/2000/svg';
 const NORWEGIAN={NC:'Nord-Carolina',SC:'Sør-Carolina',ND:'Nord-Dakota',SD:'Sør-Dakota',DC:'Washington, D.C.'};
 const NORTHEAST=new Set('ME NH VT MA RI CT NY NJ PA MD DE DC'.split(' '));
@@ -23,10 +27,12 @@ function matches(record,term){
  return !query||[displayName(record),record.name].some(name=>standardize(name).includes(query));
 }
 function validate(data){
- if(!data||!Array.isArray(data.states)||data.states.length!==CODES.size)throw Error('Ugyldig delstatskart');
+ if(!data||data.populationEstimate?.asOf!==POP_DATE||data.populationEstimate?.source!==POP_SOURCE||
+    !Array.isArray(data.states)||data.states.length!==CODES.size)throw Error('Ugyldig delstatskart');
  const seen=new Set();
  for(const state of data.states){
   if(!CODES.has(state.id)||seen.has(state.id)||typeof state.name!=='string'||!state.name||
+      !Number.isSafeInteger(state.population)||state.population<=0||
       !Array.isArray(state.rings)||!state.rings.length||!state.rings.every(ring=>Array.isArray(ring)&&ring.length>=4&&
        ring.every(p=>Array.isArray(p)&&p.length===2&&Number.isFinite(p[0])&&Math.abs(p[0])<=180&&Number.isFinite(p[1])&&Math.abs(p[1])<=90)))
     throw Error('Ugyldig delstatsgrense');
@@ -98,6 +104,19 @@ const svg=(tag,attrs)=>{
  for(const [name,value] of Object.entries(attrs))el.setAttribute(name,value);
  return el;
 };
+function populationDetails(record){
+ const note=make('span','usa-state-population');
+ note.append(make('span','usa-state-population-value',POP_NUMBER.format(record.population)+' innbyggere'),
+   make('small','usa-state-population-source','Anslag '+POP_LABEL+' · '+POP_SOURCE));
+ return note;
+}
+function createStateDetails(record){
+ const details=make('section','usa-state-facts');
+ details.dataset.usaStateDetail=record.id;
+ details.append(make('p','usa-state-country',record.id==='DC'?'Føderalt distrikt i USA':'Delstat i USA'),
+   make('h2','usa-state-name',displayName(record)),populationDetails(record));
+ return details;
+}
 function button(cls,value,action){
  const el=make('button',cls,value);
  el.type='button';
@@ -153,6 +172,7 @@ function syncSelection(){
   :record?.id==='WA'?'En delstat ved Stillehavet. Ikke det samme som hovedstaden Washington, D.C.'
   :record?'Delstat i USA · '+record.id:'Trykk på en delstat, eller finn den i listen.';
  ui.selection.replaceChildren(title,make('span','',text));
+ if(record)ui.selection.append(populationDetails(record));
  for(const item of ui.states.querySelectorAll('button[data-usa-state]')){
   item.setAttribute('aria-pressed',String(item.dataset.usaState===model.selected));
  }
@@ -258,5 +278,5 @@ function mountButton(box,country){
  box.append(launch);
  return launch;
 }
-root.LARIA_US_STATES={mountButton};
+root.LARIA_US_STATES=Object.freeze({mountButton,getRecords:getSource,createStateDetails});
 })(typeof window==='undefined'?undefined:window);

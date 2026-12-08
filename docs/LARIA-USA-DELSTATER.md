@@ -26,3 +26,14 @@ trykk velger delstaten under fingeren, ikke et usynlig felt rundt prikken.
 Listen har et større trykkmål for hovedstaden. Nettlesertesten prøver
 Maryland og Virginia ved siden av prikken, selve prikken og søk på
 `WA` og `Washington DC` fra begge kartinnganger.
+
+## Innbyggertall
+
+Delstatskort viser et anslag for 1. juli 2025 fra
+[U.S. Census Bureau](https://www.census.gov/newsroom/press-kits/2026/national-state-population-estimates.html).
+Verdiene er hentet fra `POPESTIMATE2025` i `NST-EST2025-ALLDATA.csv` (SHA-256
+`92188e29cb0a67dcf95afa7d6c47359409782f086478b70ea4128eb70e223ca9`),
+koblet på FIPS-kode med uavhengig kontroll av navnet. De 50 delstatene og
+Washington, D.C. summerer til folketallsanslaget for USA; Puerto Rico er
+ikke med i denne summen. D.C. er et føderalt distrikt, ikke en delstat.
+Kartet laster tallene lokalt; ingen befolkningsforespørsel sendes fra appen.

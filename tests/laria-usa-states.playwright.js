@@ -24,6 +24,13 @@ async function tapTexas(page,dialog){
  assert.ok(point,'Texas must have a real, visible touch target');
  await page.touchscreen.tap(point.x,point.y);
  assert.match(await dialog.locator('.usa-states-selection').innerText(),/Texas/);
+ const count=await dialog.locator('.usa-state-population-value').innerText();
+ assert.equal(count.replace(/\s/g,''),'31709821innbyggere');
+ assert.match(await dialog.locator('.usa-state-population-source').innerText(),/1\. juli 2025.*U\.S\. Census Bureau/);
+ assert.ok(await dialog.locator('.usa-state-population-source').evaluate(node=>{
+  const r=node.getBoundingClientRect(),dialog=node.closest('dialog').getBoundingClientRect();
+  return r.top>=dialog.top&&r.bottom<=dialog.bottom&&r.bottom<=innerHeight;
+ }),'population date and source must be visible without scrolling');
 }
 async function tapMapPoint(page,dialog,x,y,expected){
  const point=await dialog.locator('.usa-states-map').evaluate((map,[x,y])=>

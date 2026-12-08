@@ -15,7 +15,7 @@
   <link rel="preload" as="image" href="./basecamp-v11.webp?v=basecamp12d" media="(min-width:701px)" fetchpriority="high" />
   <link rel="preload" as="script" href="./home-basecamp-v12.js?v=20261126-geography-two1" />
   <link rel="preload" as="script" href="./globe-v24-art.js?v=globe36-pigment3" />
-  <link rel="preload" as="script" href="./globe-v25-renderer.js?v=20261015-discoveries1-kloeden4e-usa2" />
+  <link rel="preload" as="script" href="./globe-v25-renderer.js?v=20261015-discoveries1-kloeden4e-usa2-state-hit3-direct-states1" />
   <title>Læria</title>
   <style>
 
@@ -2455,7 +2455,7 @@
   <link rel="stylesheet" href="./laria-troll-runtime-v1.css?v=20261205-troll-portrait" />
   <link rel="stylesheet" href="./laria-task-feedback-stable-v1.css?v=20261014-stable1" />
   <link rel="stylesheet" href="./locked-journey-mission-premium-v1.css?v=20261027-nordlys-troll1" />
-  <link rel="stylesheet" href="./laria-usa-states.css?v=20261208-usa-states3" />
+  <link rel="stylesheet" href="./laria-usa-states.css?v=20261208-usa-states3-population1" />
   <link rel="stylesheet" href="./laria-country-detail-premium-v1.css?v=20261015-story3-curated1" />
   <link rel="stylesheet" href="./country-discoveries-v1.css?v=20261015-discoveries1" />
 <link rel="stylesheet" href="./discovery-globe-view-v1.css?v=20261018-continent3-relief3-stories1-marker1" />
@@ -2493,7 +2493,7 @@
   <!-- journey-game-map-v3-2026-10-04 -->
   <!-- learning-journey-v4-gameboard-2026-10-04 -->
   <!-- learning-journey-v5-premium-map-2026-10-04 -->
-<link rel="stylesheet" href="./laria-kloden-premium-candidate.css?v=20261202-globe-touch1">
+<link rel="stylesheet" href="./laria-kloden-premium-candidate.css?v=20261202-globe-touch1-direct-states1">
 </head>
 <body>
 <div class="app">
@@ -6756,6 +6756,7 @@ function pickGlobeCountry(e){
   const canvas=document.getElementById('globe-canvas'),point=globeCanvasPoint(canvas,{x:e.clientX,y:e.clientY});
   if(!point||(window.LARIA_KLODEN_PREVIEW&&!insideGlobeFace(canvas,point)))return;
   const {x,y}=point,ll=globeInverse(x,y);if(!ll)return;
+  if(window.LARIA_US_GLOBE?.pick(ll.lon,ll.lat,x,y,canvas))return;
   const hits=WORLD_COUNTRIES.filter(c=>{
     const g=(window.LARIA_KLODEN_PREVIEW&&c._detailGeometry)||c.geometry;
     return g&&pointInCountry(g===c.geometry?c:{geometry:g},ll.lon,ll.lat);
@@ -7483,8 +7484,8 @@ window.LARIA_TALLVIKA_BRIDGE={
 <!-- Country discoveries: independent editorial content. -->
 <script src="./country-discoveries-v1.js?v=20261015-discoveries1" defer></script>
 <script src="./country-discoveries-ui-v1.js?v=20261015-discoveries1-kloeden2" defer></script>
-<script src="./laria-usa-states.js?v=20261208-usa-states3" defer></script>
-<script src="./globe-v25-renderer.js?v=20261015-discoveries1-kloeden4e-usa2" defer></script>
+<script src="./laria-usa-states.js?v=20261208-usa-states3-population1" defer></script>
+<script src="./globe-v25-renderer.js?v=20261015-discoveries1-kloeden4e-usa2-state-hit3-direct-states1" defer></script>
 <script src="./laria-country-detail-premium-v1.js?v=20261015-discoveries1-kloeden2" defer></script>
 <script src="./atlas-perspective-v1.js?v=20261012-deepzoom32-kloeden4e" defer></script>
 <script src="./laria-premium-sign-art-v1.js?v=20261129-grounded-signs1-direct1-trollklokka1" defer></script>
