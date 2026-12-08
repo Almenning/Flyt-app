@@ -2128,3 +2128,23 @@
  #trollbutikken-screen .tb-room[data-tb-mode=owner][data-tb-phase=pick] .tb-product-grid{padding-inline:0}
  #trollbutikken-screen .tb-room[data-tb-mode=owner][data-tb-phase=pick] .tb-product-grid::before{left:-4px;right:-4px}
 }
+
+/* The same loaded vessel follows the child from the shelf to the receipt.
+   Use the existing checkout header, not another section above the coins. */
+#trollbutikken-screen .tb-room[data-tb-mode=trip] .tb-shopkeeper:has(>.tb-tripCheckoutVessel){
+ grid-template-columns:clamp(34px,8vw,86px) minmax(0,1fr) clamp(52px,13vw,132px);
+}
+#trollbutikken-screen .tb-tripCheckoutVessel{
+ width:100%;
+ align-self:center;
+ justify-self:end;
+ pointer-events:none;
+}
+#trollbutikken-screen .tb-room:is([data-tb-mode=trip],[data-tb-mode=free]) .tb-ownerVessel>img{
+ width:100%;height:auto;object-fit:contain;
+}
+@media(max-height:460px) and (orientation:landscape){
+ #trollbutikken-screen .tb-room[data-tb-mode=trip] .tb-shopkeeper:has(>.tb-tripCheckoutVessel){
+  grid-template-columns:32px minmax(0,1fr) 48px;gap:4px;
+ }
+}
