@@ -18,7 +18,9 @@ const displayName=record=>NORWEGIAN[record.id]||record.name;
 const standardize=str=>str.toLocaleLowerCase('nb').normalize('NFD').replace(/\p{Diacritic}/gu,'').replace(/[.,-]/g,' ').replaceAll('ø','o').replace(/\s+/g,' ').trim();
 function matches(record,term){
  const query=standardize(term);
- return !query||[displayName(record),record.name,record.id].some(name=>standardize(name).includes(query));
+ if(CODES.has(query.toUpperCase()))return query.toUpperCase()===record.id;
+ if(/^washington (?:dc|d c)$/.test(query))return record.id==='DC';
+ return !query||[displayName(record),record.name].some(name=>standardize(name).includes(query));
 }
 function validate(data){
  if(!data||!Array.isArray(data.states)||data.states.length!==CODES.size)throw Error('Ugyldig delstatskart');
@@ -181,12 +183,11 @@ function renderMap(){
   const label=svg('text',{x:shape.label[0],y:shape.label[1]});label.textContent=shape.id;labels.append(label);
  }
  group.append(labels);
- // Keep the true-sized district geometry and add a larger, separate location
- // marker. The 51-item keyboard list remains available for every small state.
+ // Only the painted dot selects D.C. An invisible halo overlaps neighboring
+ // states. The full-size search and list controls offer an alternative.
  if(dc){
   const marker=svg('g',{'data-map-state':'DC',class:'usa-states-dc'});
-  marker.append(svg('circle',{cx:dc[0],cy:dc[1],r:14,fill:'transparent',stroke:'none'}));
-  marker.append(svg('circle',{cx:dc[0],cy:dc[1],r:4.2,class:'usa-states-dc-dot'}));
+  marker.append(svg('circle',{cx:dc[0],cy:dc[1],r:4.2,'pointer-events':'fill',class:'usa-states-dc-dot'}));
   marker.addEventListener('click',()=>select('DC'));group.append(marker);
  }
  ui.map.replaceChildren(group);

@@ -25,6 +25,45 @@ async function tapTexas(page,dialog){
  await page.touchscreen.tap(point.x,point.y);
  assert.match(await dialog.locator('.usa-states-selection').innerText(),/Texas/);
 }
+async function tapMapPoint(page,dialog,x,y,expected){
+ const point=await dialog.locator('.usa-states-map').evaluate((map,[x,y])=>
+  new DOMPoint(x,y).matrixTransform(map.getScreenCTM()).toJSON(),[x,y]);
+ await page.touchscreen.tap(point.x,point.y);
+ assert.equal(await dialog.locator('.usa-states-selection strong').innerText(),expected);
+}
+async function tapNeighborNearDistrict(page,dialog,id,expected){
+ // Pick an integer screen point on the actual filled polygon, outside the
+ // visible dot but inside the radius of the original invisible overlay.
+ const point=await dialog.locator(`path[data-map-state="${id}"]`).evaluate(p=>{
+  const dot=p.ownerSVGElement.querySelector('.usa-states-dc-dot');
+  const x=dot.cx.baseVal.value,y=dot.cy.baseVal.value;
+  const matrix=p.getScreenCTM(),inverse=matrix.inverse();
+  for(let ten=120;ten>=65;ten--)for(let deg=0;deg<360;deg+=2){
+   const rad=deg*Math.PI/180;
+   const q=new DOMPoint(x+ten/10*Math.cos(rad),y+ten/10*Math.sin(rad)).matrixTransform(matrix);
+   const sx=Math.round(q.x),sy=Math.round(q.y);
+   const loc=new DOMPoint(sx,sy).matrixTransform(inverse);
+   if(Math.hypot(loc.x-x,loc.y-y)>12.5||Math.hypot(loc.x-x,loc.y-y)<6)continue;
+   if([[0,0],[-.5,0],[.5,0],[0,-.5],[0,.5]].every(([dx,dy])=>
+    p.isPointInFill(new DOMPoint(sx+dx,sy+dy).matrixTransform(inverse))))return {x:sx,y:sy};
+  }
+  return null;
+ });
+ assert.ok(point,`Expected a real ${expected} touch target next to Washington, D.C.`);
+ await page.touchscreen.tap(point.x,point.y);
+ assert.equal(await dialog.locator('.usa-states-selection strong').innerText(),expected);
+}
+async function verifyDistrictTouches(page,dialog){
+ const region=id=>dialog.locator('[data-usa-region="'+id+'"]');
+ await region('main').tap();
+ await tapNeighborNearDistrict(page,dialog,'MD','Maryland');
+ await region('northeast').tap();
+ await tapNeighborNearDistrict(page,dialog,'VA','Virginia');
+ await region('northeast').tap();
+ const dot=await dialog.locator('.usa-states-dc-dot').evaluate(node=>[node.cx.baseVal.value,node.cy.baseVal.value]);
+ await tapMapPoint(page,dialog,...dot,'Washington, D.C.');
+ await region('main').tap();
+}
 async function verify(browser,name,width,height){
  const ctx=await browser.newContext({viewport:{width,height},hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'});
  const page=await ctx.newPage();
@@ -47,11 +86,17 @@ async function verify(browser,name,width,height){
   assert.equal(new Set(bounds.states.map(x=>x.id)).size,51);
   assert.ok(!bounds.states.some(x=>x.id==='PR'));
   await tapTexas(page,dialog);
+  await verifyDistrictTouches(page,dialog);
+  await tapTexas(page,dialog);
   await search.fill('sor dakota');
   assert.equal(await dialog.locator('button[data-usa-state]').count(),1);
   await dialog.locator('button[data-usa-state=SD]').tap();
   assert.match(await dialog.locator('.usa-states-selection').innerText(),/Sør-Dakota/);
-  await search.fill('Washington, D.C.');
+  await search.fill('WA');
+  assert.equal(await dialog.locator('button[data-usa-state]').count(),1);
+  assert.equal(await dialog.locator('button[data-usa-state=WA]').count(),1);
+  await search.fill('Washington DC');
+  assert.equal(await dialog.locator('button[data-usa-state]').count(),1);
   await dialog.getByRole('button',{name:/Washington, D.C./}).tap();
   assert.match(await dialog.locator('.usa-states-selection').innerText(),/føderalt distrikt, ikke i en delstat/);
   for(const [region,id] of [['alaska','AK'],['hawaii','HI'],['northeast','DC']]){
@@ -70,6 +115,8 @@ async function verify(browser,name,width,height){
   await launch.tap();
   await dialog.getByRole('searchbox').waitFor();
   assert.equal(await dialog.locator('button[data-usa-state]').count(),51);
+  await tapTexas(page,dialog);
+  await verifyDistrictTouches(page,dialog);
   await tapTexas(page,dialog);
   const evidence=process.env.LARIA_USA_SCREENSHOTS;
   if(evidence){

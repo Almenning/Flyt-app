@@ -33,7 +33,7 @@
 .usa-states-frame{position:relative;overflow:hidden;border:1px solid #66918b;border-radius:12px;background:radial-gradient(ellipse at 47% 39%,#c7e6d6,#84b6b3);line-height:0}
 .usa-states-map{width:100%;height:auto;display:block;aspect-ratio:760 / 475;touch-action:manipulation}
 .usa-states-shapes path{
- stroke:#604933;stroke-width:1.25;vector-effect:non-scaling-stroke;stroke-linejoin:round;cursor:pointer
+ stroke:#604933;stroke-width:1.25;vector-effect:non-scaling-stroke;stroke-linejoin:round;cursor:pointer;pointer-events:fill
 }
 .usa-states-shapes path:hover{filter:brightness(.94)}
 .usa-states-shapes path.is-selected{fill:#e7894b;stroke:#552e19;stroke-width:2.5}

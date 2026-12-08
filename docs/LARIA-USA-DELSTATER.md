@@ -20,3 +20,9 @@ endringer i de øvrige landenes kart. Verifiser de to startveiene, berøring,
 søkeliste, utsnitt og retur ved hjelp av
 `tests/laria-usa-states.playwright.js` i Chromium og WebKit. Nettleseremulering
 er ikke verifisering på en fysisk iPhone eller iPad.
+
+Bare den synlige prikken velger Washington, D.C. på kartet. Nærliggende
+trykk velger delstaten under fingeren, ikke et usynlig felt rundt prikken.
+Listen har et større trykkmål for hovedstaden. Nettlesertesten prøver
+Maryland og Virginia ved siden av prikken, selve prikken og søk på
+`WA` og `Washington DC` fra begge kartinnganger.

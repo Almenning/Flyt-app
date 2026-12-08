@@ -12,6 +12,9 @@ test('USA state atlas includes all 50 states and distinguishes the federal distr
  assert.deepEqual(find('Sør Dakota'),['SD']);
  assert.deepEqual(find('Washington D.C.'),['DC']);
  assert.deepEqual(find('Washington'),['WA','DC']);
+ assert.deepEqual(find('WA'),['WA']);
+ assert.deepEqual(find('DC'),['DC']);
+ assert.deepEqual(find('Washington DC'),['DC']);
  assert.throws(()=>usa.validate({states:states.map((x,i)=>i?x:{...x,id:'PR'})}));
 });
 
