@@ -54,10 +54,18 @@ body:has(#subject-screen.eggenipa-active){background:#f4eee0!important}
 .eg-scene-words{left:0;top:10%;width:31%;height:65%}
 .eg-scene-find{left:30%;top:51%;width:38%;height:48%}
 .eg-scene-reading{right:0;top:29%;width:30%;height:66%}
-.eg-resume{max-width:1250px;margin:20px auto 26px;padding:16px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px;border:2px solid #d5ba87;border-radius:23px;background:linear-gradient(115deg,#fff9e9,#eadcba)}
-.eg-resume p{color:#604d3a;font-size:15px;font-weight:750;margin:0}
-.eg-resume button{min-height:48px;padding:10px 20px;border:2px solid #386e57;border-radius:16px;background:#386e57;color:#fff;font:inherit;font-weight:900;cursor:pointer}
-@media(max-width:700px){.eg-resume{display:grid;gap:9px;margin:14px;padding:13px}.eg-resume button{width:100%}}
+/* Secondary action stays in the painting instead of adding a scroll fold. */
+#eggenipa-world .eg-scene-resume{
+ position:absolute;z-index:7;left:50%;bottom:max(10px,calc(env(safe-area-inset-bottom,0px) + 6px));
+ transform:translateX(-50%);box-sizing:border-box;display:inline-flex;align-items:center;
+ justify-content:center;gap:9px;min-width:44px;min-height:44px;white-space:nowrap;
+ border:1px solid #9b6c3e;border-radius:14px;padding:6px 14px;color:#3c291a;
+ background:linear-gradient(#fff5db,#eac997);box-shadow:0 2px 0 #5c3b25,0 4px 10px #14291e55;
+ font:850 14px/1.1 ui-rounded,system-ui,sans-serif;cursor:pointer;touch-action:manipulation;
+}
+#eggenipa-world .eg-scene-resume:focus-visible{outline:3px solid #fff4ba;outline-offset:2px}
+#eggenipa-world .eg-scene-resume span{font-size:19px}
+
 .eg-intro{max-width:1290px;margin:22px auto 15px;padding:0 20px;display:flex;align-items:end;justify-content:space-between;gap:24px}
 .eg-intro small,.eg-next small{font-weight:950;letter-spacing:.12em;font-size:12px;color:#97734d}
 .eg-intro h2{font-weight:1000;font-size:clamp(24px,2.6vw,34px);margin:4px 0 0;letter-spacing:-.04em}

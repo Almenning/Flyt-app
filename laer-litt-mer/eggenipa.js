@@ -25,7 +25,8 @@
       '<span class="eg-portal-arrow" aria-hidden="true">›</span></button>';
   }
   function isNorwegianSession(state){
-    return state?.activeSession?.scope?.subject==='norwegian';
+    const session=state?.activeSession;
+    return session?.scope?.subject==='norwegian'&&Array.isArray(session.questions)&&session.questions.length>0;
   }
   function build(){
     if(!isActive())return;
@@ -67,12 +68,12 @@
       '<img class="laria-premium-troll-art" src="'+safe(trollSrc)+'" alt="" aria-hidden="true" draggable="false"></button>'+
       '<button type="button" class="eg-scene-hit eg-scene-words laria-wayfinder" data-eg="words" aria-label="Åpne Ordjakt i trehytta"><span>Ordjakt</span></button>'+
       '<button type="button" class="eg-scene-hit eg-scene-find laria-wayfinder" data-eg="find" aria-label="Åpne Finn ordene ved hagen"><span>Finn ordene</span></button>'+
-      '<button type="button" class="eg-scene-hit eg-scene-reading laria-wayfinder" data-eg="reading" aria-label="Åpne Lesekroken ved biblioteket"><span>Lesekroken</span></button></section>'+
+      '<button type="button" class="eg-scene-hit eg-scene-reading laria-wayfinder" data-eg="reading" aria-label="Åpne Lesekroken ved biblioteket"><span>Lesekroken</span></button>'+
+      (resume?'<button type="button" class="eg-scene-resume" data-eg="resume">Fortsett økten <span aria-hidden="true">›</span></button>':'')+
+      '</section>'+
       '<div class="eg-intro"><div><small>VELG DIN EGEN VEI</small><h2>Hva vil du oppdage?</h2></div>'+
       '<p>'+(greeting?'Hei, '+safe(greeting)+'! ':'')+'Velg det du liker. Du kan alltid prøve igjen.</p></div>'+
-      '<nav class="eg-portals" aria-label="Velg en norskaktivitet">'+actions.map(portal).join('')+'</nav>'+
-      (resume?'<section class="eg-resume" aria-label="Pågående norskøkt"><p>Du har en norskøkt du kan fortsette når du vil.</p>'+
-        '<button type="button" data-eg="resume">Fortsett økten ›</button></section>':'');
+      '<nav class="eg-portals" aria-label="Velg en norskaktivitet">'+actions.map(portal).join('')+'</nav>';
     window.LARIA_SCENE_UI?.enhance?.(root,'norwegian');
     const master=root.querySelector('.eg-master');
     const hero=root.querySelector('.eg-hero');
