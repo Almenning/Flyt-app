@@ -310,7 +310,8 @@
       if(skill==='place-value'){
         const tens=rand(1,9),ones=rand(0,9),n=tens*10+ones;
         if(i%3===0){
-          out.push(choice(skill,'Hva er verdien til '+tens+' i tallet '+n+'?',tens*10,[tens,ones,ones*10,tens*10+10],1,'digit-value',objectiveId));
+          const prompt=tens===ones?'Hva er verdien til sifferet på tierplassen i '+n+'?':'Hva er verdien til '+tens+' i tallet '+n+'?';
+          out.push(choice(skill,prompt,tens*10,[tens,ones,ones*10,tens*10+10],1,'digit-value',objectiveId));
         }else if(i%3===1){
           out.push(choice(skill,'Hvilket siffer står på tierplassen i '+n+'?',tens,[ones,tens*10,Math.max(0,tens-1)],1,'tens-digit',objectiveId));
         }else{
