@@ -294,8 +294,8 @@
   display:block;height:100%;min-height:70px;grid-column:1;object-position:center;
  }
 }
-@media(orientation:portrait) and (max-width:600px){
- #world-screen.active.globe-v30[data-kloden-premium]:not(.atlas-perspective-on)[data-has-selected-land="true"]{
-  --kl-scene-bottom:calc(93px + var(--kl-footer));
- }
+/* The dock and the selected-country card share one reserved zone.
+   Picking a country must not move or resize the surface under a finger. */
+#world-screen.active.globe-v30[data-kloden-premium]:not(.atlas-perspective-on) #globe-canvas{
+ -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;
 }

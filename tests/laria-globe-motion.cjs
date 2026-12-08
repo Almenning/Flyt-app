@@ -18,7 +18,7 @@ test('globe pinch keeps a geographic anchor and hands back to one-finger drag',(
   for(const token of ['function pointerMidpoint()','function keepGlobeAnchor(','function resumeGlobeDragFromRemainingPointer()']){
     assert.ok(index.includes(token),token+' missing');
   }
-  assert.match(index,/anchor:local\?globeInverse\(local\.x,local\.y\):null/,'pinch must capture the geographic point between the fingers');
+  assert.match(index,/anchor:insideGlobeFace\(canvas,local\)\?globeInverse\(local\.x,local\.y\):null/,'pinch must capture the geographic point between the fingers');
   assert.match(index,/keepGlobeAnchor\(globePinch\.anchor,local\.x,local\.y\)/,'pinch must preserve the captured geographic anchor');
   assert.match(index,/if\(globePointers\.size===1\)resumeGlobeDragFromRemainingPointer\(\)/,'one-finger rotation must resume after pinch');
 });
