@@ -6,6 +6,8 @@ on:
       - 'laer-litt-mer/laria-usa-states.*'
       - 'laer-litt-mer/assets/geography/usa-state-boundaries-2025.json'
       - 'laer-litt-mer/globe-v25-renderer.js'
+      - 'laer-litt-mer/laria-kloden-premium-candidate.css'
+      - 'tests/laria-globe-usa-direct.playwright.js'
       - 'laer-litt-mer/index.html'
       - 'tests/laria-usa-states.playwright.js'
       - 'tests/laria-usa-states.test.cjs'
@@ -37,6 +39,7 @@ jobs:
           python3 -m http.server 18802 --bind 127.0.0.1 >/tmp/laria-usa-server.log 2>&1 &
           curl --fail --silent --show-error --retry 5 --retry-connrefused -o /dev/null "$LARIA_TEST_URL"
           node tests/laria-usa-states.playwright.js
+          node tests/laria-globe-usa-direct.playwright.js
       - uses: actions/upload-artifact@v4
         with:
           name: laria-usa-states-proof

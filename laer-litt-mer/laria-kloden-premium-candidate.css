@@ -299,3 +299,23 @@
 #world-screen.active.globe-v30[data-kloden-premium]:not(.atlas-perspective-on) #globe-canvas{
  -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;
 }
+
+/* State facts live on the existing passport leaf, never over the sphere. */
+#world-screen.active[data-map-perspective="globe"] #globe-status .usa-globe-state-leaf{
+ display:block;padding:10px 12px;border:1px solid #9e754b;border-radius:15px;
+ background:linear-gradient(146deg,#fff6dc,#f1deb4);color:#332a20;
+ box-shadow:0 4px 11px #3022175a;text-align:left
+}
+#world-screen.active[data-map-perspective="globe"] #globe-status .usa-globe-state-leaf .usa-state-name{
+ font-family:Georgia,serif;overflow-wrap:anywhere
+}
+#world-screen.active[data-map-perspective="globe"] #globe-status .usa-globe-actions{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:5px
+}
+#world-screen.active[data-map-perspective="globe"] #globe-status .usa-globe-actions > button.usa-states-launch{
+ margin:0;padding:5px 6px;font-size:12px;overflow-wrap:anywhere
+}
+
+#world-screen.active[data-map-perspective="globe"] #globe-status .usa-globe-state-leaf .usa-state-population-value{
+ font-size:clamp(13px,1.6vw,16px)!important;line-height:1.2
+}

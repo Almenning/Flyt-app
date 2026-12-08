@@ -89,3 +89,17 @@
 /* Selection already has a purpose-built fill and outline. Avoid Safari's
    rectangular tap flash extending outside notably irregular state shapes. */
 .usa-states-map [data-map-state]{-webkit-tap-highlight-color:transparent}
+
+/* Shared, compact facts for the direct Globe card and the state explorer. */
+.usa-state-population{display:flex;flex-direction:column;gap:2px;flex-basis:100%}
+.usa-state-population-value{font-weight:850;font-variant-numeric:tabular-nums}
+.usa-state-population-source{font-size:11px;line-height:1.28;color:#594832}
+.usa-state-facts{display:grid;gap:3px}
+.usa-state-facts .usa-state-country{font-weight:780;font-size:12px;color:#594832;margin:0}
+.usa-state-facts .usa-state-name{margin:0;font-size:clamp(17px,3.4vw,26px);line-height:1.12}
+@media(orientation:landscape) and (max-height:540px){
+ .usa-states-map{max-height:max(108px,calc(100dvh - 225px))}
+ .usa-states-selection .usa-state-population{
+  flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:2px 8px
+ }
+}

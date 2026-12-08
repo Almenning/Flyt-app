@@ -31,3 +31,17 @@ test('USA state bounds project to finite paths in the four dedicated views',()=>
  assert.deepEqual(usa.computeMap(states,'alaska').shapes.map(s=>s.id),['AK']);
  assert.deepEqual(usa.computeMap(states,'hawaii').shapes.map(s=>s.id),['HI']);
 });
+
+test('Vintage 2025 resident estimates cover all USA subdivisions, including the federal district',()=>{
+ const meta=bounds.populationEstimate;
+ assert.equal(meta.asOf,'2025-07-01');
+ assert.equal(meta.table,'NST-EST2025-ALLDATA');
+ assert.equal(meta.field,'POPESTIMATE2025');
+ assert.equal(meta.csvSha256,'92188e29cb0a67dcf95afa7d6c47359409782f086478b70ea4128eb70e223ca9');
+ assert.equal(new Set(bounds.states.map(state=>state.fips)).size,51);
+ assert.equal(bounds.states.reduce((total,state)=>total+state.population,0),341784857);
+ const counts=Object.fromEntries(bounds.states.map(state=>[state.id,state.population]));
+ for(const [code,expected] of Object.entries({AK:737270,CA:39355309,DC:693645,HI:1432820,NY:20002427,TX:31709821,WY:588753}))
+  assert.equal(counts[code],expected);
+ assert.throws(()=>usa.validate({...bounds,states:bounds.states.map((state,i)=>i?state:{...state,population:0})}));
+});

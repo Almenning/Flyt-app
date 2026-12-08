@@ -17,6 +17,177 @@ const mix=(a,b,t)=>{
 };
 const project=(lon,lat,w,h)=>typeof globeProject==='function'?globeProject(lon,lat,w,h):null;
 
+/* A regional layer on the same sphere and input pipeline. USA remains a
+   country; neither these records nor their choices enter country mastery. */
+const stateZoom=2.15,stateFocusZoom=2.55;
+const usaAnchors=[[-124,41],[-97,39],[-81,27],[-71,44],[-152,63],[-157,20],[-173,52],[175,52]];
+const districtPoint=[-77.037,38.907];
+let stateRecords=null,stateLoad=null,stateSelected=null,stateRetryAt=0;
+const isUSARegion=()=>expedition&&screen.classList.contains('active')&&screen.dataset.mapPerspective==='globe'&&
+  window.__lariaDiscoveryGlobePreview!==true;
+const pointOnSphere=(p,w,h,pad=0)=>p&&Math.hypot(p[0]-w/2,p[1]-h/2)<Math.min(w,h)*.46+pad;
+function prepareStates(){
+  if(stateRecords||stateLoad||Date.now()<stateRetryAt)return stateLoad;
+  const api=window.LARIA_US_STATES;
+  if(!api?.getRecords)return null;
+  stateLoad=api.getRecords().then(rows=>{
+    stateRecords=rows.map(record=>({record,rings:record.rings.map(points=>{
+      let left=Infinity,right=-Infinity,top=-Infinity,bottom=Infinity;
+      const ref=points[0][0];
+      for(const [lon,lat] of points){
+        const x=normalizeLon(lon,ref);
+        left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,lat);bottom=Math.max(bottom,lat);
+      }
+      return {points,ref,left,right,top,bottom};
+    })}));
+    stateLoad=null;
+    if(isUSARegion())requestAnimationFrame(()=>window.drawGlobe?.());
+  },()=>{stateLoad=null;stateRetryAt=Date.now()+6000;});
+  return stateLoad;
+}
+function stateLayerVisible(){return isUSARegion()&&globeZoom>=stateZoom;}
+function usaAction(text,fn){
+  const action=document.createElement('button');
+  action.type='button';action.className='usa-states-launch';action.textContent=text;
+  action.addEventListener('click',event=>{event.stopPropagation();fn(event.currentTarget);});
+  return action;
+}
+function mountUSAActions(box){
+  const launch=window.LARIA_US_STATES?.mountButton(box,'us');
+  if(!launch||!isUSARegion())return;
+  const tools=document.createElement('div');tools.className='usa-globe-actions';
+  const zoom=usaAction('Zoom til delstatene',()=>{
+    globeLon=-97;globeLat=39;setGlobeZoom(stateFocusZoom);
+    // Drop focus into the sphere so a keyboard user can rotate or zoom.
+    document.getElementById('globe-canvas')?.focus({preventScroll:true});
+    prepareStates();
+  });
+  zoom.dataset.usaZoom='';
+  tools.append(zoom,launch);box.append(tools);prepareStates();
+}
+function showUSAState(record){
+  const box=document.getElementById('globe-status');
+  const facts=window.LARIA_US_STATES?.createStateDetails?.(record);
+  if(!box||!facts)return false;
+  stateSelected=record.id;globeSelected='us';screen.dataset.hasSelectedLand='true';
+  box.classList.add('premium-country-selected','kloden-ticket-shell');
+  box.style.cursor='';box.onclick=null;
+  const leaf=document.createElement('section');leaf.className='usa-globe-state-leaf';leaf.setAttribute('aria-live','polite');
+  leaf.append(facts);
+  box.replaceChildren(leaf);
+  const controls=document.createElement('div');controls.className='usa-globe-actions';
+  const back=usaAction('Tilbake til USA',()=>{
+    selectGlobeCountry('us');
+    box.querySelector('.kloden-ticket')?.focus({preventScroll:true});
+  });
+  back.dataset.usaCountryBack='';
+  const launch=window.LARIA_US_STATES.mountButton(box,'us');
+  controls.append(back);if(launch)controls.append(launch);box.append(controls);
+  // The main USA shape still anchors geography, only its glow is replaced.
+  window.drawGlobe?.();
+  return true;
+}
+function visibleStatePoint(x,y,canvas){
+  return pointOnSphere([x,y],canvas._cssW,canvas._cssH);
+}
+function pickUSAState(lon,lat,x,y,canvas){
+  if(!stateLayerVisible()||!stateRecords||!visibleStatePoint(x,y,canvas))return false;
+  const dc=project(...districtPoint,canvas._cssW,canvas._cssH);
+  if(pointOnSphere(dc,canvas._cssW,canvas._cssH)&&Math.hypot(dc[0]-x,dc[1]-y)<=3.2){
+    return showUSAState(stateRecords.find(r=>r.record.id==='DC').record);
+  }
+  for(const {record,rings} of stateRecords){
+    if(record.id==='DC')continue;
+    if(rings.some(ring=>{
+      if(lat<ring.top||lat>ring.bottom)return false;
+      const local=normalizeLon(lon,ring.ref);
+      return local>=ring.left&&local<=ring.right&&pointInRing(lon,lat,ring.points);
+    }))return showUSAState(record);
+  }
+  return false;
+}
+window.LARIA_US_GLOBE=Object.freeze({pick:pickUSAState});
+function paintUSAStates(ctx,w,h,moving){
+  const canvas=ctx.canvas;
+  delete canvas.dataset.usaStates;
+  if(!stateLayerVisible())return;
+  if(!stateRecords){
+    if(!stateLoad&&usaAnchors.some(([lon,lat])=>pointOnSphere(project(lon,lat,w,h),w,h,Math.min(w,h)*.32)))
+      prepareStates();
+    return;
+  }
+  if(!usaAnchors.some(([lon,lat])=>pointOnSphere(project(lon,lat,w,h),w,h,Math.min(w,h)*.42)))return;
+  ctx.save();
+  ctx.lineJoin='round';
+  let visible=0,selectedVisible=false;
+  const labels=[];
+  for(const {record,rings} of stateRecords){
+    if(record.id==='DC')continue;
+    const selected=stateSelected===record.id;
+    let any=false,maxArea=0,anchor=null;
+    ctx.beginPath();
+    for(const {points} of rings){
+      let path=null,left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity,incomplete=false;
+      // Use the same real coastlines while moving, but sample the largest
+      // rings. At close zoom the viewport is well inside the horizon.
+      const step=moving?Math.max(1,Math.ceil(points.length/180)):1;
+      for(let i=0;i<points.length;i+=step){
+        const p=project(...points[i],w,h);
+        if(!p){incomplete=true;break;}
+        if(!path)path=[];path.push(p);
+        left=Math.min(left,p[0]);right=Math.max(right,p[0]);top=Math.min(top,p[1]);bottom=Math.max(bottom,p[1]);
+      }
+      if(incomplete||!path||path.length<3||
+         !pointOnSphere([Math.max(left,Math.min(right,w/2)),Math.max(top,Math.min(bottom,h/2))],w,h,2))continue;
+      any=true;
+      ctx.moveTo(path[0][0],path[0][1]);
+      for(let i=1;i<path.length;i++)ctx.lineTo(path[i][0],path[i][1]);
+      ctx.closePath();
+      const area=(right-left)*(bottom-top);
+      if(area>maxArea){maxArea=area;anchor={x:(left+right)/2,y:(top+bottom)/2,span:Math.min(right-left,bottom-top)};}
+    }
+    if(!any)continue;
+    visible++;
+    if(selected){selectedVisible=true;ctx.fillStyle='rgba(255,204,101,.54)';ctx.fill();}
+    ctx.strokeStyle=selected?'#fff0b7':'rgba(48,73,56,.80)';
+    ctx.lineWidth=selected?2.6:1.15;ctx.stroke();
+    if(anchor?.span>=28&&pointOnSphere([anchor.x,anchor.y],w,h,-15)&&!moving){
+      const ll=globeInverse(anchor.x,anchor.y);
+      if(ll&&rings.some(({points})=>pointInRing(ll.lon,ll.lat,points)))labels.push({...anchor,id:record.id,selected});
+    }
+  }
+  if(visible){
+    canvas.dataset.usaStates=String(visible);
+    ctx.font='750 10px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    const taken=[];
+    for(const item of labels.sort((a,b)=>Number(b.selected)-Number(a.selected)||b.span-a.span)){
+      if(taken.some(p=>Math.hypot(p.x-item.x,p.y-item.y)<24))continue;
+      taken.push(item);ctx.lineWidth=2.7;ctx.strokeStyle='#294a37';
+      ctx.strokeText(item.id,item.x,item.y);ctx.fillStyle='#fff8e2';ctx.fillText(item.id,item.x,item.y);
+    }
+  }
+  const dc=project(...districtPoint,w,h);
+  if(pointOnSphere(dc,w,h)){
+    const selected=stateSelected==='DC';
+    if(selected)selectedVisible=true;
+    ctx.beginPath();ctx.arc(dc[0],dc[1],3.2,0,Math.PI*2);ctx.fillStyle=selected?'#ffe0a5':'#373b35';ctx.fill();
+    ctx.lineWidth=1;ctx.strokeStyle='#fff6d0';ctx.stroke();
+  }
+  ctx.restore();
+  return selectedVisible;
+}
+function syncUSAStateCard(visible){
+  const hint=screen.querySelector('.globe-hint');
+  if(hint&&screen.dataset.mapPerspective==='globe'){
+    const statesPainted=Boolean(document.getElementById('globe-canvas')?.dataset.usaStates);
+    const text=statesPainted?'Trykk på en delstat · knip for zoom':'Dra for å snurre · knip for zoom';
+    if(hint.textContent!==text)hint.textContent=text;
+  }
+  if(!stateSelected||visible||window.__lariaGlobeInteracting===true)return;
+  stateSelected=null;
+  if(globeSelected==='us')enhanceSelectedCountryV24('us');
+}
+
 const compassSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.8 8.2l-2.3 5.3-5.3 2.3 2.3-5.3 5.3-2.3z" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="#fff"/></svg>';
 const globeSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.8 12h16.4M12 3.5c2.3 2.3 3.5 5.1 3.5 8.5S14.3 18.2 12 20.5M12 3.5C9.7 5.8 8.5 8.6 8.5 12s1.2 6.2 3.5 8.5" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/></svg>';
 const bookSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.4c2.7-.7 5.2-.2 8 1.5v12c-2.8-1.7-5.3-2.2-8-1.5v-12zm16 0c-2.7-.7-5.2-.2-8 1.5v12c2.8-1.7 5.3-2.2 8-1.5v-12z" fill="currentColor"/><path d="M12 6.9v12" stroke="#fff" stroke-opacity=".55" stroke-width="1"/></svg>';
@@ -166,7 +337,7 @@ function mountAtlasTicket(box,c,st,capital){
   box.style.cursor='';box.onclick=null;
   box.classList.add('premium-country-selected','kloden-ticket-shell');
   box.replaceChildren(ticket);
-  window.LARIA_US_STATES?.mountButton(box,c.id);
+  if(c.id==='us')mountUSAActions(box);
   if(wasFocused)ticket.focus({preventScroll:true});
 }
 function ensurePremiumShell(){
@@ -800,7 +971,7 @@ function finish(ctx,w,h,s){
   ctx.fillStyle=lowerGlow;ctx.fillRect(0,0,w,h);
 }
 function expeditionPin(ctx,w,h,s){
-  if(!expedition||!globeSelected)return;
+  if(!expedition||!globeSelected||(stateLayerVisible()&&stateSelected))return;
   const c=countries[globeSelected],p=c&&project(c.lon,c.lat,w,h);
   if(!p||p[2]<.13||Math.hypot(p[0]-w/2,p[1]-h/2)>s*.438)return;
   const [x,y]=p,r=clamp(s*.012,4.2,8);
@@ -926,7 +1097,7 @@ function paintExpeditionAtlas(ctx,w,h,s,moving){
   ctx.strokeStyle=globeZoom>=1.68?'rgba(39,66,58,.53)':'rgba(39,66,58,.34)';
   ctx.lineWidth=globeZoom>=1.68?.8:.58;ctx.stroke(borders);
   if(selectedPath){
-    ctx.fillStyle='rgba(255,215,122,.44)';ctx.fill(selectedPath,'evenodd');
+    ctx.fillStyle=stateLayerVisible()&&stateRecords&&globeSelected==='us'?'rgba(255,215,122,.08)':'rgba(255,215,122,.44)';ctx.fill(selectedPath,'evenodd');
     ctx.strokeStyle='#734D2A';ctx.lineWidth=2.1;ctx.stroke(selectedPath);
     ctx.strokeStyle='#FDE2A1';ctx.lineWidth=1.03;ctx.stroke(selectedPath);
   }
@@ -965,7 +1136,7 @@ function expeditionLabels(ctx,w,h,s){
        used.some(a=>Math.abs(a.x-x)<a.hw+hw+5&&Math.abs(a.y-y)<a.hh+hh+4))return false;
     used.push({x,y,hw,hh});return true;
   }
-  if(focus){
+  if(focus&&!(stateLayerVisible()&&stateRecords&&focus.id==='us')){
     const p=project(focus.lon,focus.lat,w,h);
     if(p&&p[2]>.25){
       const [x,y]=p;ctx.font='750 '+(size+1)+'px system-ui,sans-serif';
@@ -1066,7 +1237,9 @@ function premiumDraw(){
   if(!expedition)finish(ctx,w,h,s);
   expeditionPin(ctx,w,h,s);
   expeditionLabels(ctx,w,h,s);
+  const usaStateVisible=paintUSAStates(ctx,w,h,moving);
   ctx.restore();
+  syncUSAStateCard(usaStateVisible);
 
   ctx.beginPath();
   ctx.arc(w/2,h/2,s*.46,0,Math.PI*2);
@@ -1134,6 +1307,7 @@ function install(){
 
   const routedSelect=function(id){
     const previous=typeof globeSelected==='string'?globeSelected:null;
+    stateSelected=null;
     const result=baseSelect.call(this,id);
     if(id&&id!==previous&&(!expedition||!matchMedia('(prefers-reduced-motion: reduce)').matches))selectionPulse={id,until:Date.now()+850};
     enhanceSelectedCountryV24(id);
@@ -1143,6 +1317,7 @@ function install(){
   };
 
   const routedSet=function(mode){
+    stateSelected=null;
     const next=mode==='classic'?'classic':(mode==='mine'?'mine':'explore');
     if(next==='classic'){
       try{globeMode='classic'}catch(_){}
