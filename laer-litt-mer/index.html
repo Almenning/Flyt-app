@@ -3470,13 +3470,24 @@ function questionIdentity(q){
   if(q.k)return ['geo',q.k,q.type||''].join('|');
   return ['generic',q.type||'',q.skill||'',String(q.prompt||''),String(q.answer??'')].join('|');
 }
+// Only the generated repeated-digit question with its original tens answer.
+function alternatePlaceValuePrompt(q,fromLegacy){
+  if(q?.subject!=='math'||q.skill!=='place-value'||q.type!=='learning-choice'||!/^[1-9]0$/.test(q.answer))return null;
+  const digit=String(q.answer)[0],number=digit+digit;
+  const oldPrompt='Hva er verdien til '+digit+' i tallet '+number+'?';
+  const newPrompt='Hva er verdien til sifferet på tierplassen i '+number+'?';
+  return q.prompt===(fromLegacy?oldPrompt:newPrompt)?(fromLegacy?newPrompt:oldPrompt):null;
+}
 function latestQuestionAttempt(q){
   const key=questionIdentity(q);
   const legacySubjectKey=q?.subject?['learn',q.subject,q.type||'',q.skill||'',String(q.prompt||''),String(q.answer??'')].join('|'):null;
+  const priorPrompt=alternatePlaceValuePrompt(q,false);
+  const priorKey=priorPrompt?questionIdentity({...q,prompt:priorPrompt}):null;
+  const priorShortKey=priorPrompt?['learn',q.subject,q.type,q.skill,priorPrompt,q.answer].join('|'):null;
   for(let i=state.answerLog.length-1;i>=0;i--){
     const a=state.answerLog[i];
     if(a.countsForLearning===false)continue;
-    if(a.questionKey===key||(legacySubjectKey&&a.questionKey===legacySubjectKey))return a;
+    if(a.questionKey===key||(legacySubjectKey&&a.questionKey===legacySubjectKey)||(priorKey&&(a.questionKey===priorKey||a.questionKey===priorShortKey)))return a;
     // Geography logs from older app versions can still be recognized.
     if(!a.questionKey&&q?.k&&a.country===q.k&&a.type===q.type)return a;
   }
@@ -4468,7 +4479,19 @@ function persistActiveSession(){
 }
 function loadActiveSession(){
   const a=state.activeSession;if(!a||!Array.isArray(a.questions)||!a.questions.length)return false;
-  sessionQuestions=a.questions;qIndex=Math.min(Number(a.qIndex||0),a.questions.length-1);sessionCorrect=Number(a.correct||0);sessionStrengthened=new Set(a.strengthened||[]);currentAnswered=a.answered||null;sessionScope=a.scope||{type:'grade',label:missionLabel(),ids:gradeScopeIds(),includeMap:true};return true;
+  qIndex=Math.min(Number(a.qIndex||0),a.questions.length-1);
+  sessionCorrect=Number(a.correct||0);sessionStrengthened=new Set(a.strengthened||[]);currentAnswered=a.answered||null;
+  sessionScope=a.scope||{type:'grade',label:missionLabel(),ids:gradeScopeIds(),includeMap:true};
+  sessionQuestions=a.questions;
+  if(sessionScope.subject==='math'&&Number.isInteger(qIndex)&&qIndex>=0){
+    const unresolved=qIndex+(currentAnswered?1:0);
+    sessionQuestions=a.questions.map((q,i)=>{
+      if(i<unresolved)return q;
+      const prompt=alternatePlaceValuePrompt(q,true);
+      return prompt?{...q,prompt}:q;
+    });
+  }
+  return true;
 }
 function startSession(customCountry=null,scope=null){
   if(!window.LARIA_COMMERCE_V18?.requirePremium?.('geography'))return;
@@ -5027,7 +5050,12 @@ function mathPool(grade,module){
   }else if(grade===2){
     for(let i=0;i<4;i++){const a=rand(10,60),b=rand(2,25),ans=a+b;add(numbers,'addition-100',a+' + '+b+' = ?',ans,[ans,ans+10,ans-1])}
     for(let i=0;i<2;i++){const a=rand(20,80),b=rand(2,Math.min(18,a-1)),ans=a-b;add(numbers,'subtraction-100',a+' − '+b+' = ?',ans,[ans,ans+10,Math.max(0,ans-1)])}
-    for(let i=0;i<5;i++){const tens=rand(2,9),ones=rand(0,9),n=tens*10+ones;add(numbers,'place-value','Hva er verdien til '+tens+' i tallet '+n+'?',tens*10,[tens*10,tens,ones,ones*10])}
+    for(let i=0;i<5;i++){
+      const tens=rand(2,9),ones=rand(0,9),n=tens*10+ones;
+      // In 22, both 20 and 2 are digit values; name the position we ask about.
+      const prompt=tens===ones?'Hva er verdien til sifferet på tierplassen i '+n+'?':'Hva er verdien til '+tens+' i tallet '+n+'?';
+      add(numbers,'place-value',prompt,tens*10,[tens*10,tens,ones,tens===ones?tens*10-10:ones*10]);
+    }
     for(let i=0;i<3;i++){const vals=shuffle([rand(10,35),rand(36,65),rand(66,99)]),ans=Math.max(...vals);add(numbers,'number-order','Hvilket tall er størst av '+vals.join(', ')+'?',ans,vals)}
   }else if(grade===3){
     for(let i=0;i<5;i++){const a=rand(2,10),b=rand(2,10),ans=a*b;add(numbers,'multiplication',a+' × '+b+' = ?',ans,[ans,ans+a,Math.max(1,ans-b)])}
@@ -7443,7 +7471,7 @@ window.LARIA_TALLVIKA_BRIDGE={
 <script src="./multiplication-gangemagi-v1.js?v=20261122-tallvika-direct-back1" defer></script>
 <!-- Journey / Bokskogen -->
 <script src="./bokskogen-world.js?v=20261007-p15rc1" defer></script>
-<script src="./journey-learning-system-v1.js?v=20261016-language-system1" defer></script>
+<script src="./journey-learning-system-v1.js?v=20261207-place-value1" defer></script>
 <script src="./fortellingsdalen-stories-v1.js?v=20261016-c2pilot1" defer></script>
 <script src="./chapter-expansion-v1.js?v=20261016-c2pilot1" defer></script>
 <script src="./fortellingsdalen-art-contract-v1.js?v=20261016-c2premium3" defer></script>
