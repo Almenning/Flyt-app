@@ -11,7 +11,7 @@ const scenes=[
  {id:'putehytta',name:'Putehytta',image:art+'putehytta.webp',alt:'Ei putehytte med stjernestoff og leker på teppet.',
   words:[
    O('bear',36.5,44,'bamse','teddy bear','Se under stjernestoffet, til venstre for det røde toget.',15,18),
-   O('book',51,75,'bok','book','Se på teppet rett foran åpningen.',19,17),
+   O('book',51,75,'åpen bok','open book','Se på teppet rett foran åpningen.',19,17),
    O('train',74.5,53,'tog','train','Se rett foran den stripete puta.',14,13),
    O('torch',16.5,72.5,'lommelykt','torch','Se på teppet ved den venstre stolpen.',16,12),
    O('popcorn',84.5,74.5,'popkorn','popcorn','Se til høyre for boka, oppi den blå skåla.',14,15),
@@ -49,6 +49,7 @@ const scenes=[
   legacyOrder:{nb:[[0,1,2],[3,4,5],[8,7,6]],en:[[1,2,0],[5,4,3],[6,8,7]]},
   order:{nb:[[0,1,2,3,5,7],[0,1,2,3,4,5],[8,7,6,3,4,5]],en:[[1,2,0,3,5,7],[1,2,0,5,4,3],[6,8,7,5,4,3]]}}
 ];
+let pictureRelease=null;
 let dlg,origin,onReturn,lang='nb',scene=null,run=null,all,errors=0,hinted=false,last=null,storageFailed=false,speechRevision=0,selected=null;
 const el=(s)=>dlg.querySelector(s);
 const title=()=>lang==='nb'?'Finn ordene':'Find the Words';
@@ -276,12 +277,30 @@ function open(options={}){
  if(dlg?.open)return false;
  if(!dlg){
   dlg=doc.createElement('dialog');dlg.id='laria-bildejakt-pilot';dlg.className='bjp';dlg.setAttribute('aria-labelledby','bjp-title');
+  // WebKit can send the compatibility click to a nearby button even
+  // when the finger lifted on another object or on blank artwork.
+  dlg.addEventListener('pointerdown',()=>{pictureRelease=null},true);
+  dlg.addEventListener('pointercancel',()=>{pictureRelease=null},true);
+  dlg.addEventListener('pointerup',e=>{
+   if(!e.isPrimary||e.button!==0)return;
+   const art=el('.bjp-art');
+   if(!art)return;
+   const hit=doc.elementFromPoint(e.clientX,e.clientY);
+   const spot=hit?.closest('.bjp-spot');
+   pictureRelease={art,spot,when:root.performance.now()};
+  },true);
   dlg.addEventListener('click',e=>{
+   const release=pictureRelease;pictureRelease=null;
    const b=e.target.closest('button');
    if(!b){if(e.target.closest('.bjp-art'))miss();return}
    if(!dlg.contains(b))return;
    if(b.dataset.scene){choose(b.dataset.scene);return}
-   if(b.dataset.obj){pick(b);return}
+   if(b.dataset.obj){
+    // Enter, Space and assistive activation have no pointer-derived click count.
+    if(e.detail>0&&release?.art===b.closest('.bjp-art')&&
+       root.performance.now()-release.when<700&&release.spot!==b){miss();return}
+    pick(b);return;
+   }
    if(b.dataset.read){readWord(b.dataset.read);return}
    switch(b.dataset.act){
     case 'back':back();break;
@@ -292,7 +311,7 @@ function open(options={}){
   });
   dlg.addEventListener('cancel',e=>{e.preventDefault();back()});
   dlg.addEventListener('close',()=>{
-   stop();scene=null;run=null;const target=origin,callback=onReturn;origin=null;onReturn=null;
+   stop();pictureRelease=null;scene=null;run=null;const target=origin,callback=onReturn;origin=null;onReturn=null;
    callback?.();if(target?.isConnected&&target.getClientRects().length)target.focus({preventScroll:true});
   });
   doc.body.append(dlg);

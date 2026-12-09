@@ -169,6 +169,24 @@ async function trial(browser,url,name,width,height,lang){
       const other=await game.locator('.bjp-spot:not([data-accept='+first+'])').first().boundingBox();
       await page.touchscreen.tap(other.x+other.width/2,other.y+other.height/2);
       assert.equal(await game.locator('.bjp-meter').getAttribute('aria-valuenow'),'0',label+' wrong item counts');
+      if(id==='putehytta'){
+        assert.equal(await game.locator(by('word','book')+' span').textContent(),
+          lang==='en'?'open book':'åpen bok','The clue must distinguish the book on the carpet from books on the shelf');
+      }
+      if(id==='putehytta'&&width===740){
+        // Model a WebKit compatibility click retargeted from the raw release
+        // on a different spot to the currently selected, correct button.
+        await game.locator(by('spot',first)).evaluate((spot,point)=>{
+          const doc=spot.ownerDocument, raw=doc.elementFromPoint(point.x,point.y);
+          if(!raw||spot.contains(raw))throw new Error('Invalid raw release fixture');
+          raw.dispatchEvent(new PointerEvent('pointerup',{...point,pointerType:'touch',
+            button:0,isPrimary:true,bubbles:true}));
+          spot.dispatchEvent(new MouseEvent('click',{bubbles:true,detail:1}));
+        },{clientX:other.x+other.width/2,clientY:other.y+other.height/2,
+          x:other.x+other.width/2,y:other.y+other.height/2});
+        assert.equal(await game.locator('.bjp-meter').getAttribute('aria-valuenow'),'0',
+          label+': retargeted click counted a different raw touch as correct');
+      }
       await hit(page,game.locator(by('spot',first)),width);
       assert.equal(await game.locator('.bjp-meter').getAttribute('aria-valuenow'),'1');
       if(i===0){
@@ -239,6 +257,53 @@ async function trial(browser,url,name,width,height,lang){
     console.log('PASS direct game',name,lang);
   }finally{await context.close()}
 }
+async function paintedWindow(browser,url,width,height,lang){
+  const {context,page,errors}=await setup(browser,url,width,height,true);
+  try{
+    const storage='laria-bildejakt-pilot-v1';
+    await page.evaluate(({storage,lang})=>localStorage.setItem(storage,JSON.stringify({
+      version:4,nb:{},en:{},recent:{[lang]:'putehytta'},
+      [lang]:{putehytta:{r:2,found:[],done:[true,true,false]}}
+    })),{storage,lang});
+    const enter=async()=>{
+      await openSubject(page,lang==='nb'?'norwegian':'english');
+      await hit(page,page.locator(lang==='nb'?'[data-eg=find]:visible':'.ki-stage [data-ki=picture-hunt]:visible'),width);
+    };
+    await enter();
+    const game=page.locator(selector),photo=game.locator('.bjp-photo');
+    const meter=()=>game.locator('.bjp-meter').getAttribute('aria-valuenow');
+    const coordinate=async(x,y)=>{const b=await photo.boundingBox();return {x:b.x+b.width*x,y:b.y+b.height*y}};
+    await photo.evaluate(img=>img.decode());
+    const word=game.locator(by('word','window')),spot=game.locator(by('spot','window'));
+    await hit(page,word,width);
+    const curtain=await coordinate(.953,.300);
+    await page.touchscreen.tap(curtain.x,curtain.y);
+    assert.equal(await meter(),'0','Curtain tap was credited as window');
+    const glass=await coordinate(.83,.15);
+    const activeSpot=await spot.evaluate((b,p)=>b.contains(document.elementFromPoint(p.x,p.y)),glass);
+    assert.ok(activeSpot,'Painted window could not be hit');
+    await spot.evaluate((b,p)=>{
+      const raw={bubbles:true,pointerType:'touch',isPrimary:true,pointerId:41,
+        clientX:p.x,clientY:p.y};
+      b.dispatchEvent(new PointerEvent('pointerdown',raw));
+      b.dispatchEvent(new PointerEvent('pointercancel',raw));
+    },glass);
+    assert.equal(await meter(),'0','Canceled touch was credited');
+    if(width===820){
+      await spot.focus();
+      await page.keyboard.press('Enter');
+      assert.equal(await game.locator('.bjp-word:not(.is-found)').first().evaluate(b=>document.activeElement===b),true,
+        'Keyboard focus did not return to the word list');
+    }else await page.touchscreen.tap(glass.x,glass.y);
+    assert.equal(await meter(),'1');
+    await page.reload({waitUntil:'domcontentloaded'});
+    await enter();
+    assert.equal(await meter(),'1','Real match was lost after reload');
+    assert.equal(await game.locator(by('word','window')+'.is-found').count(),1);
+    assert.deepEqual(errors,[]);
+    console.log('PASS painted window, curtain, touch cancel and reload',width,height,lang);
+  }finally{await context.close()}
+}
 async function classicFallback(browser,url){
   const {context,page}=await setup(browser,url,390,660,false);
   try{
@@ -267,7 +332,10 @@ async function classicFallback(browser,url){
         assert.ok(cases.length,'empty viewport matrix');
         for(const [w,h] of cases){
           const viewport=name+'-'+w+'x'+h;
-          for(const lang of ['nb','en'])await trial(browser,url,viewport,w,h,lang);
+          for(const lang of ['nb','en']){
+            await trial(browser,url,viewport,w,h,lang);
+            if((w===740&&h===323)||(w===820&&h===1180))await paintedWindow(browser,url,w,h,lang);
+          }
           if(!['390x660','390x844','1180x820'].includes(w+'x'+h))continue;
           for(const scene of scenes){
             const [nb,en]=await Promise.all(['nb','en'].map(async lang=>
