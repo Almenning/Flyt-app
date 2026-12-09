@@ -62,12 +62,12 @@
     return '<section class="tb-wood tb-shelf" aria-label="Varehyller"><header class="tb-shelfHeader"><h2>Velg fra hylla</h2>'+
       (owner?'':'<p><span class="tb-shelf-instruction-full">Trykk på en vare, eller dra den til kurven.</span><span class="tb-shelf-instruction-short">Trykk eller dra varen.</span></p>')+'</header><div class="tb-product-grid">'+rows+'</div></section>';
   }
-  function basketVessel(current,shopBasket=true){
+  function basketVessel(current,contextClass=""){
     const contents=products().filter(p=>current[p.id]);
     // Give each kind a visible spot before painting extra copies in the basket.
     const visible=contents.map(p=>p.id).concat(contents.flatMap(p=>Array(Math.min(7,current[p.id]-1)).fill(p.id))).slice(0,8);
-    return '<div class="tb-basketVessel'+(shopBasket?' tb-ownerVessel':'')+'" aria-hidden="true"><img alt="" src="./'+
-      (shopBasket?(counterArt?'assets/trollbutikken/wicker-trade-basket-candidate.webp':'gangemagi-basket-premium.svg'):'gangemagi-basket-locked-illustration.svg')+'">'+
+    return '<div class="tb-basketVessel tb-ownerVessel'+(contextClass?' '+contextClass:'')+'" aria-hidden="true"><img alt="" src="./'+
+      (counterArt?'assets/trollbutikken/wicker-trade-basket-candidate.webp':'gangemagi-basket-premium.svg')+'">'+
       '<div class="tb-basketContents" data-tb-fill="'+visible.length+'">'+visible.map(id=>'<span data-tb-in-basket="'+id+'">'+art(id)+'</span>').join('')+'</div></div>';
   }
   function ownerCounterBasket(current,contents,units){
@@ -95,7 +95,7 @@
         button('remove','<span aria-hidden="true">−</span>',
           'data-tb-id="'+p.id+'" aria-label="Ta ut én: '+p.label+'"','tb-remove')+'</li>';
     }).join('');
-    return '<section class="tb-basket" data-tb-drop="basket" aria-labelledby="tb-basket-heading">'+basketVessel(current,!tripOpen&&!free)+
+    return '<section class="tb-basket" data-tb-drop="basket" aria-labelledby="tb-basket-heading">'+basketVessel(current)+
       '<div class="tb-basketWork"><header class="tb-basketHead"><h2 id="tb-basket-heading">Kurven din</h2><span>'+units+' '+(units===1?'vare':'varer')+'</span></header>'+
       (items?'<ul class="tb-basketItems" role="list">'+items+'</ul>':'<p class="tb-basketEmpty">Ingen varer i kurven ennå.</p>')+
       '<footer class="tb-basketFooter">'+(free||tripOpen?'<p class="tb-sum">I kurven <strong>'+money(E.total(current))+'</strong></p>':'')+
@@ -203,7 +203,8 @@
     const price=E.total(trip.basket);
     return '<section class="tb-paper tb-register"><div class="tb-shopkeeper">'+avatar(shopkeeper,'seller')+'<div>'+
       '<p class="tb-eyebrow">'+roles[shopkeeper]+' · I KASSA</p><h2>Dine lekepenger</h2>'+
-      '<p>Legg fram nok mynter til å betale. Kassatrollet gir tilbake det som blir til overs.</p></div></div>'+
+      '<p>Legg fram nok mynter til å betale. Kassatrollet gir tilbake det som blir til overs.</p></div>'+
+      basketVessel(trip.basket,'tb-tripCheckoutVessel')+'</div>'+
       '<div class="tb-ledger"><p>Varene koster <strong>'+money(price)+'</strong></p><p>I lommeboka <strong>'+money(t.budget-E.paidTotal(trip))+'</strong></p></div>'+
       '<p class="tb-moneyDirection">Dra eller trykk på en mynt fra lommeboka.</p>'+
       '<div class="tb-wallet tb-coinDrawer" role="group" aria-label="Dine mynter">'+E.coins.filter(n=>Object.hasOwn(t.wallet,n)).map(n=>{
@@ -219,7 +220,7 @@
   function tripReceipt(t,shopkeeper){
     const price=E.total(trip.basket),paid=E.paidTotal(trip),back=paid-price;
     return '<section class="tb-paper tb-register tb-receipt"><div class="tb-shopkeeper">'+avatar(shopkeeper,'seller')+'<div><p class="tb-eyebrow">'+roles[shopkeeper]+' · I KASSA</p>'+
-      '<h2>Du holdt budsjettet!</h2></div></div>'+
+      '<h2>Du holdt budsjettet!</h2></div>'+basketVessel(trip.basket,'tb-tripCheckoutVessel')+'</div>'+
       '<ul>'+Object.entries(trip.basket).map(([id,n])=>'<li><span>'+n+' '+countLabel(E.catalog[id],n)+'</span><strong>'+money(n*E.catalog[id].price)+'</strong></li>').join('')+'</ul>'+
       '<div class="tb-ledger"><p>Varene kostet <strong>'+money(price)+'</strong></p><p>Du la fram <strong>'+money(paid)+'</strong></p>'+
       '<p>Du fikk tilbake <strong>'+money(back)+'</strong></p><p>Igjen av budsjettet <strong>'+money(t.budget-price)+'</strong></p></div>'+
