@@ -2148,3 +2148,22 @@
   grid-template-columns:32px minmax(0,1fr) 48px;gap:4px;
  }
 }
+
+/* Basket art, its front rim and the goods share the same 4:3 canvas.
+   Shelf-image sizes must never apply to the smaller sprites inside it. */
+#trollbutikken-screen .tb-room[data-tb-art=story]:is([data-tb-mode=trip],[data-tb-mode=free]) .tb-basketVessel.tb-ownerVessel>img{
+ position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;filter:none
+}
+#trollbutikken-screen .tb-room[data-tb-art=story]:is([data-tb-mode=trip],[data-tb-mode=free]) .tb-ownerVessel .tb-basketContents{
+ clip-path:inset(0 0 25%)
+}
+#trollbutikken-screen .tb-room[data-tb-art=story]:is([data-tb-mode=trip],[data-tb-mode=free]) .tb-ownerVessel .tb-basketContents>span>img{
+ display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain
+}
+#trollbutikken-screen .tb-room[data-tb-art=story]:is([data-tb-mode=trip],[data-tb-mode=free]) .tb-ownerVessel .tb-basketContents>span{
+ bottom:calc(var(--foot) + 11%)
+}
+#trollbutikken-screen .tb-room[data-tb-art=story]:is([data-tb-mode=trip],[data-tb-mode=free]) .tb-ownerVessel .tb-basketContents[data-tb-fill="4"]>span:nth-child(1){--x:24%;--foot:27%}
+#trollbutikken-screen .tb-room[data-tb-art=story]:is([data-tb-mode=trip],[data-tb-mode=free]) .tb-ownerVessel .tb-basketContents[data-tb-fill="4"]>span:nth-child(2){--x:44%;--foot:34%}
+#trollbutikken-screen .tb-room[data-tb-art=story]:is([data-tb-mode=trip],[data-tb-mode=free]) .tb-ownerVessel .tb-basketContents[data-tb-fill="4"]>span:nth-child(3){--x:62%;--foot:26%}
+#trollbutikken-screen .tb-room[data-tb-art=story]:is([data-tb-mode=trip],[data-tb-mode=free]) .tb-ownerVessel .tb-basketContents[data-tb-fill="4"]>span:nth-child(4){--x:76%;--foot:30%;--turn:9deg;z-index:4}
