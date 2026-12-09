@@ -99,11 +99,32 @@ async function run(type,browser,[name,width,height,hasTouch,troll]){
    }else await shopSign.click();
    await shop.waitFor();
  };
+ const assertBasketFit=async(vessel)=>{
+   const fit=await vessel.evaluate(e=>{
+     const frame=e.getBoundingClientRect(),base=e.querySelector(':scope>img').getBoundingClientRect(),goods=e.querySelector('.tb-basketContents');
+     return {sameFrame:Math.abs(frame.x-base.x)<1&&Math.abs(frame.y-base.y)<1&&Math.abs(frame.width-base.width)<1&&Math.abs(frame.height-base.height)<1,
+       clipped:getComputedStyle(goods).clipPath==='inset(0px 0px 25%)',
+       seats:[...goods.querySelectorAll(':scope>span')].map(seat=>{
+         const image=seat.querySelector('img'),r=image.getBoundingClientRect();
+         return {matched:Math.abs(image.offsetHeight-seat.offsetHeight)<=1&&Math.abs(image.offsetWidth-seat.offsetWidth)<=1,
+           aboveRim:r.top<frame.top+frame.height*.54,insideBottom:r.bottom<=frame.bottom};
+       })};
+   });
+   assert.ok(fit.sameFrame&&fit.clipped&&fit.seats.length&&fit.seats.every(x=>x.matched&&x.aboveRim&&x.insideBottom),JSON.stringify(fit));
+ };
  const runTrip=async()=>{
   const ownerSnapshot=await page.evaluate(()=>localStorage.getItem('laria-trollbutikken-v1'));
   await tap('trip');await phase('På handletur');await shot('10-trip-shopping-list');
   assert.match(await shop.locator('.tb-tripLedger').innerText(),/30 kr/);
   assert.equal(await shop.locator('[data-tb-actor="helper"]').getAttribute('data-troll'),troll);
+  if(!url.searchParams.has('trollbutikk')){
+   const mixed=['apple','bread','honey','carrot'];
+   for(const id of mixed)await tap('add','[data-tb-id="'+id+'"]');
+   const props=shop.locator('.tb-mainPlay .tb-basketVessel');
+   await assertBasketFit(props);
+   await shot('10a-four-visible-goods');
+   for(const id of mixed)await tap('remove','[data-tb-id="'+id+'"]');
+  }
   const shopping={apple:2,bread:1,milk:1};
   for(const [id,n] of Object.entries(shopping))for(let i=0;i<n;i++)await tap('add','[data-tb-id="'+id+'"]');
   assert.match(await shop.locator('.tb-tripLedger').innerText(),/28 kr/);
@@ -121,10 +142,12 @@ async function run(type,browser,[name,width,height,hasTouch,troll]){
   const tripAsset=await tripVessel().locator(':scope>img').getAttribute('src');
   assert.match(tripAsset,url.searchParams.get('trollbutikk')==='standard'?/gangemagi-basket-premium\.svg$/:/wicker-trade-basket-candidate\.webp$/);
   assert.deepEqual(await tripContents(),expectedContents);
+  if(!url.searchParams.has('trollbutikk'))await assertBasketFit(tripVessel());
   await shot('11b-picked-basket');
   await tap('trip-check');await phase('Betal for varene');
   assert.equal(await tripVessel().locator(':scope>img').getAttribute('src'),tripAsset);
   assert.deepEqual(await tripContents(),expectedContents);
+  if(!url.searchParams.has('trollbutikk'))await assertBasketFit(tripVessel());
   assert.equal(await tripVessel().getAttribute('aria-hidden'),'true');
   assert.ok(await tripVessel().isVisible());
   assert.notEqual(await shop.locator('[data-tb-actor="seller"]').getAttribute('data-troll'),troll);
@@ -175,6 +198,7 @@ async function run(type,browser,[name,width,height,hasTouch,troll]){
   assert.match(await shop.locator('.tb-receipt .tb-ledger').innerText(),/Du fikk tilbake\s+2 kr/);
   assert.equal(await tripVessel().locator(':scope>img').getAttribute('src'),tripAsset);
   assert.deepEqual(await tripContents(),expectedContents);
+  if(!url.searchParams.has('trollbutikk'))await assertBasketFit(tripVessel());
   assert.ok(await tripVessel().isVisible());
   await shot('13-trip-receipt');
   await tap('trip-next');await phase('På handletur');
