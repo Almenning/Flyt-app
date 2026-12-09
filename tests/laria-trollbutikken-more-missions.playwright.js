@@ -49,12 +49,14 @@ async function play(browser,engine,width,height){
   for(const [i,n] of [[0,4],[1,2]])for(let k=0;k<n;k++)await action('stock-add','[data-tb-index="'+i+'"]');
   await action('stock-check');
   await screen.getByRole('heading',{name:'Leveransen er på plass'}).waitFor();
-  assert.match(await screen.locator('.tb-stockAction').innerText(),/Én flaske \+ fire blir fem/);
-  assert.match(await screen.locator('.tb-stockSource p').innerText(),/^2 flasker melk igjen/);
+  assert.match(await screen.locator('[data-tb-stock-summary]').innerText(),/Én flaske \+ fire blir fem/);
+  assert.match(await screen.locator('[data-tb-stock-remaining]').innerText(),/^2 flasker melk igjen/);
   if(process.env.TROLLBUTIKKEN_SCREENSHOTS)await page.screenshot({path:process.env.TROLLBUTIKKEN_SCREENSHOTS+'/'+engine+'-'+width+'-'+height+'-lager.jpg',animations:'disabled'});
   await enter();await action('warehouse');
   await screen.getByRole('heading',{name:'Leveransen er på plass'}).waitFor();
   assert.deepEqual(await screen.locator('.tb-stockBin .tb-goodsRow').evaluateAll(nodes=>nodes.map(n=>n.querySelectorAll('span').length)),[5,5]);
+  assert.match(await screen.locator('[data-tb-stock-remaining]').innerText(),/^2 flasker melk igjen/);
+  assert.match(await screen.locator('[data-tb-stock-summary]').innerText(),/Én flaske \+ fire blir fem/);
   assert.deepEqual(errors,[]);
   console.log('PASS nye Trollbutikk-oppdrag',engine,width,height);
  }finally{await context.close()}

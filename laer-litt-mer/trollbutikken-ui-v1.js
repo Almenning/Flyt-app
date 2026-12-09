@@ -256,14 +256,16 @@
     }).join('');
     return '<div class="tb-statusline"><h1 tabindex="-1" data-tb-focus>'+(done?'Leveransen er på plass':'Hjelp på lageret')+'</h1><span>LAGER · '+(warehouse.index+1)+' AV '+E.deliveries.length+'</span></div>'+
       '<div class="tb-stockStage" aria-label="Lagerdisken"><div class="tb-stockPrompt"><div class="tb-stockPromptCopy">'+
-      '<p'+(warehouse.feedback?'':' id="tb-helper-copy"')+'>'+esc(done?(d.summary||(multiple?
+      (done?'':'<h2 class="tb-stockMissionTitle">'+esc(d.title)+'</h2>')+
+      '<p'+(warehouse.feedback?'':' id="tb-helper-copy"')+(done?' data-tb-stock-summary':'')+'>'+esc(done?(d.summary||(multiple?
         'Fire epler i hver av de tre kurvene er tolv epler.':'Seks brød på hylla + fire fra kassa = ti. Fire er igjen i kassa.')):instructions)+'</p>'+
       (warehouse.feedback?'<small id="tb-helper-copy">'+esc(warehouse.feedback)+'</small>':
         !done?'<small>Trykk på '+(multiple?'en kurv':'hylla')+' for å legge i én vare.</small>':'')+'</div>'+
       '<div class="tb-stockTools">'+(done?'':button('hint','Hint','aria-describedby="tb-helper-copy"','tb-secondary'))+
       (localVoice()?button('listen','Les opp','aria-describedby="tb-helper-copy"','tb-secondary'):'')+'</div></div>'+
       '<div class="tb-stockTable"><section class="tb-stockSource" aria-label="'+esc(d.source)+'. '+left+' '+countLabel(p,left)+' igjen i kassa.">'+
-      avatar(chosen,'helper')+'<div class="tb-stockCrate">'+goodsRow(d,left)+'</div><h2 class="tb-stockPlaque">'+esc(d.source)+'</h2></section>'+
+      avatar(chosen,'helper')+'<div class="tb-stockCrate">'+goodsRow(d,left)+'</div><h2 class="tb-stockPlaque">'+esc(d.source)+'</h2>'+
+      (done?'<p class="tb-stockCount" data-tb-stock-remaining>'+left+' '+esc(countLabel(p,left))+' igjen i kassa</p>':'')+'</section>'+
       '<div class="tb-stockBins" data-tb-width="'+d.initial.length+'">'+destinations+'</div></div><div class="tb-stockFinish">'+
       button(done?'stock-next':'stock-check',done?'Neste levering ›':'Sjekk leveransen ›','','tb-primary')+'</div></div>';
   }
