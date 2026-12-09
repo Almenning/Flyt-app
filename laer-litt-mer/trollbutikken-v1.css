@@ -2167,3 +2167,141 @@
 #trollbutikken-screen .tb-room[data-tb-art=story]:is([data-tb-mode=trip],[data-tb-mode=free]) .tb-ownerVessel .tb-basketContents[data-tb-fill="4"]>span:nth-child(2){--x:44%;--foot:34%}
 #trollbutikken-screen .tb-room[data-tb-art=story]:is([data-tb-mode=trip],[data-tb-mode=free]) .tb-ownerVessel .tb-basketContents[data-tb-fill="4"]>span:nth-child(3){--x:62%;--foot:26%}
 #trollbutikken-screen .tb-room[data-tb-art=story]:is([data-tb-mode=trip],[data-tb-mode=free]) .tb-ownerVessel .tb-basketContents[data-tb-fill="4"]>span:nth-child(4){--x:76%;--foot:30%;--turn:9deg;z-index:4}
+
+/* Warehouse: physical objects on the shop counter, not inventory cards. */
+#trollbutikken-screen .tb-room[data-tb-mode=warehouse]{position:relative;display:flex;flex-direction:column}
+#trollbutikken-screen .tb-stockStage{
+ width:min(100%,1280px);margin:auto auto clamp(38px,9dvh,104px);
+ display:grid;gap:clamp(6px,1.2dvh,14px);isolation:isolate;
+}
+#trollbutikken-screen .tb-stockPrompt{display:flex;align-items:end;justify-content:space-between;gap:8px;position:relative;z-index:2}
+#trollbutikken-screen .tb-stockPromptCopy{
+ padding:clamp(8px,1.6vw,19px) clamp(10px,2vw,25px);border:1px solid #e0ba85;border-radius:10px 13px 11px 7px;
+ background:radial-gradient(at 15% 0%,#fff2cf,#edce91);color:#3b2718;box-shadow:0 3px #855024,0 7px 15px #2b140d78;
+ margin-inline-start:clamp(38px,13vw,210px);max-width:min(100%,50ch);
+}
+#trollbutikken-screen .tb-stockPromptCopy p{margin:0;font:bold clamp(16px,2vw,27px)/1.13 Georgia,serif}
+#trollbutikken-screen .tb-stockPromptCopy small{display:block;margin-top:5px;font:680 clamp(11px,1.05vw,15px)/1.25 system-ui,sans-serif}
+#trollbutikken-screen .tb-stockTools{display:flex;flex-wrap:wrap;justify-content:end;gap:6px}
+#trollbutikken-screen .tb-stockTools .tb-secondary{background:#593517f5;color:#fff0ce;border-color:#c89b5d;box-shadow:0 3px #2c160e}
+#trollbutikken-screen .tb-stockTable{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:clamp(5px,1.8vw,25px);align-items:end}
+#trollbutikken-screen .tb-stockStage .tb-stockBins{gap:clamp(3px,1.1vw,15px);align-items:end}
+#trollbutikken-screen .tb-stockStage .tb-stockBins[data-tb-width="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+#trollbutikken-screen .tb-room[data-tb-mode=warehouse] .tb-stockStage :is(.tb-stockBin,.tb-stockSource){
+ position:relative;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:end;padding:0;gap:1px;min-width:0;
+}
+#trollbutikken-screen .tb-stockSource>.tb-actor{
+ position:absolute;z-index:-1;bottom:67%;left:5%;width:83%;height:clamp(105px,27dvh,250px)
+}
+#trollbutikken-screen .tb-stockCrate{
+ width:100%;position:relative;display:grid;place-items:end center;aspect-ratio:2.0/1;isolation:isolate;
+}
+#trollbutikken-screen .tb-stockCrate::before{
+ content:"";position:absolute;inset:0 3% 5%;z-index:-1;border-radius:12px 12px 8px 8px;
+ background:linear-gradient(97deg,#9b5c29 0 8%,transparent 9% 91%,#925023 92%),
+ repeating-linear-gradient(0deg,#4d230e 0 2px,transparent 3px 27%),linear-gradient(#784220,#432311 67%,#633419);
+ border:3px solid #643615;box-shadow:inset 0 0 0 2px #d69a54,inset 0 -5px 14px #331407,0 6px 9px #28130a96;
+ transform:perspective(340px) rotateX(14deg);transform-origin:bottom;
+}
+#trollbutikken-screen .tb-stockCrate::after{
+ content:"";position:absolute;inset:69% 1% 2%;z-index:1;pointer-events:none;border:1px solid #6b3719;border-radius:3px;
+ background:repeating-linear-gradient(1deg,transparent 0 5px,#572b1355 6px,#d48d4e6b 8px,transparent 9px),linear-gradient(#c08042,#82471e);
+ box-shadow:inset 0 2px #e0a865,0 5px 5px #3b170d79;
+}
+#trollbutikken-screen .tb-stockStage .tb-stockTap{
+ width:100%;display:block;padding:0;background:none;border:0;box-shadow:none;min-height:46px;border-radius:10px;
+}
+#trollbutikken-screen .tb-stockStage .tb-stockTap:hover:not(:disabled){background:none;filter:brightness(1.10)}
+#trollbutikken-screen .tb-stockStage .tb-stockTap:disabled{opacity:1}
+#trollbutikken-screen .tb-stockStage .tb-stockTap:focus-visible{outline-color:#ffe2a0}
+#trollbutikken-screen .tb-stockProp{position:relative;display:block;width:100%;aspect-ratio:4/3;isolation:isolate}
+#trollbutikken-screen .tb-stockProp[data-tb-stock-shape="basket"]{filter:drop-shadow(2px 6px 4px #2c140f90)}
+#trollbutikken-screen .tb-stockWicker{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain}
+#trollbutikken-screen .tb-stockProp[data-tb-stock-shape="basket"]::after{
+ content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+ background:url('./assets/trollbutikken/wicker-trade-basket-candidate.webp') center/contain no-repeat;
+ clip-path:polygon(0 54%,7% 54%,18% 59%,26% 61%,39% 63%,63% 63%,75% 61%,84% 58%,93% 54%,100% 54%,100% 100%,0 100%);
+}
+#trollbutikken-screen .tb-stockProp[data-tb-stock-shape="shelf"]{width:min(100%,660px);margin:auto;aspect-ratio:5/1;filter:drop-shadow(3px 7px 5px #29150d9c)}
+#trollbutikken-screen .tb-stockProp[data-tb-stock-shape="shelf"]::after{
+ content:"";position:absolute;inset:84% 0 0;border-radius:5px 7px 3px 3px;
+ background:repeating-linear-gradient(1deg,transparent 0 5px,#602e169d 6px,transparent 8px),linear-gradient(#c2884e,#865020);
+ box-shadow:inset 0 2px #e5b877,0 4px #4a2b17;
+}
+#trollbutikken-screen .tb-room[data-tb-mode=warehouse] .tb-stockStage .tb-goodsRow{
+ position:absolute;z-index:1;inset:auto 8% 30%;display:flex;align-items:end;justify-content:center;
+ align-content:end;gap:0;min-height:0;flex-wrap:wrap;pointer-events:none;color:#ffe5b8;
+}
+#trollbutikken-screen .tb-room[data-tb-mode=warehouse] .tb-stockStage .tb-goodsRow>span{
+ width:16%;height:auto;aspect-ratio:1;display:block;line-height:0;
+}
+#trollbutikken-screen .tb-room[data-tb-mode=warehouse] .tb-stockStage .tb-stockProp[data-tb-stock-shape="basket"] .tb-goodsRow{inset:auto 12% 33%}
+#trollbutikken-screen .tb-room[data-tb-mode=warehouse] .tb-stockStage .tb-stockProp[data-tb-stock-shape="basket"] .tb-goodsRow>span{width:23%}
+#trollbutikken-screen .tb-room[data-tb-mode=warehouse] .tb-stockStage .tb-stockProp[data-tb-stock-shape="shelf"] .tb-goodsRow{inset:auto 3% 14%}
+#trollbutikken-screen .tb-room[data-tb-mode=warehouse] .tb-stockStage .tb-stockProp[data-tb-stock-shape="shelf"] .tb-goodsRow>span{width:8%;max-width:55px}
+#trollbutikken-screen .tb-stockStage .tb-stockProp .tb-goodsRow small{opacity:0}
+#trollbutikken-screen .tb-stockPlaqueRow{display:flex;justify-content:center;align-items:center;gap:5px;min-width:0;min-height:44px}
+#trollbutikken-screen .tb-stockStage .tb-stockPlaque{
+ display:block;margin:0;padding:4px clamp(5px,1vw,14px);border:1px solid #9a6c37;border-radius:5px;
+ color:#39240e;background:linear-gradient(#f9dea2,#d19a53);box-shadow:inset 0 1px #fff1cc,0 2px #74431e,0 4px 6px #321908a6;
+ font:bold clamp(12px,1.45vw,19px)/1.14 Georgia,serif;text-align:center;overflow-wrap:anywhere;
+}
+#trollbutikken-screen .tb-stockStage .tb-stockMinus{
+ display:grid;place-items:center;min-width:44px;min-height:44px;padding:0;color:#38210d;
+ border:0;background:none;box-shadow:none;
+}
+#trollbutikken-screen .tb-stockMinus span{
+ display:grid;place-items:center;width:35px;height:35px;border-radius:50%;border:1px solid #a06d2b;
+ background:radial-gradient(at 35% 22%,#ffeabe,#c58736);box-shadow:inset 0 1px 2px #fff1cf,0 3px #7f4a18,0 6px 8px #2d130ba0;
+ font:900 22px/1 system-ui,sans-serif;
+}
+#trollbutikken-screen .tb-stockStage .tb-stockMinus:hover:not(:disabled){background:none;filter:brightness(1.12)}
+#trollbutikken-screen .tb-stockStage .tb-stockMinus:focus-visible{outline-color:#ffe2a0}
+#trollbutikken-screen .tb-stockFinish{display:flex;justify-content:end}
+#trollbutikken-screen .tb-stockFinish .tb-primary{margin:0}
+#trollbutikken-screen .tb-stockFlight{z-index:60}
+@media(max-width:800px){
+ #trollbutikken-screen .tb-stockStage{margin-bottom:clamp(30px,10dvh,116px)}
+ #trollbutikken-screen .tb-stockPromptCopy{margin-inline-start:8%}
+}
+@media(orientation:portrait) and (max-width:600px){
+ #trollbutikken-screen .tb-stockStage{margin-top:auto;margin-bottom:clamp(24px,8dvh,76px)}
+ #trollbutikken-screen .tb-stockTable{grid-template-columns:1fr;gap:5px}
+ #trollbutikken-screen .tb-stockStage .tb-stockSource{width:62%;margin-left:auto}
+ #trollbutikken-screen .tb-stockSource>.tb-actor{bottom:7%;left:-48%;height:clamp(68px,18dvh,132px);width:56%}
+ #trollbutikken-screen .tb-stockPromptCopy{margin-left:0}
+ #trollbutikken-screen .tb-stockProp{max-width:170px;margin:auto}
+ #trollbutikken-screen .tb-stockProp[data-tb-stock-shape="shelf"]{max-width:420px}
+}
+@media(orientation:landscape) and (max-height:460px){
+ #trollbutikken-screen .tb-stockStage{margin: auto auto max(10px,env(safe-area-inset-bottom));gap:3px}
+ #trollbutikken-screen .tb-stockPromptCopy{padding:5px 8px;margin-inline-start:13%}
+ #trollbutikken-screen .tb-stockPromptCopy p{font-size:clamp(13px,2.3vw,18px)}
+ #trollbutikken-screen .tb-stockPromptCopy small{margin-top:2px;font-size:10px}
+ #trollbutikken-screen .tb-stockSource>.tb-actor{height:clamp(56px,24dvh,100px);width:62%}
+ #trollbutikken-screen .tb-stockProp{width:min(100%,28dvh);margin-inline:auto}
+ #trollbutikken-screen .tb-stockProp[data-tb-stock-shape="shelf"]{width:min(100%,360px)}
+ #trollbutikken-screen .tb-stockCrate{width:min(100%,31dvh)}
+ #trollbutikken-screen .tb-stockStage .tb-stockPlaque{font-size:11px}
+ #trollbutikken-screen .tb-stockStage .tb-stockMinus span{width:30px;height:30px}
+}
+/* Override legacy warehouse row placements only inside the physical stage. */
+#trollbutikken-screen .tb-room[data-tb-mode=warehouse] .tb-stockStage .tb-stockTable>:is(.tb-stockSource,.tb-stockBins){grid-area:auto}
+#trollbutikken-screen .tb-stockStage .tb-stockPromptCopy p{color:#3b2718}
+@media(min-width:980px) and (min-height:650px){
+ #trollbutikken-screen .tb-stockStage{margin-bottom:clamp(34px,7.8dvh,90px)}
+}
+@media(orientation:portrait){
+ #trollbutikken-screen .tb-room[data-tb-mode=warehouse]{
+  background-size:auto 100dvh,auto 76dvh,cover;
+  background-position:31% top,28% 7dvh,center;
+ }
+}
+@media(orientation:portrait) and (max-width:600px){
+ #trollbutikken-screen .tb-stockStage{margin-bottom:max(26px,env(safe-area-inset-bottom))}
+ #trollbutikken-screen .tb-room[data-tb-mode=warehouse]{background-position:35% top,28% 7dvh,center}
+}
+@media(orientation:landscape) and (max-height:460px){
+ #trollbutikken-screen .tb-room[data-tb-mode=warehouse]{background-size:100% 82%,auto 68%,auto}
+ #trollbutikken-screen .tb-stockStage{margin-bottom:max(6px,env(safe-area-inset-bottom))}
+}

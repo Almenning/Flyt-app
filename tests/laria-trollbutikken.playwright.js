@@ -230,13 +230,28 @@ async function run(type,browser,[name,width,height,hasTouch,troll]){
   const snapshots=await page.evaluate(()=>['laria-trollbutikken-v1','laria-trollbutikken-customer-v1'].map(key=>localStorage.getItem(key)));
   await tap('warehouse');await phase('Hjelp på lageret');
   assert.equal(await shop.locator('.tb-stockSource .tb-goodsRow>span').count(),12);
+  assert.equal(await shop.locator('.tb-stockWicker').count(),3);
+  assert.equal(await shop.locator('[data-tb-actor="helper"]').getAttribute('data-troll'),troll);
+  assert.equal(await shop.locator('.tb-stockStage .tb-paper').count(),0);
+  assert.match(await shop.locator('#tb-helper-copy').innerText(),/fire epler i hver kurv/);
+  assert.ok(await shop.locator('.tb-stockStage :is(.tb-stockTap,.tb-stockMinus,[data-tb-action="stock-check"])').evaluateAll(items=>items.every(e=>{
+    const r=e.getBoundingClientRect();
+    return r.top>=0&&r.bottom<=innerHeight+1&&r.left>=0&&r.right<=innerWidth+1&&r.width>=44&&r.height>=44;
+  })),'object, undo and check visible at 44px without scrolling');
+  await shot('13a-warehouse-crate');
+
   await tap('stock-check');assert.match(await shop.locator('#tb-helper-copy').innerText(),/Tell én/);
   for(let i=0;i<5;i++)await tap('stock-add','[data-tb-index="0"]');
   assert.equal(await shop.locator('.tb-stockBins>section').first().locator('.tb-goodsRow>span').count(),5);
   await tap('hint');
   assert.equal(await shop.locator('[data-tb-actor="helper"]').getAttribute('data-laria-troll-mood'),'hint');
   await tap('stock-remove','[data-tb-index="0"]');
-  for(const index of [1,2])for(let i=0;i<4;i++)await tap('stock-add','[data-tb-index="'+index+'"]');
+  for(const index of [1,2])for(let i=0;i<(index===2?3:4);i++)await tap('stock-add','[data-tb-index="'+index+'"]');
+  await shot('13b-warehouse-one-left');
+  const last=button('stock-add','[data-tb-index="2"]');
+  await last.press('Enter');
+  assert.equal(await button('stock-remove','[data-tb-index="2"]').evaluate(e=>document.activeElement===e),true);
+
   assert.equal(await shop.locator('.tb-stockSource .tb-goodsRow>span').count(),0);
   assert.deepEqual(await shop.locator('.tb-stockBins>section').evaluateAll(bins=>bins.map(el=>el.querySelectorAll('.tb-goodsRow>span').length)),[4,4,4]);
   await shot('14-warehouse-baskets');await tap('stock-check');await phase('Leveransen er på plass');
@@ -247,6 +262,20 @@ async function run(type,browser,[name,width,height,hasTouch,troll]){
   await tap('resume');await tap('warehouse');
   assert.equal(await shop.locator('.tb-stockBin .tb-goodsRow>span').count(),10);
   await tap('stock-check');await phase('Leveransen er på plass');await shot('15-warehouse-shelf');
+  if(process.env.TB_WAREHOUSE_ONLY==='1'){
+   for(const [initial,added,remaining] of [[[1,3],[4,2],2],[[9],[3],3],[[0,4,5],[6,2,1],0]]){
+    await tap('stock-next');await phase('Hjelp på lageret');
+    const counts=()=>shop.locator('.tb-stockBins>section').evaluateAll(xs=>xs.map(el=>el.querySelectorAll('.tb-goodsRow>span').length));
+    assert.deepEqual(await counts(),initial);
+    for(const [i,n] of added.entries())for(let k=0;k<n;k++)await tap('stock-add','[data-tb-index="'+i+'"]');
+    assert.deepEqual(await counts(),initial.map((v,i)=>v+added[i]));
+    assert.equal(await shop.locator('.tb-stockSource .tb-goodsRow>span').count(),remaining);
+    await tap('stock-check');await phase('Leveransen er på plass');
+   }
+   await tap('stock-next');await phase('Hjelp på lageret');
+   assert.equal(await shop.locator('.tb-stockSource .tb-goodsRow>span').count(),12);
+  }
+
   await tap('resume');
   assert.deepEqual(await page.evaluate(()=>['laria-trollbutikken-v1','laria-trollbutikken-customer-v1'].map(key=>localStorage.getItem(key))),snapshots);
  };
