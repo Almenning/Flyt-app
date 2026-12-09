@@ -235,27 +235,51 @@
   }
   function goodsRow(d,count,base=0){
     const goods=Array.from({length:count},(_,i)=>'<span class="'+(i<base?'tb-already-stock':'')+'">'+art(d.item)+'</span>').join('');
-    return '<div class="tb-goodsRow" aria-hidden="true">'+(goods||'<small>Tom</small>')+'</div>';
+    return '<span class="tb-goodsRow" aria-hidden="true">'+(goods||'<small>Tom</small>')+'</span>';
   }
   function warehouseView(chosen){
-    const d=E.deliveryAt(warehouse),supplier=E.role(chosen,d.supplier),left=E.warehouseRemaining(warehouse),p=E.catalog[d.item];
+    const d=E.deliveryAt(warehouse),left=E.warehouseRemaining(warehouse),p=E.catalog[d.item];
     const done=warehouse.phase==='done',multiple=d.initial.length>1;
+    const instructions=d.id==='apples'?'Legg fire epler i hver kurv.':d.scene;
     const destinations=d.initial.map((before,i)=>{
       const place=multiple?'Kurv '+(i+1):(d.shelf||'Kveldshylla');
-      return '<section class="tb-paper tb-stockBin"><div class="tb-sectionHead">'+(multiple?'<img alt="" src="./gangemagi-basket-locked-illustration.svg">':'')+
-        '<h2>'+place+'</h2></div><p><strong>'+(before+warehouse.added[i])+'</strong> av '+d.goal+' '+p.plural+'</p>'+
-        goodsRow(d,before+warehouse.added[i],before)+(done?'':'<div class="tb-lineActions">'+
-          button('stock-add','+ Legg i','data-tb-index="'+i+'" aria-label="Legg én vare i '+place+'" '+(left?'':'disabled '),'tb-secondary')+
-          button('stock-remove','− Ta ut','data-tb-index="'+i+'" aria-label="Ta én vare ut av '+place+'" '+(warehouse.added[i]?'':'disabled '),'tb-secondary')+'</div>')+'</section>';
+      const count=before+warehouse.added[i];
+      const shape=multiple?'basket':'shelf';
+      const prop='<span class="tb-stockProp" data-tb-stock-shape="'+shape+'">'+(multiple?
+        '<img class="tb-stockWicker" src="./assets/trollbutikken/wicker-trade-basket-candidate.webp" alt="" draggable="false">':'')+
+        goodsRow(d,count,before)+'</span>';
+      return '<section class="tb-stockBin" data-tb-bin="'+i+'">'+(done?prop:
+        button('stock-add',prop,'data-tb-index="'+i+'" aria-label="Legg én vare i '+esc(place)+'. '+count+' '+countLabel(p,count)+' der nå." '+(left?'':'disabled '),'tb-stockTap'))+
+        '<div class="tb-stockPlaqueRow"><h2 class="tb-stockPlaque">'+(multiple?'<span class="tb-sr">Kurv </span>'+(i+1):esc(place))+'</h2>'+
+        (done?'':button('stock-remove','<span aria-hidden="true">−</span>',
+          'data-tb-index="'+i+'" aria-label="Ta én vare ut av '+esc(place)+'" '+(warehouse.added[i]?'':'disabled '),'tb-stockMinus'))+'</div></section>';
     }).join('');
     return '<div class="tb-statusline"><h1 tabindex="-1" data-tb-focus>'+(done?'Leveransen er på plass':'Hjelp på lageret')+'</h1><span>LAGER · '+(warehouse.index+1)+' AV '+E.deliveries.length+'</span></div>'+
-      '<div class="tb-counter"><div class="tb-left"><section class="tb-paper tb-order"><div class="tb-shopkeeper">'+avatar(supplier,'supplier')+
-      '<div><p class="tb-eyebrow">'+roles[supplier]+' · MED LEVERANSEN</p><h2>'+d.title+'</h2><p>'+d.scene+'</p></div></div></section>'+helper(chosen)+'</div>'+
-      '<div class="tb-mainPlay"><section class="tb-wood tb-stockSource"><h2>'+d.source+'</h2><p><strong>'+left+'</strong> '+p.plural+' igjen i kassa</p>'+goodsRow(d,left)+'</section>'+
-      '<div class="tb-stockBins" data-tb-width="'+d.initial.length+'">'+destinations+'</div><section class="tb-paper tb-stockAction">'+
-      (done?'<p>'+esc(d.summary||(multiple?'Fire epler i hver av de tre kurvene er tolv epler.':'Seks brød på hylla + fire fra kassa = ti. Fire er igjen i kassa.'))+'</p>':
-       '<p>'+esc(d.move||(multiple?'Du kan flytte eplene mellom kassa og kurvene til det er like mange i hver.':'Du trenger ikke bruke alle brødene. Det som blir til overs, kan ligge i kassa.'))+'</p>')+
-      button(done?'stock-next':'stock-check',done?'Neste levering ›':'Sjekk leveransen ›','','tb-primary')+'</section></div></div>';
+      '<div class="tb-stockStage" aria-label="Lagerdisken"><div class="tb-stockPrompt"><div class="tb-stockPromptCopy">'+
+      (done?'':'<h2 class="tb-stockMissionTitle">'+esc(d.title)+'</h2>')+
+      '<p'+(warehouse.feedback?'':' id="tb-helper-copy"')+(done?' data-tb-stock-summary':'')+'>'+esc(done?(d.summary||(multiple?
+        'Fire epler i hver av de tre kurvene er tolv epler.':'Seks brød på hylla + fire fra kassa = ti. Fire er igjen i kassa.')):instructions)+'</p>'+
+      (warehouse.feedback?'<small id="tb-helper-copy">'+esc(warehouse.feedback)+'</small>':
+        !done?'<small>Trykk på '+(multiple?'en kurv':'hylla')+' for å legge i én vare.</small>':'')+'</div>'+
+      '<div class="tb-stockTools">'+(done?'':button('hint','Hint','aria-describedby="tb-helper-copy"','tb-secondary'))+
+      (localVoice()?button('listen','Les opp','aria-describedby="tb-helper-copy"','tb-secondary'):'')+'</div></div>'+
+      '<div class="tb-stockTable"><section class="tb-stockSource" aria-label="'+esc(d.source)+'. '+left+' '+countLabel(p,left)+' igjen i kassa.">'+
+      avatar(chosen,'helper')+'<div class="tb-stockCrate">'+goodsRow(d,left)+'</div><h2 class="tb-stockPlaque">'+esc(d.source)+'</h2>'+
+      (done?'<p class="tb-stockCount" data-tb-stock-remaining>'+left+' '+esc(countLabel(p,left))+' igjen i kassa</p>':'')+'</section>'+
+      '<div class="tb-stockBins" data-tb-width="'+d.initial.length+'">'+destinations+'</div></div><div class="tb-stockFinish">'+
+      button(done?'stock-next':'stock-check',done?'Neste levering ›':'Sjekk leveransen ›','','tb-primary')+'</div></div>';
+  }
+  function flyStock(item,from,to){
+    if(!from||!to||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const ghost=document.createElement('div');ghost.className='tb-ghost tb-stockFlight';
+    ghost.setAttribute('aria-hidden','true');ghost.innerHTML=art(item);
+    const a=from.left+from.width/2,b=from.top+from.height/2,x=to.left+to.width/2,y=to.top+to.height/2;
+    ghost.style.left=a+'px';ghost.style.top=b+'px';surface.append(ghost);
+    if(!ghost.animate){ghost.remove();return;}
+    ghost.animate([{translate:'0px 0px',scale:'.65'},
+      {translate:(x-a)*.53+'px '+((y-b)*.53-18)+'px',scale:'.95',offset:.55},
+      {translate:(x-a)+'px '+(y-b)+'px',scale:'.68',opacity:0}],{duration:245,easing:'ease-out'})
+      .finished.then(()=>ghost.remove(),()=>ghost.remove());
   }
   function helperCopy(id){
     if(warehouseOpen){
@@ -328,7 +352,9 @@
       const current=controls.find(btn=>btn.dataset.tbAction===restore.action&&btn.dataset.tbId===restore.id&&
         btn.dataset.tbCoin===restore.coin&&(group||btn.dataset.tbIndex===restore.index)&&!btn.disabled);
       const returned=group&&controls.find(btn=>btn.dataset.tbAction==='coin'&&btn.dataset.tbCoin===group&&!btn.disabled);
-      (current||returned||screen.querySelector('[data-tb-action="hint"]')||screen.querySelector('[data-tb-focus]'))?.focus({preventScroll:true});
+      const undo=mode==='warehouse'&&restore.action==='stock-add'&&controls.find(btn=>
+        btn.dataset.tbAction==='stock-remove'&&btn.dataset.tbIndex===restore.index&&!btn.disabled);
+      (current||returned||undo||screen.querySelector('[data-tb-action="hint"]')||screen.querySelector('[data-tb-focus]'))?.focus({preventScroll:true});
     }
   }
   function mood(kind,who='helper'){
@@ -350,7 +376,7 @@
     const order=E.customer(state).order;
     const words=Object.entries(order).map(([key,n])=>n+' '+countLabel(E.catalog[key],n));
     const phrase=words.length>1?words.slice(0,-1).join(', ')+' og '+words.at(-1):words[0];
-    const utterance=new SpeechSynthesisUtterance(orderOnly?'Jeg vil gjerne ha '+phrase+'.':helperCopy(companion()));
+    const utterance=new SpeechSynthesisUtterance(orderOnly?'Jeg vil gjerne ha '+phrase+'.':warehouseOpen?(screen.querySelector('#tb-helper-copy')?.textContent||helperCopy(companion())):helperCopy(companion()));
     utterance.voice=voice;utterance.lang=voice.lang;utterance.rate=.93;
     utterance.onend=utterance.onerror=()=>{if(speech===utterance)speech=null;};
     speech=utterance;
@@ -364,26 +390,20 @@
     if(warehouseOpen){
       const before=warehouse.phase,next=E.applyWarehouse(warehouse,action);
       if(next===warehouse)return;
+      const adding=action.type==='stock-add',returning=action.type==='stock-remove';
+      const moved=(adding||returning)&&warehouse.added[action.index]!==next.added[action.index];
+      const source='.tb-stockCrate',bin='.tb-stockBin[data-tb-bin="'+action.index+'"] .tb-stockProp';
+      const rect=(where)=>screen.querySelector(where+' .tb-goodsRow>span:last-child')?.getBoundingClientRect()||
+        screen.querySelector(where)?.getBoundingClientRect();
+      const origin=moved?rect(adding?source:bin):null;
       const scroll=screen.scrollTop;warehouse=next;saveWarehouse();stopTalk();
       render(before===warehouse.phase?restoreButton(action,keyboard):null);
       if(before!==warehouse.phase){screen.scrollTop=0;focusScene();}else screen.scrollTop=scroll;
-      announcement.textContent=warehouse.feedback||
-        (warehouse.phase==='done'?'Leveransen er på plass.':E.warehouseRemaining(warehouse)+' varer igjen i kassa.');
-      if(counterArt&&before==='register'&&state.phase==='change'){
-      mood('celebrate','customer');
-      if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-        const note=screen.querySelector('.tb-counterTender .tb-banknote');
-        const customer=screen.querySelector('.tb-counterCustomer .tb-actor');
-        if(note&&customer&&note.animate){
-          const a=customer.getBoundingClientRect(), b=note.getBoundingClientRect();
-          note.animate([
-            {translate:(a.right-b.x-12)+'px '+(a.y+a.height*.47-b.y)+'px',rotate:'-6deg',scale:'.6',opacity:0},
-            {translate:'0 0',rotate:'0deg',scale:'1',opacity:1}
-          ],{duration:420,easing:'cubic-bezier(.25,.7,.22,1)'});
-        }
-      }
-    } else if(action.type==='hint')mood('hint');
-      else if(warehouse.phase==='done'&&before!=='done'){mood('celebrate');mood('wave','supplier');}
+      if(moved)flyStock(E.deliveryAt(warehouse).item,origin,rect(adding?bin:source));
+      const left=E.warehouseRemaining(warehouse),p=E.catalog[E.deliveryAt(warehouse).item];
+      announcement.textContent=warehouse.feedback||(warehouse.phase==='done'?'Leveransen er på plass.':left+' '+countLabel(p,left)+' igjen i kassa.');
+      if(action.type==='hint')mood('hint');
+      else if(warehouse.phase==='done'&&before!=='done')mood('celebrate');
       else if(warehouse.feedback)mood('support');
       return;
     }
